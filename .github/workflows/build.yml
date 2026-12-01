@@ -90,7 +90,9 @@ jobs:
 
       # Start the real game and let the autoplay bot play for 90 seconds; it
       # must get through several rooms. Linux runs it on a virtual screen.
+      # (GitHub's Windows machines have no graphics card, so Windows is tested on real PCs.)
       - name: Smoke test (the bot plays for 90 seconds)
+        if: matrix.name != 'windows'
         shell: bash
         run: |
           case "${{ matrix.name }}" in

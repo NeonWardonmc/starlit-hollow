@@ -32,6 +32,15 @@ fn conf() -> Conf {
         window_width: 800,
         window_height: 600,
         window_resizable: false,
+        // Macs draw with Metal, Apple's own graphics system (OpenGL is deprecated there)
+        platform: macroquad::miniquad::conf::Platform {
+            apple_gfx_api: if cfg!(target_os = "macos") {
+                macroquad::miniquad::conf::AppleGfxApi::Metal
+            } else {
+                macroquad::miniquad::conf::AppleGfxApi::OpenGl
+            },
+            ..Default::default()
+        },
         ..Default::default()
     }
 }
