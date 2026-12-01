@@ -251,6 +251,25 @@ pub fn is_key_code(typed: &str) -> bool {
     h.iter().map(|b| format!("{b:02x}")).collect::<String>() == KEY_HASH
 }
 
+/// Private codes that take you straight to the deepest place, or straight
+/// into a fight with its ruler. Hashes only, like the others.
+const GATE_HASH: &str = "7be2fc5e3a897a8993477ec44e6a78e5caebd2ba4e30b4dae4e9101997370c01";
+const DEMON_HASH: &str = "add35d7913b5545c57d32c65200f109eee05e383bd6193df50dccc7d71c1ffa2";
+
+fn hashed(typed: &str, salt: &str) -> String {
+    use sha2::{Digest, Sha256};
+    let n: String = typed.split_whitespace().collect::<String>().to_uppercase();
+    Sha256::digest(format!("{salt}:{n}")).iter().map(|b| format!("{b:02x}")).collect()
+}
+
+pub fn is_gate_code(typed: &str) -> bool {
+    hashed(typed, "starlit-hollow/underworld-gate/v1") == GATE_HASH
+}
+
+pub fn is_demon_code(typed: &str) -> bool {
+    hashed(typed, "starlit-hollow/demon-king/v1") == DEMON_HASH
+}
+
 /// Enemy index of the n-th boss: area bosses in order, then the final boss.
 pub fn boss_index(n: usize, d: &GameData) -> Option<usize> {
     let bosses = |last: bool| d.enemies.iter().enumerate().filter(move |(_, e)| e.is_boss && !e.superboss && !e.abyss && e.ends_game == last);

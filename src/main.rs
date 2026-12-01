@@ -1453,6 +1453,24 @@ impl Game {
             }
             return;
         }
+        if codes::is_gate_code(typed) || codes::is_demon_code(typed) {
+            // older game data might not have the Underworld yet: bring it in
+            if !self.data.rooms.iter().any(|r| r.underworld) {
+                self.data.refresh_content();
+                let _ = self.data.save();
+                self.link.send_data = true;
+            }
+            audio::sfx(audio::Sfx::Encounter);
+            if codes::is_gate_code(typed) {
+                let first = self.data.rooms.iter().position(|r| r.underworld).unwrap_or(0);
+                self.toast("The floor splits open beneath you...");
+                self.begin(Pending::Room(first, 'P'));
+            } else if let Some(demon) = self.data.enemies.iter().position(|e| e.demon) {
+                self.toast("The air turns to fire...");
+                self.begin(Pending::Battle(demon, None));
+            }
+            return;
+        }
         if codes::is_key_code(typed) {
             self.run.key_guaranteed = true;
             audio::sfx(audio::Sfx::Encounter);
