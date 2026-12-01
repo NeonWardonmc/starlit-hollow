@@ -6,23 +6,45 @@ pub fn col(c: [f32; 3]) -> Color {
     Color::new(c[0], c[1], c[2], 1.0)
 }
 
+// ---- input: keyboard and game controller (see pad.rs) ----
+
+use crate::pad::{self, P};
+
+/// Z / Enter, or A / Start
 pub fn confirm() -> bool {
-    is_key_pressed(KeyCode::Z) || is_key_pressed(KeyCode::Enter)
+    is_key_pressed(KeyCode::Z) || is_key_pressed(KeyCode::Enter) || pad::pressed(P::A) || pad::pressed(P::Start)
 }
+/// X / Backspace, or B
 pub fn cancel() -> bool {
-    is_key_pressed(KeyCode::X) || is_key_pressed(KeyCode::Backspace)
+    is_key_pressed(KeyCode::X) || is_key_pressed(KeyCode::Backspace) || pad::pressed(P::B)
 }
 pub fn pressed_up() -> bool {
-    is_key_pressed(KeyCode::Up) || is_key_pressed(KeyCode::W)
+    is_key_pressed(KeyCode::Up) || is_key_pressed(KeyCode::W) || pad::pressed(P::Up)
 }
 pub fn pressed_down() -> bool {
-    is_key_pressed(KeyCode::Down) || is_key_pressed(KeyCode::S)
+    is_key_pressed(KeyCode::Down) || is_key_pressed(KeyCode::S) || pad::pressed(P::Down)
 }
 pub fn pressed_left() -> bool {
-    is_key_pressed(KeyCode::Left) || is_key_pressed(KeyCode::A)
+    is_key_pressed(KeyCode::Left) || is_key_pressed(KeyCode::A) || pad::pressed(P::Left)
 }
 pub fn pressed_right() -> bool {
-    is_key_pressed(KeyCode::Right) || is_key_pressed(KeyCode::D)
+    is_key_pressed(KeyCode::Right) || is_key_pressed(KeyCode::D) || pad::pressed(P::Right)
+}
+/// C, or X on a controller
+pub fn pressed_items() -> bool {
+    is_key_pressed(KeyCode::C) || pad::pressed(P::X)
+}
+/// M, or Y on a controller
+pub fn pressed_map() -> bool {
+    is_key_pressed(KeyCode::M) || pad::pressed(P::Y)
+}
+/// I, or the View button
+pub fn pressed_code() -> bool {
+    is_key_pressed(KeyCode::I) || pad::pressed(P::View)
+}
+/// Shift, or RB / RT: run in the world, move slowly in battle
+pub fn run_held() -> bool {
+    is_key_down(KeyCode::LeftShift) || is_key_down(KeyCode::RightShift) || pad::held(P::Run)
 }
 pub fn move_dir() -> Vec2 {
     let mut d = Vec2::ZERO;
@@ -38,7 +60,11 @@ pub fn move_dir() -> Vec2 {
     if is_key_down(KeyCode::Down) || is_key_down(KeyCode::S) {
         d.y += 1.0;
     }
-    d.normalize_or_zero()
+    if d != Vec2::ZERO {
+        return d.normalize();
+    }
+    // the stick is analog, so gentle pushes move slower
+    pad::move_dir()
 }
 
 pub fn wrap(text: &str, max_w: f32, size: u16) -> Vec<String> {

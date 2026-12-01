@@ -158,24 +158,24 @@ impl Game {
                 return;
             }
         }
-        if is_key_pressed(KeyCode::C) {
+        if pressed_items() {
             self.inv_open = true;
             self.inv_sel = 0;
             sfx(Sfx::Select);
             return;
         }
-        if is_key_pressed(KeyCode::M) {
+        if pressed_map() {
             self.open_map();
             return;
         }
-        if is_key_pressed(KeyCode::I) {
+        if pressed_code() {
             self.open_entry(crate::EntryKind::Code);
             return;
         }
 
         // movement
         let dir = move_dir();
-        let run_mul = if is_key_down(KeyCode::LeftShift) { 1.6 } else { 1.0 };
+        let run_mul = if run_held() { 1.6 } else { 1.0 };
         let step = dir * self.data.player.walk_speed * run_mul * (1.0 + self.run.speed_bonus) * dt;
         let pos = vec2(self.run.x, self.run.y);
         let mut np = pos;
@@ -292,7 +292,7 @@ impl Game {
 
     fn update_inventory(&mut self) {
         let n = self.run.inventory.len();
-        if cancel() || is_key_pressed(KeyCode::C) {
+        if cancel() || pressed_items() {
             self.inv_open = false;
             sfx(Sfx::Back);
             return;
@@ -356,7 +356,7 @@ impl Game {
     }
 
     fn update_map(&mut self) {
-        if cancel() || is_key_pressed(KeyCode::M) {
+        if cancel() || pressed_map() {
             self.map_open = false;
             sfx(Sfx::Back);
             return;

@@ -6,6 +6,7 @@ mod content;
 mod data;
 mod discord;
 mod link;
+mod pad;
 mod security;
 mod sprite;
 mod story;
@@ -811,7 +812,7 @@ impl Game {
         if is_key_pressed(KeyCode::Backspace) {
             text.pop();
         }
-        if is_key_pressed(KeyCode::Escape) {
+        if is_key_pressed(KeyCode::Escape) || pad::pressed(pad::P::B) {
             self.entry = None;
             audio::sfx(audio::Sfx::Back);
             return;
@@ -910,8 +911,8 @@ impl Game {
         let r = Rect::new(150.0, 200.0, 500.0, 190.0);
         draw_box(r);
         let (title, hint) = match kind {
-            EntryKind::Code => ("ENTER A SECRET CODE", "Enter to use   Esc to cancel"),
-            EntryKind::Password => ("ADMIN PASSWORD", "Enter to unlock   Esc to cancel"),
+            EntryKind::Code => ("ENTER A SECRET CODE", "Keyboard to type   Enter to use   Esc/B to cancel"),
+            EntryKind::Password => ("ADMIN PASSWORD", "Enter to unlock   Esc/B to cancel"),
         };
         center_text(title, r.y + 42.0, 30, YELLOW);
         let shown = match kind {
@@ -1016,6 +1017,7 @@ async fn game_main() {
     }
     loop {
         let dt = get_frame_time().min(1.0 / 20.0);
+        pad::update();
         if is_key_pressed(KeyCode::F1) && g.entry.is_none() {
             if g.admin_unlocked {
                 g.open_admin();

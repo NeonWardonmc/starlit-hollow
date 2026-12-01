@@ -358,7 +358,7 @@ impl Battle {
     }
 
     fn move_soul(&mut self, dt: f32, data: &GameData) {
-        let slow = if is_key_down(KeyCode::LeftShift) || is_key_down(KeyCode::X) { 0.5 } else { 1.0 };
+        let slow = if run_held() || is_key_down(KeyCode::X) { 0.5 } else { 1.0 };
         self.soul += move_dir() * data.player.soul_speed * slow * dt;
         let b = self.box_rect;
         let m = SOUL_R + 4.0;
