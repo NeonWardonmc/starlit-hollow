@@ -88,6 +88,30 @@ jobs:
         if: matrix.name == 'mac'
         run: bash packaging/package-mac.sh
 
+      # Start the real game and let the autoplay bot play for 90 seconds; it
+      # must get through several rooms. Linux runs it on a virtual screen.
+      - name: Smoke test (the bot plays for 90 seconds)
+        shell: bash
+        run: |
+          case "${{ matrix.name }}" in
+            windows) exe=target/installer/release/starlit-hollow.exe ;;
+            mac) exe=target/installer/aarch64-apple-darwin/release/starlit-hollow ;;
+            *) exe=target/installer/release/starlit-hollow
+               sudo apt-get install -y xvfb libgl1-mesa-dri >/dev/null ;;
+          esac
+          export STARLIT_HOME="$PWD/smoke"
+          if [ "${{ matrix.name }}" = linux ]; then
+            xvfb-run -a -s "-screen 0 1024x768x24" "$exe" --autoplay spare --turbo 20 > smoke.out 2>&1 &
+          else
+            "$exe" --autoplay spare --turbo 20 > smoke.out 2>&1 &
+          fi
+          pid=$!
+          sleep 90
+          kill $pid 2>/dev/null || true
+          echo "--- program output ---"; tail -20 smoke.out || true
+          echo "--- bot log ---"; cat smoke/autoplay.log
+          grep -qE "room +([3-9]|[1-9][0-9])" smoke/autoplay.log
+
       - uses: actions/upload-artifact@v4
         with:
           name: starlit-hollow-${{ matrix.name }}
