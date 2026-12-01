@@ -10,13 +10,20 @@ pub fn col(c: [f32; 3]) -> Color {
 
 use crate::pad::{self, P};
 
-/// Z / Enter, or A / Start
-pub fn confirm() -> bool {
-    is_key_pressed(KeyCode::Z) || is_key_pressed(KeyCode::Enter) || pad::pressed(P::A) || pad::pressed(P::Start)
+use crate::settings;
+
+/// The controller's confirm and back buttons (swappable in settings).
+fn pad_ab() -> (P, P) {
+    if settings::get().swap_ab { (P::B, P::A) } else { (P::A, P::B) }
 }
-/// X / Backspace, or B
+
+/// Confirm key (Z by default) / Enter, or A / Start
+pub fn confirm() -> bool {
+    is_key_pressed(settings::key(0)) || is_key_pressed(KeyCode::Enter) || pad::pressed(pad_ab().0) || pad::pressed(P::Start)
+}
+/// Back key (X by default) / Backspace, or B
 pub fn cancel() -> bool {
-    is_key_pressed(KeyCode::X) || is_key_pressed(KeyCode::Backspace) || pad::pressed(P::B)
+    is_key_pressed(settings::key(1)) || is_key_pressed(KeyCode::Backspace) || pad::pressed(pad_ab().1)
 }
 pub fn pressed_up() -> bool {
     is_key_pressed(KeyCode::Up) || is_key_pressed(KeyCode::W) || pad::pressed(P::Up)
@@ -32,19 +39,19 @@ pub fn pressed_right() -> bool {
 }
 /// C, or X on a controller
 pub fn pressed_items() -> bool {
-    is_key_pressed(KeyCode::C) || pad::pressed(P::X)
+    is_key_pressed(settings::key(2)) || pad::pressed(P::X)
 }
 /// M, or Y on a controller
 pub fn pressed_map() -> bool {
-    is_key_pressed(KeyCode::M) || pad::pressed(P::Y)
+    is_key_pressed(settings::key(3)) || pad::pressed(P::Y)
 }
 /// I, or the View button
 pub fn pressed_code() -> bool {
-    is_key_pressed(KeyCode::I) || pad::pressed(P::View)
+    is_key_pressed(settings::key(4)) || pad::pressed(P::View)
 }
 /// Shift, or RB / RT: run in the world, move slowly in battle
 pub fn run_held() -> bool {
-    is_key_down(KeyCode::LeftShift) || is_key_down(KeyCode::RightShift) || pad::held(P::Run)
+    is_key_down(settings::key(5)) || is_key_down(KeyCode::RightShift) || pad::held(P::Run)
 }
 pub fn move_dir() -> Vec2 {
     let mut d = Vec2::ZERO;
@@ -105,7 +112,8 @@ pub fn draw_box(r: Rect) {
 
 pub fn center_text(text: &str, y: f32, size: u16, color: Color) {
     let w = measure_text(text, None, size, 1.0).width;
-    draw_text(text, screen_width() / 2.0 - w / 2.0, y, size as f32, color);
+    // the game draws into a fixed 800x600 canvas, whatever the window size
+    draw_text(text, 400.0 - w / 2.0, y, size as f32, color);
 }
 
 /// The little diamond "spark" that stands in for the player in battle and menus.
@@ -157,7 +165,7 @@ impl Dialogue {
         let Some((_, cur)) = self.lines.get(self.idx) else { return true };
         let total = cur.chars().count() as f32;
         let before = self.shown as usize;
-        self.shown = (self.shown + dt * speed).min(total);
+        self.shown = (self.shown + dt * speed * settings::text_mul()).min(total);
         if self.shown as usize > before && cur.chars().nth(before).is_some_and(|c| c.is_alphanumeric()) {
             crate::audio::sfx(crate::audio::Sfx::Blip);
         }

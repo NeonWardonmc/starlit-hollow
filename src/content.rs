@@ -316,7 +316,8 @@ fn gen_enemy(a: usize, j: usize, rng: &mut Rng, used: &mut HashSet<String>) -> E
         mercy_needed: 100.0,
         color: jitter(rng, area.tint, 0.15),
         size: rng.f(38.0, 58.0).round(),
-        shape: rng.range(0, SHAPES.len()),
+        // the skeleton body (4) is kept for Marrow and The Hollow Crown
+        shape: rng.range(0, 4),
         pattern,
         bullet_speed: round2(0.9 + t * 0.06 + rng.f(0.0, 0.15)),
         bullet_rate: round2(0.9 + t * 0.07 + rng.f(0.0, 0.15)),
@@ -387,11 +388,15 @@ struct Special {
     shop: Option<Vec<usize>>,
     /// the NPC who hints at the secret ending
     hint: bool,
+    /// one of Marrow's old notes (by area)
+    note: Option<usize>,
+    /// a hidden room: no lantern, and a return passage instead of doors
+    hidden: bool,
 }
 
 fn gen_room(idx: usize, a: usize, enemies: &[usize], sp: &Special, rng: &mut Rng) -> RoomCfg {
     let area = &AREAS[a];
-    let name = format!("{} {}", area.name, idx % 10 + 1);
+    let name = if sp.hidden { format!("Hidden {}", area.name) } else { format!("{} {}", area.name, idx % 10 + 1) };
     let floor_color = jitter(rng, area.floor, 0.02);
 
     for attempt in 0..80 {
@@ -482,7 +487,7 @@ fn gen_room(idx: usize, a: usize, enemies: &[usize], sp: &Special, rng: &mut Rng
             None
         };
 
-        if idx % 5 == 0 {
+        if idx % 5 == 0 && !sp.hidden {
             place_solid(&mut g, &mut taken, rng, 'S');
         }
         let mut npcs = vec![];
@@ -504,6 +509,22 @@ fn gen_room(idx: usize, a: usize, enemies: &[usize], sp: &Special, rng: &mut Rng
                 lines: vec![format!("Welcome to my little stall! Best prices in {}.", area.name)],
                 gives_item: -1,
                 shop: stock.clone(),
+                quest: None,
+                note: false,
+            });
+        } else if let Some(n) = sp.note {
+            let Some(p) = place_solid(&mut g, &mut taken, rng, '#') else { continue };
+            g[p.1][p.0] = '.';
+            npcs.push(NpcCfg {
+                name: "Old note".into(),
+                x: p.0 as i32,
+                y: p.1 as i32,
+                color: [0.9, 0.85, 0.7],
+                lines: vec![crate::story::NOTES[n].to_string()],
+                gives_item: -1,
+                shop: vec![],
+                quest: None,
+                note: true,
             });
         } else if sp.hint {
             let Some(p) = place_solid(&mut g, &mut taken, rng, '#') else { continue };
@@ -516,6 +537,8 @@ fn gen_room(idx: usize, a: usize, enemies: &[usize], sp: &Special, rng: &mut Rng
                 lines: lines(&crate::story::HINT),
                 gives_item: -1,
                 shop: vec![],
+                quest: None,
+                note: false,
             });
         } else if rng.chance(0.45) {
             // NPCs aren't map tiles, so test with a temporary wall then clear it.
@@ -534,10 +557,12 @@ fn gen_room(idx: usize, a: usize, enemies: &[usize], sp: &Special, rng: &mut Rng
                     lines,
                     gives_item: if gives { area.item as i32 } else { -1 },
                     shop: vec![],
+                    quest: None,
+                    note: false,
                 });
             }
         }
-        let count = if sp.boss.is_some() { rng.range(0, 2) } else { rng.range(1, 4) };
+        let count = if enemies.is_empty() { 0 } else if sp.boss.is_some() { rng.range(0, 2) } else { rng.range(1, 4) };
         let base = encounters.len();
         let mut s = spots(&g);
         while encounters.len() - base < count && !s.is_empty() {
@@ -548,12 +573,26 @@ fn gen_room(idx: usize, a: usize, enemies: &[usize], sp: &Special, rng: &mut Rng
             }
         }
 
+        if sp.hidden {
+            // the way back is a glowing passage; there's no way forward
+            for row in g.iter_mut() {
+                for c in row.iter_mut() {
+                    *c = match *c {
+                        '<' => 'R',
+                        '>' => '#',
+                        c => c,
+                    };
+                }
+            }
+        }
         return RoomCfg {
             name,
             floor_color,
             map: g.into_iter().map(|r| r.into_iter().collect()).collect(),
             npcs,
             encounters,
+            secret_to: None,
+            hidden_from: None,
         };
     }
 
@@ -564,7 +603,7 @@ fn gen_room(idx: usize, a: usize, enemies: &[usize], sp: &Special, rng: &mut Rng
         map.push(format!("#{}#", ".".repeat(W - 2)));
     }
     map.push("#".repeat(W));
-    RoomCfg { name, floor_color, map, npcs: vec![], encounters: vec![] }
+    RoomCfg { name, floor_color, map, npcs: vec![], encounters: vec![], secret_to: None, hidden_from: None }
 }
 
 // ----------------------------------------------------------------- build ---
@@ -602,6 +641,12 @@ pub fn generate(d: &mut GameData, handmade: Vec<RoomCfg>) {
             ..Default::default()
         });
     }
+    // 30-34 quest rewards, 35-44 superboss rewards (accessories), 45-46 battle items
+    for (n, desc, effect, power) in ACCESSORIES {
+        d.items.push(ItemCfg { name: n.into(), desc: desc.into(), kind: 3, effect, power, price: 0.0, ..Default::default() });
+    }
+    d.items.push(ItemCfg { name: "Smoke Puff".into(), desc: "Poof! Escapes a normal battle.".into(), effect: 7, price: 30.0, ..Default::default() });
+    d.items.push(ItemCfg { name: "Star Shield".into(), desc: "Blocks the next 3 hits in a battle.".into(), effect: 8, power: 3.0, price: 60.0, ..Default::default() });
 
     // Handmade enemies: 0-1 live in area 0, 2-3 in area 1, 4 is the final boss.
     let mut used: HashSet<String> = d.enemies.iter().map(|e| e.name.clone()).collect();
@@ -616,11 +661,30 @@ pub fn generate(d: &mut GameData, handmade: Vec<RoomCfg>) {
             d.enemies.push(e);
         }
     }
+    // Fiery and swampy creatures poison you; icy ones slow you down.
+    for (a, list) in per_area.iter().enumerate() {
+        let status = match a {
+            2 | 7 => 1,
+            4 => 2,
+            _ => 0,
+        };
+        for &i in list {
+            if i >= 5 {
+                d.enemies[i].status = status;
+            }
+        }
+    }
     // One boss guarding the end of each area (the last area has the Warden).
     let mut bosses = vec![];
     for a in 0..AREAS.len() - 1 {
         bosses.push(d.enemies.len());
         d.enemies.push(make_boss(a));
+    }
+    // A hidden superboss in every area.
+    let mut supers = vec![];
+    for a in 0..AREAS.len() {
+        supers.push(d.enemies.len());
+        d.enemies.push(make_super(a));
     }
 
     let mut hm = handmade.into_iter();
@@ -640,13 +704,197 @@ pub fn generate(d: &mut GameData, handmade: Vec<RoomCfg>) {
         sp.hint = idx == ROOM_COUNT - 2;
         if idx % 10 == 3 {
             let prev_food = if a == 0 { 1 } else { AREAS[a - 1].item };
-            sp.shop = Some(vec![10 + a, 20 + a, AREAS[a].item, prev_food]);
+            let mut stock = vec![10 + a, 20 + a, AREAS[a].item, prev_food, 45];
+            if a >= 3 {
+                stock.push(46);
+            }
+            sp.shop = Some(stock);
         }
         d.rooms.push(room.unwrap_or_else(|| gen_room(idx, a, &per_area[a], &sp, &mut rng)));
     }
 
+    // Ten hidden rooms (100-109), each behind a shimmering wall in its area,
+    // with a superboss and one of Marrow's notes.
+    for a in 0..AREAS.len() {
+        let sp = Special { boss: Some(supers[a]), note: Some(a), hidden: true, ..Default::default() };
+        let mut r = gen_room(100 + a, a, &[], &sp, &mut rng);
+        r.hidden_from = Some(a * 10 + 6);
+        d.rooms.push(r);
+        let from = &mut d.rooms[a * 10 + 6];
+        if let Some((x, _)) = secret_spot(from) {
+            set_tile(from, x, 0, 'H');
+            from.secret_to = Some(100 + a);
+        }
+    }
+
+    // Star fragments: two in each area, one in each hidden room.
+    for a in 0..AREAS.len() {
+        for idx in [a * 10 + 2, a * 10 + 7, 100 + a] {
+            if let Some((x, y)) = free_spot(&d.rooms[idx], &mut rng) {
+                set_tile(&mut d.rooms[idx], x, y, '*');
+            }
+        }
+    }
+
+    // Side quests: one quest-giver in the second room of each area.
+    for (a, q) in crate::story::QUESTS.iter().enumerate() {
+        let target = match q.kind {
+            1 => bosses.get(q.target).copied().unwrap_or(0),
+            2 => 100 + q.target,
+            _ => q.target,
+        };
+        d.quests.push(QuestCfg {
+            name: q.name.into(),
+            kind: q.kind,
+            target,
+            count: q.count,
+            offer: lines(q.offer),
+            reminder: q.reminder.into(),
+            done: lines(q.done),
+            reward_gold: q.gold,
+            reward_item: q.reward.map_or(-1, |i| 30 + i as i32),
+        });
+        let room = a * 10 + 1;
+        if let Some((x, y)) = free_spot(&d.rooms[room], &mut rng) {
+            d.rooms[room].npcs.push(NpcCfg {
+                name: q.giver.into(),
+                x,
+                y,
+                color: jitter(&mut rng, AREAS[a].tint, 0.2),
+                lines: vec![],
+                gives_item: -1,
+                shop: vec![],
+                quest: Some(a),
+                note: false,
+            });
+        }
+    }
+
     d.story = crate::story::beats();
     d.endings = crate::story::endings();
+}
+
+/// Number of star fragments placed in the world.
+pub fn fragment_count(d: &GameData) -> usize {
+    d.rooms.iter().map(|r| r.map.iter().map(|l| l.matches('*').count()).sum::<usize>()).sum()
+}
+
+fn set_tile(r: &mut RoomCfg, x: i32, y: i32, ch: char) {
+    if let Some(row) = r.map.get_mut(y as usize) {
+        let mut cs: Vec<char> = row.chars().collect();
+        if let Some(c) = cs.get_mut(x as usize) {
+            *c = ch;
+        }
+        *row = cs.into_iter().collect();
+    }
+}
+
+fn grid(r: &RoomCfg) -> Grid {
+    let mut g: Grid = r.map.iter().map(|l| l.chars().collect()).collect();
+    for row in g.iter_mut() {
+        row.resize(W, '#');
+    }
+    g.resize(H, vec!['#'; W]);
+    g
+}
+
+fn reach_count(g: &Grid, start: (usize, usize)) -> usize {
+    flood(g, start).iter().flatten().filter(|&&b| b).count()
+}
+
+/// A wall tile on the top edge with reachable floor right below it.
+fn secret_spot(r: &RoomCfg) -> Option<(i32, i32)> {
+    let g = grid(r);
+    let (px, py) = r.find('P')?;
+    let reach = flood(&g, (px as usize, py as usize));
+    (4..W - 4).find(|&x| g[0][x] == '#' && reach[1][x] && matches!(g[1][x], '.' | ',')).map(|x| (x as i32, 0))
+}
+
+/// A free floor tile where an NPC or item won't block any path: every tile
+/// reachable before is still reachable with this one blocked.
+fn free_spot(r: &RoomCfg, rng: &mut Rng) -> Option<(i32, i32)> {
+    let g = grid(r);
+    let (px, py) = r.find('P')?;
+    let start = (px as usize, py as usize);
+    let reach = flood(&g, start);
+    let before = reach_count(&g, start);
+    let busy = |x: i32, y: i32| {
+        r.npcs.iter().any(|n| (n.x - x).abs() + (n.y - y).abs() <= 1)
+            || r.encounters.iter().any(|e| (e.x - x).abs() + (e.y - y).abs() <= 1)
+    };
+    let mut spots = vec![];
+    for y in 1..H - 1 {
+        for x in 3..W - 3 {
+            if reach[y][x] && matches!(g[y][x], '.' | ',') && !busy(x as i32, y as i32) {
+                spots.push((x, y));
+            }
+        }
+    }
+    for _ in 0..40 {
+        if spots.is_empty() {
+            return None;
+        }
+        let (x, y) = spots.swap_remove(rng.range(0, spots.len()));
+        let mut t = g.clone();
+        t[y][x] = '#';
+        if reach_count(&t, start) == before - 1 {
+            return Some((x as i32, y as i32));
+        }
+    }
+    None
+}
+
+/// (name, description, effect, power) for the 15 accessories.
+const ACCESSORIES: [(&str, &str, usize, f32); 15] = [
+    ("Lucky Pebble", "Gold seems to find you.", 5, 0.5),
+    ("Moth Wing", "Light as a breath.", 2, 0.1),
+    ("Warm Scarf", "Heals you a little after each attack.", 4, 2.0),
+    ("Glass Bell", "Creatures like its ring.", 3, 10.0),
+    ("Bone Charm", "A little longer to recover after a hit.", 1, 0.2),
+    ("Moss Heart", "Heals you after each attack.", 4, 4.0),
+    ("Pearl of Calm", "Everyone feels calmer near you.", 3, 15.0),
+    ("Forge Ember", "Longer recovery after a hit.", 1, 0.3),
+    ("Blank Page", "Your spark moves much faster.", 2, 0.25),
+    ("Rime Fang", "Blocks the first hit of each attack.", 6, 1.0),
+    ("Eternal Petal", "Heals you well after each attack.", 4, 7.0),
+    ("Sovereign Cog", "Much longer recovery after a hit.", 1, 0.5),
+    ("Leviathan Scale", "Blocks the first two hits of each attack.", 6, 2.0),
+    ("Remnant Core", "Your spark moves very fast.", 2, 0.35),
+    ("Crown of Echoes", "Creatures adore you.", 3, 30.0),
+];
+
+fn make_super(a: usize) -> EnemyCfg {
+    let b = &crate::story::SUPERS[a];
+    let t = a as f32;
+    let strs = |v: &[&str]| v.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+    EnemyCfg {
+        name: b.name.into(),
+        flavor: b.flavor.into(),
+        spare_text: b.spare_text.into(),
+        max_hp: (160.0 + t * 60.0).round(),
+        atk: (8.0 + t * 1.2).round(),
+        def: (t * 0.8).floor(),
+        mercy_needed: 250.0,
+        color: b.color,
+        size: 64.0,
+        shape: b.shape,
+        pattern: b.patterns[0],
+        patterns: b.patterns.to_vec(),
+        bullet_speed: round2(1.25 + t * 0.06),
+        bullet_rate: round2(1.3 + t * 0.07),
+        xp: (70.0 + t * 30.0).round(),
+        gold: (60.0 + t * 25.0).round(),
+        is_boss: true,
+        ends_game: false,
+        abyss: false,
+        acts: b.acts.iter().map(|(n, txt)| ActCfg { name: n.to_string(), text: txt.to_string(), mercy: 45.0 }).collect(),
+        intro: strs(b.intro),
+        after_spare: strs(b.after_spare),
+        after_kill: strs(b.after_kill),
+        superboss: true,
+        music: -1,
+        status: 0,
+    }
 }
 
 const SHOPKEEPERS: [&str; 10] = ["Tallow", "Brindle", "Cobb", "Vesper", "Mitten", "Posy", "Ratchet", "Mudge", "Orla", "Gilt"];
@@ -705,6 +953,9 @@ fn make_boss(a: usize) -> EnemyCfg {
         intro: strs(b.intro),
         after_spare: strs(b.after_spare),
         after_kill: strs(b.after_kill),
+        superboss: false,
+        music: a as i32,
+        status: 0,
     }
 }
 
@@ -715,20 +966,39 @@ mod tests {
     #[test]
     fn world_is_big_and_walkable() {
         let d = GameData::default();
-        assert_eq!(d.rooms.len(), 100);
+        assert_eq!(d.rooms.len(), 110, "100 rooms + 10 hidden rooms");
         assert_eq!(d.enemies.iter().filter(|e| !e.is_boss).count(), 99);
         let names: HashSet<_> = d.enemies.iter().map(|e| &e.name).collect();
         assert_eq!(names.len(), d.enemies.len(), "enemy names must be unique");
-        assert_eq!(d.enemies.iter().filter(|e| e.is_boss).count(), 10);
+        assert_eq!(d.enemies.iter().filter(|e| e.is_boss && !e.superboss).count(), 10);
+        assert_eq!(d.enemies.iter().filter(|e| e.superboss).count(), 10);
         assert_eq!(d.enemies.iter().filter(|e| e.ends_game).count(), 1);
-        assert_eq!(d.items.len(), 30);
-        assert_eq!(d.endings.len(), 4);
-        for a in 0..9 {
-            let r = &d.rooms[a * 10 + 9];
-            assert!(r.encounters.iter().any(|e| d.enemies[e.enemy].is_boss), "area {a} boss room");
+        assert_eq!(d.items.len(), 47);
+        assert_eq!(d.endings.len(), 8);
+        assert_eq!(d.quests.len(), 10);
+        assert_eq!(fragment_count(&d), 30);
+        assert!(d.rooms[98].npcs.iter().any(|n| n.name == "Old Whisper"), "hint npc");
+        for a in 0..10 {
+            if a < 9 {
+                let r = &d.rooms[a * 10 + 9];
+                assert!(r.encounters.iter().any(|e| d.enemies[e.enemy].is_boss), "area {a} boss room");
+            }
             let shop = &d.rooms[a * 10 + 3];
-            assert!(d.rooms[98].npcs.iter().any(|n| n.name == "Old Whisper"), "hint npc");
             assert!(shop.npcs.iter().any(|n| !n.shop.is_empty()), "area {a} shop");
+            assert!(d.rooms[a * 10 + 1].npcs.iter().any(|n| n.quest == Some(a)), "area {a} quest giver");
+            assert_eq!(d.rooms[a * 10 + 6].secret_to, Some(100 + a), "area {a} secret passage");
+            let hidden = &d.rooms[100 + a];
+            assert_eq!(hidden.hidden_from, Some(a * 10 + 6));
+            assert!(hidden.encounters.iter().any(|e| d.enemies[e.enemy].superboss), "area {a} superboss");
+            assert!(hidden.npcs.iter().any(|n| n.note), "area {a} note");
+        }
+        for q in &d.quests {
+            match q.kind {
+                0 => assert!(q.target < d.items.len()),
+                1 => assert!(d.enemies[q.target].is_boss),
+                2 => assert!(q.target >= 100 && q.target < d.rooms.len()),
+                _ => {}
+            }
         }
 
         for (i, r) in d.rooms.iter().enumerate() {
@@ -736,10 +1006,31 @@ mod tests {
             assert_eq!(g.len(), H, "room {i}");
             assert!(g.iter().all(|row| row.len() == W), "room {i} width");
             let (px, py) = r.find('P').unwrap_or_else(|| panic!("room {i} has no spawn"));
-            let reach = flood(&g, (px as usize, py as usize));
-            if i + 1 < d.rooms.len() {
+            let mut blocked = g.clone();
+            // NPCs block the way, so make sure everything is still reachable around them
+            for n in &r.npcs {
+                blocked[n.y as usize][n.x as usize] = '#';
+            }
+            let reach = flood(&blocked, (px as usize, py as usize));
+            let can_reach = |x: i32, y: i32| {
+                [(0, 0), (0, 1), (1, 0), (-1, 0), (0, -1)].iter().any(|(dx, dy)| {
+                    let (nx, ny) = (x + dx, y + dy);
+                    nx >= 0 && ny >= 0 && (nx as usize) < W && (ny as usize) < H && reach[ny as usize][nx as usize]
+                })
+            };
+            if i + 1 < 100 {
                 let (ex, ey) = r.find('>').unwrap_or_else(|| panic!("room {i} has no exit"));
                 assert!(reach[ey as usize][ex as usize], "room {i} exit unreachable");
+            }
+            for (y, row) in g.iter().enumerate() {
+                for (x, &c) in row.iter().enumerate() {
+                    if matches!(c, '*' | 'R') {
+                        assert!(reach[y][x], "room {i}: {c} at {x},{y} unreachable");
+                    }
+                    if matches!(c, 'H' | 'S') {
+                        assert!(can_reach(x as i32, y as i32), "room {i}: {c} at {x},{y} unreachable");
+                    }
+                }
             }
             for e in &r.encounters {
                 assert!(e.enemy < d.enemies.len());
@@ -747,6 +1038,7 @@ mod tests {
             }
             for n in &r.npcs {
                 assert!(!solid(r.tile(n.x, n.y)), "room {i} npc in a wall");
+                assert!(can_reach(n.x, n.y), "room {i} npc {} unreachable", n.name);
                 assert!(n.gives_item < d.items.len() as i32);
                 assert!(n.shop.iter().all(|&i| i < d.items.len()));
             }

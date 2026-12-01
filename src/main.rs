@@ -1,3 +1,4 @@
+mod achievements;
 mod admin;
 mod audio;
 mod battle;
@@ -7,11 +8,15 @@ mod content;
 mod data;
 mod discord;
 mod link;
+mod menus;
 mod pad;
+mod patterns;
 mod security;
+mod settings;
 mod sprite;
 mod story;
 mod text;
+mod updates;
 mod world;
 
 use battle::{Battle, Outcome};
@@ -96,7 +101,29 @@ pub struct Game {
     pub marrow_holding: bool,
     /// Secret code: Marrow can't see the admin panel or cheats (this session).
     pub marrow_blind: bool,
+    pub settings: settings::Settings,
+    pub settings_ui: Option<menus::SettingsUi>,
+    pub ach_open: bool,
+    pub ach_page: usize,
+    pub updates: updates::Checker,
+    /// live positions of the current room's wandering creatures
+    pub roam: Vec<world::Roam>,
+    /// an encounter you fled from, ignored until you walk away
+    pub ignore_enc: Option<(usize, usize)>,
+    /// extra lines for the Neutral ending
+    pub ending_extra: Vec<String>,
+    /// on-screen keyboard cursor (row, column)
+    pub kb_sel: (usize, usize),
+    /// music chosen from the admin panel, instead of the scene's own
+    pub music_override: Option<audio::Track>,
+    /// a white screen flash (admin event)
+    pub fx_flash: f32,
 }
+
+/// The on-screen keyboard for typing codes with a controller. The last row
+/// is DEL, PASTE and OK.
+const KB_ROWS: [&str; 5] = ["ABCDEFGHIJ", "KLMNOPQRST", "UVWXYZ0123", "456789-#$@", "!%&*_.?+ /"];
+const KB_KEYS: [&str; 3] = ["DEL", "PASTE", "OK"];
 
 #[derive(Clone, Copy, PartialEq)]
 pub enum EntryKind {
@@ -106,6 +133,7 @@ pub enum EntryKind {
 
 impl Game {
     fn new() -> Self {
+        let settings = settings::load();
         let (mut data, err) = GameData::load_or_create();
         // Older game.json files don't have the secret ending yet.
         let built_in = story::endings();
@@ -148,6 +176,17 @@ impl Game {
             abyss_tamper: false,
             marrow_holding: false,
             marrow_blind: false,
+            updates: updates::Checker::start(settings.check_updates),
+            settings,
+            settings_ui: None,
+            ach_open: false,
+            ach_page: 0,
+            roam: vec![],
+            ignore_enc: None,
+            ending_extra: vec![],
+            kb_sel: (0, 0),
+            music_override: None,
+            fx_flash: 0.0,
         };
         if let Some(e) = err {
             g.toast(e);
@@ -243,18 +282,28 @@ impl Game {
     }
 
     fn finish_battle(&mut self, o: Outcome) {
-        let (source, e) = match &self.scene {
-            Scene::Battle(b) => (b.source, self.data.enemies.get(b.enemy).cloned().unwrap_or_default()),
-            _ => (None, EnemyCfg::default()),
+        let (source, e, hits) = match &self.scene {
+            Scene::Battle(b) => (b.source, self.data.enemies.get(b.enemy).cloned().unwrap_or_default(), b.hits_taken),
+            _ => (None, EnemyCfg::default(), 0),
         };
+        let greed = 1.0 + self.run.perk(&self.data, 5);
         let killed = match o {
             Outcome::Died => {
                 self.scene = Scene::GameOver;
                 return;
             }
+            Outcome::Fled => {
+                // walk away; the creature stays put until you come back
+                self.ignore_enc = source;
+                self.scene = Scene::World;
+                self.fade = 1.0;
+                self.toast("You got away!");
+                return;
+            }
             Outcome::Won { xp, gold } => {
                 self.run.killed += 1;
-                self.run.gold += gold;
+                self.run.gold += (gold * greed).round();
+                self.run.friendship = (self.run.friendship - if e.is_boss { 8 } else { 3 }).max(0);
                 if self.run.add_xp(xp, &self.data) {
                     self.toast(format!("Your LV increased to {}!", self.run.lv(&self.data)));
                     audio::sfx(audio::Sfx::LevelUp);
@@ -263,7 +312,8 @@ impl Game {
             }
             Outcome::Spared { gold } => {
                 self.run.spared += 1;
-                self.run.gold += gold;
+                self.run.gold += (gold * greed).round();
+                self.run.friendship = (self.run.friendship + if e.is_boss { 4 } else { 2 }).min(100);
                 // kindness makes your light grow too, so peaceful runs level up
                 if self.run.add_xp(e.xp, &self.data) {
                     self.toast(format!("Your LV increased to {}!", self.run.lv(&self.data)));
@@ -282,6 +332,9 @@ impl Game {
             self.finish_run(Some(3));
             return;
         }
+        if e.is_boss && hits == 0 && source.is_some() {
+            self.unlock("untouched");
+        }
         if e.ends_game && source.is_some() {
             self.finish_run(None);
             return;
@@ -289,8 +342,30 @@ impl Game {
         self.scene = Scene::World;
         self.fade = 1.0;
         if e.is_boss && source.is_some() {
-            self.run.shards += 1;
-            self.run.hp += 5.0;
+            let idx = match &source {
+                Some((room, i)) => self.data.rooms.get(*room).and_then(|r| r.encounters.get(*i)).map(|en| en.enemy),
+                None => None,
+            };
+            if e.superboss {
+                // superbosses give a unique accessory instead of a shard
+                if let Some(i) = idx {
+                    if !self.run.supers.contains(&i) {
+                        self.run.supers.push(i);
+                        self.run.superbosses += 1;
+                    }
+                    let n = self.data.enemies.iter().enumerate().filter(|(_, x)| x.superboss).position(|(j, _)| j == i);
+                    if let Some(item) = n.map(|n| 35 + n).filter(|&it| it < self.data.items.len()) {
+                        self.run.inventory.push(item);
+                    }
+                }
+            } else {
+                self.run.shards += 1;
+                self.run.hp += 5.0;
+                if let Some(i) = idx {
+                    self.run.boss_fate.retain(|(x, _)| *x != i);
+                    self.run.boss_fate.push((i, !killed));
+                }
+            }
             if killed {
                 self.run.bosses_killed += 1;
             } else {
@@ -312,7 +387,27 @@ impl Game {
 
     /// `forced` picks the ending (secret codes); otherwise the run decides.
     fn finish_run(&mut self, forced: Option<usize>) {
-        let which = forced.unwrap_or_else(|| story::ending_for(&self.run)).min(self.data.endings.len().saturating_sub(1));
+        let which = forced
+            .unwrap_or_else(|| story::ending_for_run(&self.run, &self.data))
+            .min(self.data.endings.len().saturating_sub(1));
+        // the Neutral ending remembers what happened to each boss
+        self.ending_extra.clear();
+        if which == 1 {
+            let area_bosses: Vec<usize> = self
+                .data
+                .enemies
+                .iter()
+                .enumerate()
+                .filter(|(_, e)| e.is_boss && !e.superboss && !e.ends_game && !e.abyss)
+                .map(|(i, _)| i)
+                .collect();
+            for (n, i) in area_bosses.iter().enumerate().take(story::BOSS_EPILOGUE.len()) {
+                if let Some((_, spared)) = self.run.boss_fate.iter().find(|(x, _)| x == i) {
+                    let (s, k) = story::BOSS_EPILOGUE[n];
+                    self.ending_extra.push(if *spared { s } else { k }.to_string());
+                }
+            }
+        }
         let r = &mut self.records;
         r.runs_won += 1;
         r.best_time = Some(r.best_time.map_or(self.run.play_time, |t| t.min(self.run.play_time)));
@@ -324,14 +419,34 @@ impl Game {
             r.endings.push(which);
         }
         let _ = save_json(RECORDS_FILE, &self.records);
+        let ach = ["end_pacifist", "end_neutral", "end_violent", "end_secret", "end_true", "end_two", "end_stay", "end_trials"];
+        if let Some(a) = ach.get(which) {
+            self.unlock(a);
+        }
+        if self.run.play_time < 20.0 * 60.0 && which != 3 && forced.is_none() {
+            self.unlock("speedy");
+        }
         self.ending = (which, 0, 0.0);
         self.fade = 1.0;
         self.scene = Scene::Ending;
     }
 
+    /// The current ending's lines, including the Neutral ending's epilogue.
+    fn ending_lines(&self) -> Vec<String> {
+        let mut v = self.data.endings.get(self.ending.0).map(|e| e.lines.clone()).unwrap_or_default();
+        if !self.ending_extra.is_empty() {
+            let last = v.pop();
+            v.extend(self.ending_extra.iter().cloned());
+            v.extend(last);
+        }
+        v
+    }
+
     fn update(&mut self, dt: f32) {
         self.time += dt;
         self.fade = (self.fade - dt * 3.0).max(0.0);
+        self.fx_flash = (self.fx_flash - dt * 2.0).max(0.0);
+        self.check_achievements();
         if let Some((_, t)) = &mut self.banner {
             *t -= dt;
             if *t <= 0.0 {
@@ -427,7 +542,7 @@ impl Game {
         if Path::new(SAVE_FILE).exists() {
             v.push("Continue");
         }
-        v.extend(["New Game", "Quit"]);
+        v.extend(["New Game", "Settings", "Achievements", "Quit"]);
         v
     }
 
@@ -435,6 +550,24 @@ impl Game {
         // Windows can deliver a stray key event as the window opens; ignore it.
         if self.time < 0.5 {
             return;
+        }
+        self.updates.poll();
+        if self.ach_open {
+            let pages = achievements::ALL.len().div_ceil(14);
+            if pressed_right() {
+                self.ach_page = (self.ach_page + 1) % pages;
+            }
+            if pressed_left() {
+                self.ach_page = (self.ach_page + pages - 1) % pages;
+            }
+            if cancel() || confirm() || is_key_pressed(KeyCode::Escape) {
+                self.ach_open = false;
+                audio::sfx(audio::Sfx::Back);
+            }
+            return;
+        }
+        if self.updates.newer.is_some() && is_key_pressed(KeyCode::U) {
+            updates::open_download_page();
         }
         let opts = self.title_options();
         let n = opts.len();
@@ -456,6 +589,11 @@ impl Game {
                     }
                 }
                 "New Game" => self.new_game(),
+                "Settings" => self.open_settings(),
+                "Achievements" => {
+                    self.ach_open = true;
+                    self.ach_page = 0;
+                }
                 _ => self.quit = true,
             }
         }
@@ -481,6 +619,58 @@ impl Game {
             }
         }
         self.draw_transition();
+        if self.fx_flash > 0.0 {
+            draw_rectangle(0.0, 0.0, 800.0, 600.0, Color::new(1.0, 1.0, 1.0, self.fx_flash.min(1.0)));
+        }
+    }
+
+    /// Scripted events sent from the admin panel.
+    fn run_event(&mut self, ev: link::GameEvent) {
+        use link::GameEvent::*;
+        let status = match ev {
+            Dialogue(lines) => {
+                if matches!(self.scene, Scene::World) && !lines.is_empty() {
+                    self.dialogue = Some(text::Dialogue::scene(lines));
+                    "Cutscene playing.".to_string()
+                } else {
+                    "Cutscenes play while exploring.".to_string()
+                }
+            }
+            Toast(t) => {
+                self.toast(t);
+                "Message shown.".into()
+            }
+            SpawnHere(enemy) => self.spawn_near_player(enemy),
+            Music(i) => {
+                self.music_override = usize::try_from(i).ok().map(audio::Track::from_index);
+                if i < 0 { "Music back to normal.".into() } else { "Music changed.".into() }
+            }
+            Flash => {
+                self.fx_flash = 1.0;
+                "Flash!".into()
+            }
+        };
+        self.link.status = status;
+    }
+
+    /// Adds an encounter with `enemy` two tiles from the player.
+    fn spawn_near_player(&mut self, enemy: usize) -> String {
+        if !matches!(self.scene, Scene::World) || enemy >= self.data.enemies.len() {
+            return "Spawning works while exploring.".into();
+        }
+        let (px, py) = world::tile_of(vec2(self.run.x, self.run.y));
+        let room = self.run.room;
+        let Some(r) = self.data.rooms.get(room) else { return "No room.".into() };
+        let spot = [(2, 0), (-2, 0), (0, 2), (0, -2), (2, 2), (-2, -2), (2, -2), (-2, 2), (1, 0), (0, 1)]
+            .iter()
+            .map(|(dx, dy)| (px + dx, py + dy))
+            .find(|&(x, y)| matches!(r.tile(x, y), '.' | ','));
+        let Some((x, y)) = spot else { return "No room to spawn here.".into() };
+        self.data.rooms[room].encounters.push(EncounterCfg { x, y, enemy });
+        let c = world::tile_center(x, y);
+        self.roam.push(world::Roam { pos: c, home: c, goal: c, wait: 1.0 });
+        self.link.send_data = true;
+        format!("Spawned {} next to you.", self.data.enemies[enemy].name)
     }
 
     fn draw_transition(&self) {
@@ -514,18 +704,24 @@ impl Game {
     }
 
     fn music_track(&self) -> Option<audio::Track> {
+        if let Some(t) = self.music_override {
+            return Some(t);
+        }
         Some(match &self.scene {
             Scene::Title => audio::Track::Title,
             Scene::World => audio::Track::Area(self.run.room / 10),
             Scene::Battle(b) => match self.data.enemies.get(b.enemy) {
-                Some(e) if e.ends_game || e.abyss => audio::Track::Final,
+                Some(e) if e.abyss => audio::Track::Marrow,
+                Some(e) if e.ends_game => audio::Track::Final,
+                Some(e) if e.superboss => audio::Track::Superboss,
+                Some(e) if e.is_boss && e.music >= 0 => audio::Track::BossTheme(e.music as usize),
                 Some(e) if e.is_boss => audio::Track::Boss,
                 _ => audio::Track::Battle,
             },
             Scene::GameOver => audio::Track::GameOver,
             Scene::Ending => audio::Track::Ending,
             Scene::Abyss(_, st) if *st < 2 => return None,
-            Scene::Abyss(..) => audio::Track::Final,
+            Scene::Abyss(..) => audio::Track::Marrow,
         })
     }
 
@@ -540,13 +736,16 @@ impl Game {
         center_text("a tiny lantern-lit adventure", 210.0, 22, GRAY);
         center_text(discord::BETA_TAG, 240.0, 20, ORANGE);
         for (i, o) in self.title_options().iter().enumerate() {
-            let y = 300.0 + i as f32 * 44.0;
+            let y = 290.0 + i as f32 * 36.0;
             let c = if i == self.title_sel { YELLOW } else { WHITE };
-            center_text(o, y, 32, c);
+            center_text(o, y, 30, c);
             if i == self.title_sel {
-                let w = measure_text(o, None, 32, 1.0).width;
+                let w = measure_text(o, None, 30, 1.0).width;
                 draw_spark(vec2(400.0 - w / 2.0 - 24.0, y - 10.0), 8.0, SKYBLUE);
             }
+        }
+        if let Some(v) = &self.updates.newer {
+            center_text(&format!("Update available: {v}   (press U to open the download page)"), 268.0 - 4.0, 18, GREEN);
         }
         let r = &self.records;
         let best = r.best_time.map_or("--".to_string(), fmt_time);
@@ -555,22 +754,21 @@ impl Game {
                 "Runs won: {}   Best time: {}   Most spared: {}   Peaceful wins: {}",
                 r.runs_won, best, r.best_spared, r.peaceful_wins
             ),
-            500.0,
+            505.0,
             20,
             LIGHTGRAY,
         );
-        center_text("Arrows/WASD move   Z confirm   X back   C items   M map   I code   F1 admin", 560.0, 18, GRAY);
+        center_text("Arrows/WASD move   Z confirm   X back   C items   M map   I code   Esc settings", 560.0, 18, GRAY);
+        if self.ach_open {
+            self.draw_achievements();
+        }
     }
 
     fn update_ending(&mut self, dt: f32) {
-        let Some(end) = self.data.endings.get(self.ending.0) else {
-            if confirm() {
-                self.scene = Scene::Title;
-            }
-            return;
-        };
+        let lines = self.ending_lines();
+        let speed = self.data.battle.text_speed * settings::text_mul();
         let (_, line, shown) = &mut self.ending;
-        let Some(l) = end.lines.get(*line) else {
+        let Some(l) = lines.get(*line) else {
             if confirm() {
                 self.scene = Scene::Title;
                 self.fade = 1.0;
@@ -579,7 +777,7 @@ impl Game {
         };
         let total = text::split_speaker(l).1.chars().count() as f32;
         let before = *shown as usize;
-        *shown = (*shown + dt * self.data.battle.text_speed * 0.8).min(total);
+        *shown = (*shown + dt * speed * 0.8).min(total);
         if *shown as usize > before {
             audio::sfx(audio::Sfx::Blip);
         }
@@ -597,7 +795,7 @@ impl Game {
         let (which, line, shown) = self.ending;
         let t = self.time;
         // the sky: stars rising (pacifist: the whole Hollow lights up below)
-        let warm = which == 0;
+        let warm = matches!(which, 0 | 4 | 5 | 7);
         let dark = which == 2;
         let secret = which == 3;
         if secret {
@@ -628,7 +826,7 @@ impl Game {
                 let g = 0.3 + 0.3 * (t * 2.0 + i as f32).sin().abs();
                 draw_circle(x, 590.0 - (i % 3) as f32 * 8.0, 6.0, Color::new(1.0, 0.85, 0.4, g));
             }
-        } else if which == 1 {
+        } else if which == 1 || which == 6 {
             let g = 0.4 + 0.3 * (t * 3.0).sin().abs();
             draw_circle(400.0, 585.0, 5.0, Color::new(1.0, 0.85, 0.4, g));
         }
@@ -642,7 +840,7 @@ impl Game {
         };
         center_text(&end.title, 80.0, 44, Color::new(1.0, 0.85, 0.4, 1.0));
         center_text(&format!("{} ending", ENDING_NAMES.get(which).copied().unwrap_or("?")), 112.0, 20, GRAY);
-        if let Some(l) = end.lines.get(line) {
+        if let Some(l) = self.ending_lines().get(line) {
             let (speaker, txt) = text::split_speaker(l);
             let r = Rect::new(60.0, 380.0, 680.0, 150.0);
             draw_box(r);
@@ -664,9 +862,9 @@ impl Game {
             );
             center_text("THE END", 420.0, 40, WHITE);
             center_text(&stats, 470.0, 22, LIGHTGRAY);
-            let seen: Vec<&str> = self.records.endings.iter().filter_map(|&i| ENDING_NAMES.get(i).copied()).collect();
-            let main = self.records.endings.iter().filter(|&&i| i < 3).count();
-            center_text(&format!("Endings found: {} / 3   ({})", main, seen.join(", ")), 505.0, 20, SKYBLUE);
+            let main = self.records.endings.iter().filter(|&&i| i != 3).count();
+            let secret = if self.records.endings.contains(&3) { "  + the secret one" } else { "" };
+            center_text(&format!("Endings found: {main} / 7{secret}"), 505.0, 20, SKYBLUE);
             center_text("Z: return to title", 560.0, 22, GRAY);
         }
     }
@@ -713,6 +911,8 @@ impl Game {
                 cur.killed = r.killed;
                 cur.weapon = r.weapon;
                 cur.armor = r.armor;
+                cur.accessory = r.accessory;
+                cur.friendship = r.friendship;
                 cur.lanterns = r.lanterns;
                 cur.visited = r.visited;
                 cur.shards = r.shards;
@@ -726,6 +926,7 @@ impl Game {
                 }
             }
             Pause(p) => self.link.pause = p,
+            Event(ev) => self.run_event(ev),
             SetPassword(h) => {
                 self.link.status = match security::set_hash(&h) {
                     Ok(()) => "Admin password changed.".into(),
@@ -852,6 +1053,37 @@ impl Game {
     }
 }
 
+/// Old-TV scanlines and a soft dark edge (a setting).
+fn draw_crt() {
+    for y in (0..600).step_by(3) {
+        draw_rectangle(0.0, y as f32, 800.0, 1.0, Color::new(0.0, 0.0, 0.0, 0.22));
+    }
+    for k in 0..12 {
+        let a = 0.035 * (12 - k) as f32 / 12.0;
+        let i = k as f32 * 4.0;
+        draw_rectangle_lines(i, i, 800.0 - 2.0 * i, 600.0 - 2.0 * i, 4.0, Color::new(0.0, 0.0, 0.0, a * 3.0));
+    }
+}
+
+impl Game {
+    /// The optional speedrun timer, with the time each area was reached.
+    fn draw_timer(&self) {
+        if !self.settings.timer || matches!(self.scene, Scene::Title) {
+            return;
+        }
+        let t = self.run.play_time;
+        let txt = format!("{}:{:02}:{:02}.{:02}", (t / 3600.0) as u32, (t / 60.0) as u32 % 60, t as u32 % 60, (t.fract() * 100.0) as u32);
+        let w = measure_text(&txt, None, 24, 1.0).width;
+        draw_rectangle(800.0 - w - 22.0, 2.0, w + 20.0, 28.0, Color::new(0.0, 0.0, 0.0, 0.6));
+        draw_text(&txt, 800.0 - w - 12.0, 23.0, 24.0, Color::new(0.6, 1.0, 0.6, 1.0));
+        if let Some((area, at)) = self.run.splits.last() {
+            let s = format!("{area}  {}", fmt_time(*at));
+            let w = measure_text(&s, None, 16, 1.0).width;
+            draw_text(&s, 800.0 - w - 12.0, 44.0, 16.0, Color::new(0.6, 0.9, 0.6, 0.9));
+        }
+    }
+}
+
 // ------------------------------------------------------- the abyss (secret) ---
 
 impl Game {
@@ -920,6 +1152,7 @@ impl Game {
         }
         self.start_battle(idx, None);
         if caught {
+            self.unlock("caught");
             audio::sfx(audio::Sfx::Deny);
             if let Scene::Battle(b) = &mut self.scene {
                 b.caught(
@@ -1021,7 +1254,69 @@ impl Game {
             audio::sfx(audio::Sfx::Back);
             return;
         }
-        if !(is_key_pressed(KeyCode::Enter) || is_key_pressed(KeyCode::KpEnter)) {
+        // on-screen keyboard: D-pad or stick (or arrow keys) to move, A types,
+        // X deletes, Y pastes, Start uses the code
+        let rows = KB_ROWS.len() + 1;
+        let (mut r, mut c) = self.kb_sel;
+        let width = |r: usize| if r < KB_ROWS.len() { KB_ROWS[r].len() } else { KB_KEYS.len() };
+        let up = pad::pressed(pad::P::Up) || is_key_pressed(KeyCode::Up);
+        let down = pad::pressed(pad::P::Down) || is_key_pressed(KeyCode::Down);
+        let left = pad::pressed(pad::P::Left) || is_key_pressed(KeyCode::Left);
+        let right = pad::pressed(pad::P::Right) || is_key_pressed(KeyCode::Right);
+        if up || down || left || right {
+            if up {
+                r = (r + rows - 1) % rows;
+            }
+            if down {
+                r = (r + 1) % rows;
+            }
+            if left {
+                c = (c + width(r) - 1) % width(r);
+            }
+            if right {
+                c = (c + 1) % width(r);
+            }
+            c = c.min(width(r) - 1);
+            self.kb_sel = (r, c);
+            audio::sfx(audio::Sfx::Move);
+        }
+        let mut submit = is_key_pressed(KeyCode::Enter) || is_key_pressed(KeyCode::KpEnter) || pad::pressed(pad::P::Start);
+        let Some((_, text)) = &mut self.entry else { return };
+        let paste = |text: &mut String| {
+            if let Some(clip) = macroquad::miniquad::window::clipboard_get() {
+                for c in clip.trim().chars().filter(|c| !c.is_control()) {
+                    if text.chars().count() < 100 {
+                        text.push(if kind == EntryKind::Code { c.to_ascii_uppercase() } else { c });
+                    }
+                }
+            }
+        };
+        if pad::pressed(pad::P::X) {
+            text.pop();
+        }
+        if pad::pressed(pad::P::Y) {
+            paste(text);
+        }
+        if pad::pressed(pad::P::A) {
+            let (r, c) = self.kb_sel;
+            if r < KB_ROWS.len() {
+                if let Some(ch) = KB_ROWS[r].chars().nth(c) {
+                    if text.chars().count() < 100 {
+                        text.push(ch);
+                    }
+                }
+            } else {
+                match c {
+                    0 => {
+                        text.pop();
+                    }
+                    1 => paste(text),
+                    _ => submit = true,
+                }
+            }
+            audio::sfx(audio::Sfx::Blip);
+        }
+        if !submit {
             return;
         }
         let typed = std::mem::take(text);
@@ -1055,6 +1350,7 @@ impl Game {
             self.abyss_tamper = false;
             self.marrow_holding = false;
             if self.marrow_blind {
+                self.unlock("blind");
                 audio::sfx(audio::Sfx::Spare);
                 self.toast("Marrow's eye clouds over. He can't see the admin panel or cheats.");
             } else {
@@ -1132,8 +1428,33 @@ impl Game {
     fn draw_entry(&self) {
         let Some((kind, text)) = &self.entry else { return };
         draw_rectangle(0.0, 0.0, 800.0, 600.0, Color::new(0.0, 0.0, 0.0, 0.6));
-        let r = Rect::new(150.0, 200.0, 500.0, 190.0);
+        let r = Rect::new(150.0, 100.0, 500.0, 190.0);
         draw_box(r);
+        // the on-screen keyboard, for controllers
+        let kb = Rect::new(150.0, 305.0, 500.0, 230.0);
+        draw_box(kb);
+        for (ri, row) in KB_ROWS.iter().enumerate() {
+            for (ci, ch) in row.chars().enumerate() {
+                let x = kb.x + 30.0 + ci as f32 * 45.0;
+                let y = kb.y + 38.0 + ri as f32 * 32.0;
+                let sel = self.kb_sel == (ri, ci);
+                if sel {
+                    draw_rectangle(x - 9.0, y - 22.0, 34.0, 30.0, Color::new(0.3, 0.3, 0.6, 1.0));
+                }
+                let label = if ch == ' ' { "spc".to_string() } else { ch.to_string() };
+                draw_text(&label, x, y, 26.0, if sel { YELLOW } else { WHITE });
+            }
+        }
+        for (ci, k) in KB_KEYS.iter().enumerate() {
+            let x = kb.x + 40.0 + ci as f32 * 150.0;
+            let y = kb.y + 38.0 + KB_ROWS.len() as f32 * 32.0 + 8.0;
+            let sel = self.kb_sel == (KB_ROWS.len(), ci);
+            if sel {
+                draw_rectangle(x - 10.0, y - 22.0, 110.0, 30.0, Color::new(0.3, 0.3, 0.6, 1.0));
+            }
+            draw_text(k, x, y, 24.0, if sel { YELLOW } else { SKYBLUE });
+        }
+        draw_text("Controller: A type   X delete   Y paste   Start use   B cancel", kb.x + 16.0, kb.y + kb.h - 8.0, 16.0, GRAY);
         let (title, hint) = match kind {
             EntryKind::Code => ("ENTER A SECRET CODE", "Ctrl+V to paste   Enter to use   Esc/B to cancel"),
             EntryKind::Password => ("ADMIN PASSWORD", "Ctrl+V to paste   Enter to unlock   Esc/B to cancel"),
@@ -1275,6 +1596,18 @@ async fn game_main() {
         .and_then(|s| s.parse().ok())
         .unwrap_or(if bot.is_some() { 10 } else { 1 })
         .clamp(1, 200);
+    // Everything is drawn into a fixed 800x600 canvas, then scaled to fit
+    // the window (any size, or fullscreen) with black bars if needed.
+    let canvas = render_target(800, 600);
+    canvas.texture.set_filter(FilterMode::Linear);
+    let mut cam = Camera2D::from_display_rect(Rect::new(0.0, 0.0, 800.0, 600.0));
+    cam.render_target = Some(canvas.clone());
+    let s = g.settings.clone();
+    if s.fullscreen {
+        set_fullscreen(true);
+    } else if (s.scale - 1.0).abs() > 0.01 {
+        request_new_screen_size(800.0 * s.scale, 600.0 * s.scale);
+    }
     loop {
         let dt = get_frame_time().min(1.0 / 20.0);
         pad::update();
@@ -1310,20 +1643,50 @@ async fn game_main() {
                 bot::log(if ok { "RESULT: finished the game" } else { "RESULT: did not finish" });
                 break;
             }
+        } else if g.settings_ui.is_some() {
+            g.update_settings();
         } else if g.entry.is_some() {
             g.time += dt;
             g.update_entry();
         } else if !g.link.paused() {
-            g.update(dt);
+            if is_key_pressed(KeyCode::Escape) && matches!(g.scene, Scene::World) && g.dialogue.is_none() {
+                g.open_settings();
+            } else {
+                g.update(dt);
+            }
         }
+        if is_key_pressed(KeyCode::F11) {
+            let mut s = g.settings.clone();
+            s.fullscreen = !s.fullscreen;
+            g.apply_settings(&s);
+        }
+        set_camera(&cam);
         g.draw();
+        g.draw_timer();
         g.draw_entry();
+        g.draw_settings();
         if g.link.paused() {
             draw_rectangle(0.0, 0.0, 800.0, 600.0, Color::new(0.0, 0.0, 0.0, 0.3));
             draw_rectangle(0.0, 0.0, 800.0, 30.0, Color::new(0.1, 0.08, 0.0, 0.95));
             center_text("PAUSED by admin panel - untick \"Pause game\" there to play live", 21.0, 20, YELLOW);
         }
         g.draw_toast(dt);
+        if g.settings.crt {
+            draw_crt();
+        }
+        // scale the canvas into the window
+        set_default_camera();
+        clear_background(BLACK);
+        let (sw, sh) = (screen_width(), screen_height());
+        let k = (sw / 800.0).min(sh / 600.0);
+        let (w, h) = (800.0 * k, 600.0 * k);
+        draw_texture_ex(
+            &canvas.texture,
+            (sw - w) / 2.0,
+            (sh - h) / 2.0,
+            WHITE,
+            DrawTextureParams { dest_size: Some(vec2(w, h)), flip_y: true, ..Default::default() },
+        );
         if g.link.due(get_time()) {
             let snap = g.snapshot();
             g.link.send(&snap);
@@ -1333,7 +1696,7 @@ async fn game_main() {
         if bot.is_some() {
             audio::update(0.0, 0.0);
         } else {
-            audio::update(g.data.audio.music_volume, g.data.audio.sfx_volume);
+            audio::update(g.data.audio.music_volume * g.settings.music, g.data.audio.sfx_volume * g.settings.sfx);
         }
         if g.quit {
             break;

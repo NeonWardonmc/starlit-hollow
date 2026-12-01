@@ -35,7 +35,9 @@
       "kind": 0,
       "atk": 0.0,
       "def": 0.0,
-      "price": 9.0
+      "price": 9.0,
+      "effect": 0,
+      "power": 0.0
     },
     {
       "name": "Moss Bun",
@@ -44,7 +46,9 @@
       "kind": 0,
       "atk": 0.0,
       "def": 0.0,
-      "price": 14.0
+      "price": 14.0,
+      "effect": 0,
+      "power": 0.0
     },
     {
       "name": "Star Tea",
@@ -53,7 +57,9 @@
       "kind": 0,
       "atk": 0.0,
       "def": 0.0,
-      "price": 26.0
+      "price": 26.0,
+      "effect": 0,
+      "power": 0.0
     },
     {
       "name": "Ember Candy",
@@ -62,7 +68,9 @@
       "kind": 0,
       "atk": 0.0,
       "def": 0.0,
-      "price": 92.0
+      "price": 92.0,
+      "effect": 0,
+      "power": 0.0
     },
     {
       "name": "Frost Pop",
@@ -71,7 +79,9 @@
       "kind": 0,
       "atk": 0.0,
       "def": 0.0,
-      "price": 20.0
+      "price": 20.0,
+      "effect": 0,
+      "power": 0.0
     },
     {
       "name": "Sun Cake",
@@ -80,7 +90,9 @@
       "kind": 0,
       "atk": 0.0,
       "def": 0.0,
-      "price": 29.0
+      "price": 29.0,
+      "effect": 0,
+      "power": 0.0
     },
     {
       "name": "Cog Cookie",
@@ -89,7 +101,9 @@
       "kind": 0,
       "atk": 0.0,
       "def": 0.0,
-      "price": 35.0
+      "price": 35.0,
+      "effect": 0,
+      "power": 0.0
     },
     {
       "name": "Bog Brew",
@@ -98,7 +112,9 @@
       "kind": 0,
       "atk": 0.0,
       "def": 0.0,
-      "price": 41.0
+      "price": 41.0,
+      "effect": 0,
+      "power": 0.0
     },
     {
       "name": "Comet Crisp",
@@ -107,7 +123,9 @@
       "kind": 0,
       "atk": 0.0,
       "def": 0.0,
-      "price": 50.0
+      "price": 50.0,
+      "effect": 0,
+      "power": 0.0
     },
     {
       "name": "Starlight Tart",
@@ -116,7 +134,9 @@
       "kind": 0,
       "atk": 0.0,
       "def": 0.0,
-      "price": 62.0
+      "price": 62.0,
+      "effect": 0,
+      "power": 0.0
     },
     {
       "name": "Twig Wand",
@@ -125,7 +145,9 @@
       "kind": 1,
       "atk": 2.0,
       "def": 0.0,
-      "price": 15.0
+      "price": 15.0,
+      "effect": 0,
+      "power": 0.0
     },
     {
       "name": "Glass Shard",
@@ -134,7 +156,9 @@
       "kind": 1,
       "atk": 4.0,
       "def": 0.0,
-      "price": 37.0
+      "price": 37.0,
+      "effect": 0,
+      "power": 0.0
     },
     {
       "name": "Ember Rod",
@@ -143,7 +167,9 @@
       "kind": 1,
       "atk": 6.0,
       "def": 0.0,
-      "price": 59.0
+      "price": 59.0,
+      "effect": 0,
+      "power": 0.0
     },
     {
       "name": "Quill Blade",
@@ -152,7 +178,9 @@
       "kind": 1,
       "atk": 8.0,
       "def": 0.0,
-      "price": 81.0
+      "price": 81.0,
+      "effect": 0,
+      "power": 0.0
     },
     {
       "name": "Icicle Lance",
@@ -161,7 +189,9 @@
       "kind": 1,
       "atk": 10.0,
       "def": 0.0,
-      "price": 103.0
+      "price": 103.0,
+      "effect": 0,
+      "power": 0.0
     },
     {
       "name": "Thorn Whip",
@@ -170,7 +200,9 @@
       "kind": 1,
       "atk": 12.0,
       "def": 0.0,
-      "price": 125.0
+      "price": 125.0,
+      "effect": 0,
+      "power": 0.0
     },
     {
       "name": "Cog Hammer",
@@ -179,7 +211,9 @@
       "kind": 1,
       "atk": 15.0,
       "def": 0.0,
-      "price": 147.0
+      "price": 147.0,
+      "effect": 0,
+      "power": 0.0
     },
     {
       "name": "Reed Spear",
@@ -188,7 +222,9 @@
       "kind": 1,
       "atk": 18.0,
       "def": 0.0,
-      "price": 169.0
+      "price": 169.0,
+      "effect": 0,
+      "power": 0.0
     },
     {
       "name": "Comet Edge",
@@ -197,7 +233,9 @@
       "kind": 1,
       "atk": 21.0,
       "def": 0.0,
-      "price": 191.0
+      "price": 191.0,
+      "effect": 0,
+      "power": 0.0
     },
     {
       "name": "Dawn Lance",
@@ -206,7 +244,9 @@
       "kind": 1,
       "atk": 25.0,
       "def": 0.0,
-      "price": 213.0
+      "price": 213.0,
+      "effect": 0,
+      "power": 0.0
     },
     {
       "name": "Moss Cloak",
@@ -215,7 +255,9 @@
       "kind": 2,
       "atk": 0.0,
       "def": 1.0,
-      "price": 12.0
+      "price": 12.0,
+      "effect": 0,
+      "power": 0.0
     },
     {
       "name": "Pearl Bangle",
@@ -224,7 +266,9 @@
       "kind": 2,
       "atk": 0.0,
       "def": 2.0,
-      "price": 32.0
+      "price": 32.0,
+      "effect": 0,
+      "power": 0.0
     },
     {
       "name": "Ash Mantle",
@@ -233,7 +277,9 @@
       "kind": 2,
       "atk": 0.0,
       "def": 3.0,
-      "price": 52.0
+      "price": 52.0,
+      "effect": 0,
+      "power": 0.0
     },
     {
       "name": "Bound Tome",
@@ -242,7 +288,9 @@
       "kind": 2,
       "atk": 0.0,
       "def": 4.0,
-      "price": 72.0
+      "price": 72.0,
+      "effect": 0,
+      "power": 0.0
     },
     {
       "name": "Frost Vest",
@@ -251,7 +299,9 @@
       "kind": 2,
       "atk": 0.0,
       "def": 5.0,
-      "price": 92.0
+      "price": 92.0,
+      "effect": 0,
+      "power": 0.0
     },
     {
       "name": "Petal Mail",
@@ -260,7 +310,9 @@
       "kind": 2,
       "atk": 0.0,
       "def": 6.0,
-      "price": 112.0
+      "price": 112.0,
+      "effect": 0,
+      "power": 0.0
     },
     {
       "name": "Brass Plate",
@@ -269,7 +321,9 @@
       "kind": 2,
       "atk": 0.0,
       "def": 7.0,
-      "price": 132.0
+      "price": 132.0,
+      "effect": 0,
+      "power": 0.0
     },
     {
       "name": "Bog Boots",
@@ -278,7 +332,9 @@
       "kind": 2,
       "atk": 0.0,
       "def": 8.0,
-      "price": 152.0
+      "price": 152.0,
+      "effect": 0,
+      "power": 0.0
     },
     {
       "name": "Nova Charm",
@@ -287,7 +343,9 @@
       "kind": 2,
       "atk": 0.0,
       "def": 10.0,
-      "price": 172.0
+      "price": 172.0,
+      "effect": 0,
+      "power": 0.0
     },
     {
       "name": "Warden's Ward",
@@ -296,7 +354,196 @@
       "kind": 2,
       "atk": 0.0,
       "def": 12.0,
-      "price": 192.0
+      "price": 192.0,
+      "effect": 0,
+      "power": 0.0
+    },
+    {
+      "name": "Lucky Pebble",
+      "desc": "Gold seems to find you.",
+      "heal": 0.0,
+      "kind": 3,
+      "atk": 0.0,
+      "def": 0.0,
+      "price": 0.0,
+      "effect": 5,
+      "power": 0.5
+    },
+    {
+      "name": "Moth Wing",
+      "desc": "Light as a breath.",
+      "heal": 0.0,
+      "kind": 3,
+      "atk": 0.0,
+      "def": 0.0,
+      "price": 0.0,
+      "effect": 2,
+      "power": 0.1
+    },
+    {
+      "name": "Warm Scarf",
+      "desc": "Heals you a little after each attack.",
+      "heal": 0.0,
+      "kind": 3,
+      "atk": 0.0,
+      "def": 0.0,
+      "price": 0.0,
+      "effect": 4,
+      "power": 2.0
+    },
+    {
+      "name": "Glass Bell",
+      "desc": "Creatures like its ring.",
+      "heal": 0.0,
+      "kind": 3,
+      "atk": 0.0,
+      "def": 0.0,
+      "price": 0.0,
+      "effect": 3,
+      "power": 10.0
+    },
+    {
+      "name": "Bone Charm",
+      "desc": "A little longer to recover after a hit.",
+      "heal": 0.0,
+      "kind": 3,
+      "atk": 0.0,
+      "def": 0.0,
+      "price": 0.0,
+      "effect": 1,
+      "power": 0.2
+    },
+    {
+      "name": "Moss Heart",
+      "desc": "Heals you after each attack.",
+      "heal": 0.0,
+      "kind": 3,
+      "atk": 0.0,
+      "def": 0.0,
+      "price": 0.0,
+      "effect": 4,
+      "power": 4.0
+    },
+    {
+      "name": "Pearl of Calm",
+      "desc": "Everyone feels calmer near you.",
+      "heal": 0.0,
+      "kind": 3,
+      "atk": 0.0,
+      "def": 0.0,
+      "price": 0.0,
+      "effect": 3,
+      "power": 15.0
+    },
+    {
+      "name": "Forge Ember",
+      "desc": "Longer recovery after a hit.",
+      "heal": 0.0,
+      "kind": 3,
+      "atk": 0.0,
+      "def": 0.0,
+      "price": 0.0,
+      "effect": 1,
+      "power": 0.3
+    },
+    {
+      "name": "Blank Page",
+      "desc": "Your spark moves much faster.",
+      "heal": 0.0,
+      "kind": 3,
+      "atk": 0.0,
+      "def": 0.0,
+      "price": 0.0,
+      "effect": 2,
+      "power": 0.25
+    },
+    {
+      "name": "Rime Fang",
+      "desc": "Blocks the first hit of each attack.",
+      "heal": 0.0,
+      "kind": 3,
+      "atk": 0.0,
+      "def": 0.0,
+      "price": 0.0,
+      "effect": 6,
+      "power": 1.0
+    },
+    {
+      "name": "Eternal Petal",
+      "desc": "Heals you well after each attack.",
+      "heal": 0.0,
+      "kind": 3,
+      "atk": 0.0,
+      "def": 0.0,
+      "price": 0.0,
+      "effect": 4,
+      "power": 7.0
+    },
+    {
+      "name": "Sovereign Cog",
+      "desc": "Much longer recovery after a hit.",
+      "heal": 0.0,
+      "kind": 3,
+      "atk": 0.0,
+      "def": 0.0,
+      "price": 0.0,
+      "effect": 1,
+      "power": 0.5
+    },
+    {
+      "name": "Leviathan Scale",
+      "desc": "Blocks the first two hits of each attack.",
+      "heal": 0.0,
+      "kind": 3,
+      "atk": 0.0,
+      "def": 0.0,
+      "price": 0.0,
+      "effect": 6,
+      "power": 2.0
+    },
+    {
+      "name": "Remnant Core",
+      "desc": "Your spark moves very fast.",
+      "heal": 0.0,
+      "kind": 3,
+      "atk": 0.0,
+      "def": 0.0,
+      "price": 0.0,
+      "effect": 2,
+      "power": 0.35
+    },
+    {
+      "name": "Crown of Echoes",
+      "desc": "Creatures adore you.",
+      "heal": 0.0,
+      "kind": 3,
+      "atk": 0.0,
+      "def": 0.0,
+      "price": 0.0,
+      "effect": 3,
+      "power": 30.0
+    },
+    {
+      "name": "Smoke Puff",
+      "desc": "Poof! Escapes a normal battle.",
+      "heal": 0.0,
+      "kind": 0,
+      "atk": 0.0,
+      "def": 0.0,
+      "price": 30.0,
+      "effect": 7,
+      "power": 0.0
+    },
+    {
+      "name": "Star Shield",
+      "desc": "Blocks the next 3 hits in a battle.",
+      "heal": 0.0,
+      "kind": 0,
+      "atk": 0.0,
+      "def": 0.0,
+      "price": 60.0,
+      "effect": 8,
+      "power": 3.0
     }
   ],
   "start_items": [
@@ -326,6 +573,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -366,6 +616,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -406,6 +659,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -451,6 +707,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -491,6 +750,9 @@
       "is_boss": true,
       "ends_game": true,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [
         8,
         3,
@@ -542,7 +804,7 @@
         0.35
       ],
       "size": 38.0,
-      "shape": 1,
+      "shape": 3,
       "pattern": 3,
       "bullet_speed": 0.99,
       "bullet_rate": 0.99,
@@ -551,6 +813,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -587,7 +852,7 @@
         0.43
       ],
       "size": 46.0,
-      "shape": 4,
+      "shape": 3,
       "pattern": 3,
       "bullet_speed": 1.02,
       "bullet_rate": 1.05,
@@ -596,6 +861,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -627,7 +895,7 @@
         0.53
       ],
       "size": 40.0,
-      "shape": 0,
+      "shape": 1,
       "pattern": 3,
       "bullet_speed": 1.0,
       "bullet_rate": 1.04,
@@ -636,6 +904,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -681,6 +952,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -712,7 +986,7 @@
         0.33
       ],
       "size": 52.0,
-      "shape": 4,
+      "shape": 1,
       "pattern": 0,
       "bullet_speed": 1.0,
       "bullet_rate": 1.04,
@@ -721,6 +995,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -752,7 +1029,7 @@
         0.44
       ],
       "size": 44.0,
-      "shape": 4,
+      "shape": 2,
       "pattern": 1,
       "bullet_speed": 0.99,
       "bullet_rate": 0.98,
@@ -761,6 +1038,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -792,7 +1072,7 @@
         0.33
       ],
       "size": 42.0,
-      "shape": 2,
+      "shape": 0,
       "pattern": 0,
       "bullet_speed": 0.97,
       "bullet_rate": 1.02,
@@ -801,6 +1081,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -832,7 +1115,7 @@
         0.3
       ],
       "size": 49.0,
-      "shape": 4,
+      "shape": 2,
       "pattern": 3,
       "bullet_speed": 0.97,
       "bullet_rate": 1.05,
@@ -841,6 +1124,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -877,7 +1163,7 @@
         1.0
       ],
       "size": 43.0,
-      "shape": 4,
+      "shape": 3,
       "pattern": 1,
       "bullet_speed": 1.09,
       "bullet_rate": 1.01,
@@ -886,6 +1172,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -917,7 +1206,7 @@
         1.0
       ],
       "size": 39.0,
-      "shape": 3,
+      "shape": 0,
       "pattern": 2,
       "bullet_speed": 0.98,
       "bullet_rate": 1.11,
@@ -926,6 +1215,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -962,7 +1254,7 @@
         0.95
       ],
       "size": 41.0,
-      "shape": 3,
+      "shape": 1,
       "pattern": 2,
       "bullet_speed": 1.09,
       "bullet_rate": 1.12,
@@ -971,6 +1263,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -1011,6 +1306,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -1042,7 +1340,7 @@
         0.93
       ],
       "size": 39.0,
-      "shape": 4,
+      "shape": 3,
       "pattern": 3,
       "bullet_speed": 1.1,
       "bullet_rate": 1.01,
@@ -1051,6 +1349,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -1082,7 +1383,7 @@
         0.9
       ],
       "size": 42.0,
-      "shape": 2,
+      "shape": 0,
       "pattern": 4,
       "bullet_speed": 1.1,
       "bullet_rate": 1.04,
@@ -1091,6 +1392,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -1127,7 +1431,7 @@
         0.99
       ],
       "size": 42.0,
-      "shape": 1,
+      "shape": 2,
       "pattern": 2,
       "bullet_speed": 1.01,
       "bullet_rate": 1.1,
@@ -1136,6 +1440,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -1172,7 +1479,7 @@
         1.0
       ],
       "size": 57.0,
-      "shape": 3,
+      "shape": 2,
       "pattern": 3,
       "bullet_speed": 1.08,
       "bullet_rate": 1.1,
@@ -1181,6 +1488,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -1217,7 +1527,7 @@
         0.37
       ],
       "size": 49.0,
-      "shape": 4,
+      "shape": 3,
       "pattern": 2,
       "bullet_speed": 1.07,
       "bullet_rate": 1.15,
@@ -1226,6 +1536,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 1,
       "patterns": [],
       "acts": [
         {
@@ -1271,6 +1584,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 1,
       "patterns": [],
       "acts": [
         {
@@ -1307,7 +1623,7 @@
         0.18
       ],
       "size": 54.0,
-      "shape": 1,
+      "shape": 3,
       "pattern": 2,
       "bullet_speed": 1.14,
       "bullet_rate": 1.19,
@@ -1316,6 +1632,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 1,
       "patterns": [],
       "acts": [
         {
@@ -1361,6 +1680,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 1,
       "patterns": [],
       "acts": [
         {
@@ -1397,7 +1719,7 @@
         0.32
       ],
       "size": 42.0,
-      "shape": 3,
+      "shape": 0,
       "pattern": 4,
       "bullet_speed": 1.07,
       "bullet_rate": 1.1,
@@ -1406,6 +1728,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 1,
       "patterns": [],
       "acts": [
         {
@@ -1437,7 +1762,7 @@
         0.43
       ],
       "size": 49.0,
-      "shape": 1,
+      "shape": 2,
       "pattern": 2,
       "bullet_speed": 1.14,
       "bullet_rate": 1.09,
@@ -1446,6 +1771,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 1,
       "patterns": [],
       "acts": [
         {
@@ -1482,7 +1810,7 @@
         0.3
       ],
       "size": 39.0,
-      "shape": 2,
+      "shape": 3,
       "pattern": 3,
       "bullet_speed": 1.11,
       "bullet_rate": 1.17,
@@ -1491,6 +1819,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 1,
       "patterns": [],
       "acts": [
         {
@@ -1522,7 +1853,7 @@
         0.34
       ],
       "size": 51.0,
-      "shape": 4,
+      "shape": 3,
       "pattern": 1,
       "bullet_speed": 1.15,
       "bullet_rate": 1.14,
@@ -1531,6 +1862,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 1,
       "patterns": [],
       "acts": [
         {
@@ -1567,7 +1901,7 @@
         0.39
       ],
       "size": 54.0,
-      "shape": 2,
+      "shape": 0,
       "pattern": 4,
       "bullet_speed": 1.13,
       "bullet_rate": 1.16,
@@ -1576,6 +1910,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 1,
       "patterns": [],
       "acts": [
         {
@@ -1621,6 +1958,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 1,
       "patterns": [],
       "acts": [
         {
@@ -1657,7 +1997,7 @@
         0.76
       ],
       "size": 56.0,
-      "shape": 2,
+      "shape": 0,
       "pattern": 4,
       "bullet_speed": 1.18,
       "bullet_rate": 1.24,
@@ -1666,6 +2006,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -1697,7 +2040,7 @@
         0.94
       ],
       "size": 45.0,
-      "shape": 1,
+      "shape": 0,
       "pattern": 4,
       "bullet_speed": 1.17,
       "bullet_rate": 1.2,
@@ -1706,6 +2049,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -1742,7 +2088,7 @@
         0.82
       ],
       "size": 44.0,
-      "shape": 0,
+      "shape": 3,
       "pattern": 4,
       "bullet_speed": 1.09,
       "bullet_rate": 1.22,
@@ -1751,6 +2097,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -1782,7 +2131,7 @@
         0.78
       ],
       "size": 57.0,
-      "shape": 2,
+      "shape": 0,
       "pattern": 7,
       "bullet_speed": 1.23,
       "bullet_rate": 1.14,
@@ -1791,6 +2140,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -1827,7 +2179,7 @@
         0.65
       ],
       "size": 41.0,
-      "shape": 3,
+      "shape": 0,
       "pattern": 4,
       "bullet_speed": 1.21,
       "bullet_rate": 1.28,
@@ -1836,6 +2188,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -1867,7 +2222,7 @@
         0.84
       ],
       "size": 43.0,
-      "shape": 2,
+      "shape": 1,
       "pattern": 9,
       "bullet_speed": 1.23,
       "bullet_rate": 1.18,
@@ -1876,6 +2231,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -1912,7 +2270,7 @@
         0.72
       ],
       "size": 42.0,
-      "shape": 4,
+      "shape": 2,
       "pattern": 3,
       "bullet_speed": 1.24,
       "bullet_rate": 1.18,
@@ -1921,6 +2279,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -1952,7 +2313,7 @@
         0.69
       ],
       "size": 57.0,
-      "shape": 2,
+      "shape": 0,
       "pattern": 7,
       "bullet_speed": 1.24,
       "bullet_rate": 1.29,
@@ -1961,6 +2322,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -1992,7 +2356,7 @@
         0.66
       ],
       "size": 58.0,
-      "shape": 4,
+      "shape": 3,
       "pattern": 3,
       "bullet_speed": 1.17,
       "bullet_rate": 1.2,
@@ -2001,6 +2365,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -2032,7 +2399,7 @@
         0.72
       ],
       "size": 51.0,
-      "shape": 0,
+      "shape": 1,
       "pattern": 2,
       "bullet_speed": 1.24,
       "bullet_rate": 1.25,
@@ -2041,6 +2408,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -2072,7 +2442,7 @@
         1.0
       ],
       "size": 45.0,
-      "shape": 4,
+      "shape": 3,
       "pattern": 6,
       "bullet_speed": 1.24,
       "bullet_rate": 1.24,
@@ -2081,6 +2451,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 2,
       "patterns": [],
       "acts": [
         {
@@ -2117,7 +2490,7 @@
         0.97
       ],
       "size": 56.0,
-      "shape": 0,
+      "shape": 3,
       "pattern": 2,
       "bullet_speed": 1.15,
       "bullet_rate": 1.29,
@@ -2126,6 +2499,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 2,
       "patterns": [],
       "acts": [
         {
@@ -2171,6 +2547,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 2,
       "patterns": [],
       "acts": [
         {
@@ -2207,7 +2586,7 @@
         1.0
       ],
       "size": 48.0,
-      "shape": 1,
+      "shape": 2,
       "pattern": 9,
       "bullet_speed": 1.16,
       "bullet_rate": 1.34,
@@ -2216,6 +2595,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 2,
       "patterns": [],
       "acts": [
         {
@@ -2247,7 +2629,7 @@
         0.88
       ],
       "size": 46.0,
-      "shape": 4,
+      "shape": 0,
       "pattern": 0,
       "bullet_speed": 1.21,
       "bullet_rate": 1.3,
@@ -2256,6 +2638,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 2,
       "patterns": [],
       "acts": [
         {
@@ -2292,7 +2677,7 @@
         1.0
       ],
       "size": 41.0,
-      "shape": 2,
+      "shape": 0,
       "pattern": 0,
       "bullet_speed": 1.31,
       "bullet_rate": 1.28,
@@ -2301,6 +2686,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 2,
       "patterns": [],
       "acts": [
         {
@@ -2346,6 +2734,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 2,
       "patterns": [],
       "acts": [
         {
@@ -2377,7 +2768,7 @@
         0.98
       ],
       "size": 50.0,
-      "shape": 1,
+      "shape": 3,
       "pattern": 3,
       "bullet_speed": 1.28,
       "bullet_rate": 1.23,
@@ -2386,6 +2777,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 2,
       "patterns": [],
       "acts": [
         {
@@ -2426,6 +2820,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 2,
       "patterns": [],
       "acts": [
         {
@@ -2457,7 +2854,7 @@
         1.0
       ],
       "size": 41.0,
-      "shape": 0,
+      "shape": 3,
       "pattern": 0,
       "bullet_speed": 1.24,
       "bullet_rate": 1.29,
@@ -2466,6 +2863,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 2,
       "patterns": [],
       "acts": [
         {
@@ -2502,7 +2902,7 @@
         0.73
       ],
       "size": 38.0,
-      "shape": 2,
+      "shape": 1,
       "pattern": 1,
       "bullet_speed": 1.3,
       "bullet_rate": 1.33,
@@ -2511,6 +2911,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -2547,7 +2950,7 @@
         0.74
       ],
       "size": 48.0,
-      "shape": 2,
+      "shape": 0,
       "pattern": 7,
       "bullet_speed": 1.25,
       "bullet_rate": 1.35,
@@ -2556,6 +2959,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -2587,7 +2993,7 @@
         0.77
       ],
       "size": 47.0,
-      "shape": 4,
+      "shape": 1,
       "pattern": 9,
       "bullet_speed": 1.33,
       "bullet_rate": 1.26,
@@ -2596,6 +3002,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -2627,7 +3036,7 @@
         0.74
       ],
       "size": 55.0,
-      "shape": 4,
+      "shape": 1,
       "pattern": 9,
       "bullet_speed": 1.26,
       "bullet_rate": 1.38,
@@ -2636,6 +3045,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -2672,7 +3084,7 @@
         0.83
       ],
       "size": 48.0,
-      "shape": 0,
+      "shape": 2,
       "pattern": 0,
       "bullet_speed": 1.36,
       "bullet_rate": 1.36,
@@ -2681,6 +3093,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -2717,7 +3132,7 @@
         0.83
       ],
       "size": 47.0,
-      "shape": 4,
+      "shape": 2,
       "pattern": 4,
       "bullet_speed": 1.25,
       "bullet_rate": 1.4,
@@ -2726,6 +3141,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -2757,7 +3175,7 @@
         0.94
       ],
       "size": 50.0,
-      "shape": 0,
+      "shape": 3,
       "pattern": 9,
       "bullet_speed": 1.37,
       "bullet_rate": 1.4,
@@ -2766,6 +3184,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -2802,7 +3223,7 @@
         1.0
       ],
       "size": 53.0,
-      "shape": 0,
+      "shape": 2,
       "pattern": 0,
       "bullet_speed": 1.33,
       "bullet_rate": 1.35,
@@ -2811,6 +3232,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -2842,7 +3266,7 @@
         0.75
       ],
       "size": 40.0,
-      "shape": 1,
+      "shape": 0,
       "pattern": 4,
       "bullet_speed": 1.31,
       "bullet_rate": 1.38,
@@ -2851,6 +3275,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -2882,7 +3309,7 @@
         0.71
       ],
       "size": 43.0,
-      "shape": 1,
+      "shape": 2,
       "pattern": 0,
       "bullet_speed": 1.3,
       "bullet_rate": 1.36,
@@ -2891,6 +3318,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -2936,6 +3366,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -2976,6 +3409,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -3012,7 +3448,7 @@
         0.23
       ],
       "size": 40.0,
-      "shape": 0,
+      "shape": 3,
       "pattern": 8,
       "bullet_speed": 1.31,
       "bullet_rate": 1.35,
@@ -3021,6 +3457,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -3061,6 +3500,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -3092,7 +3534,7 @@
         0.41
       ],
       "size": 44.0,
-      "shape": 0,
+      "shape": 1,
       "pattern": 7,
       "bullet_speed": 1.36,
       "bullet_rate": 1.42,
@@ -3101,6 +3543,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -3132,7 +3577,7 @@
         0.29
       ],
       "size": 39.0,
-      "shape": 4,
+      "shape": 3,
       "pattern": 7,
       "bullet_speed": 1.38,
       "bullet_rate": 1.49,
@@ -3141,6 +3586,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -3181,6 +3629,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -3212,7 +3663,7 @@
         0.35
       ],
       "size": 57.0,
-      "shape": 0,
+      "shape": 2,
       "pattern": 5,
       "bullet_speed": 1.38,
       "bullet_rate": 1.51,
@@ -3221,6 +3672,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -3257,7 +3711,7 @@
         0.32
       ],
       "size": 40.0,
-      "shape": 3,
+      "shape": 1,
       "pattern": 5,
       "bullet_speed": 1.45,
       "bullet_rate": 1.45,
@@ -3266,6 +3720,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -3302,7 +3759,7 @@
         0.27
       ],
       "size": 38.0,
-      "shape": 4,
+      "shape": 0,
       "pattern": 3,
       "bullet_speed": 1.32,
       "bullet_rate": 1.5,
@@ -3311,6 +3768,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -3347,7 +3807,7 @@
         0.44
       ],
       "size": 54.0,
-      "shape": 2,
+      "shape": 3,
       "pattern": 6,
       "bullet_speed": 1.44,
       "bullet_rate": 1.53,
@@ -3356,6 +3816,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 1,
       "patterns": [],
       "acts": [
         {
@@ -3392,7 +3855,7 @@
         0.28
       ],
       "size": 58.0,
-      "shape": 0,
+      "shape": 3,
       "pattern": 3,
       "bullet_speed": 1.45,
       "bullet_rate": 1.48,
@@ -3401,6 +3864,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 1,
       "patterns": [],
       "acts": [
         {
@@ -3437,7 +3903,7 @@
         0.36
       ],
       "size": 48.0,
-      "shape": 2,
+      "shape": 0,
       "pattern": 4,
       "bullet_speed": 1.43,
       "bullet_rate": 1.43,
@@ -3446,6 +3912,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 1,
       "patterns": [],
       "acts": [
         {
@@ -3486,6 +3955,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 1,
       "patterns": [],
       "acts": [
         {
@@ -3522,7 +3994,7 @@
         0.41
       ],
       "size": 56.0,
-      "shape": 2,
+      "shape": 1,
       "pattern": 0,
       "bullet_speed": 1.43,
       "bullet_rate": 1.56,
@@ -3531,6 +4003,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 1,
       "patterns": [],
       "acts": [
         {
@@ -3567,7 +4042,7 @@
         0.46
       ],
       "size": 52.0,
-      "shape": 2,
+      "shape": 0,
       "pattern": 6,
       "bullet_speed": 1.37,
       "bullet_rate": 1.5,
@@ -3576,6 +4051,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 1,
       "patterns": [],
       "acts": [
         {
@@ -3612,7 +4090,7 @@
         0.4
       ],
       "size": 41.0,
-      "shape": 0,
+      "shape": 2,
       "pattern": 5,
       "bullet_speed": 1.4,
       "bullet_rate": 1.46,
@@ -3621,6 +4099,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 1,
       "patterns": [],
       "acts": [
         {
@@ -3657,7 +4138,7 @@
         0.46
       ],
       "size": 52.0,
-      "shape": 3,
+      "shape": 2,
       "pattern": 5,
       "bullet_speed": 1.42,
       "bullet_rate": 1.46,
@@ -3666,6 +4147,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 1,
       "patterns": [],
       "acts": [
         {
@@ -3697,7 +4181,7 @@
         0.3
       ],
       "size": 46.0,
-      "shape": 4,
+      "shape": 3,
       "pattern": 6,
       "bullet_speed": 1.45,
       "bullet_rate": 1.57,
@@ -3706,6 +4190,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 1,
       "patterns": [],
       "acts": [
         {
@@ -3737,7 +4224,7 @@
         0.54
       ],
       "size": 52.0,
-      "shape": 4,
+      "shape": 1,
       "pattern": 7,
       "bullet_speed": 1.47,
       "bullet_rate": 1.54,
@@ -3746,6 +4233,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 1,
       "patterns": [],
       "acts": [
         {
@@ -3777,7 +4267,7 @@
         1.0
       ],
       "size": 43.0,
-      "shape": 2,
+      "shape": 1,
       "pattern": 2,
       "bullet_speed": 1.44,
       "bullet_rate": 1.52,
@@ -3786,6 +4276,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -3817,7 +4310,7 @@
         1.0
       ],
       "size": 57.0,
-      "shape": 1,
+      "shape": 2,
       "pattern": 1,
       "bullet_speed": 1.51,
       "bullet_rate": 1.57,
@@ -3826,6 +4319,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -3857,7 +4353,7 @@
         1.0
       ],
       "size": 45.0,
-      "shape": 1,
+      "shape": 0,
       "pattern": 1,
       "bullet_speed": 1.45,
       "bullet_rate": 1.56,
@@ -3866,6 +4362,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -3902,7 +4401,7 @@
         0.94
       ],
       "size": 52.0,
-      "shape": 1,
+      "shape": 2,
       "pattern": 5,
       "bullet_speed": 1.54,
       "bullet_rate": 1.5,
@@ -3911,6 +4410,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -3947,7 +4449,7 @@
         1.0
       ],
       "size": 42.0,
-      "shape": 0,
+      "shape": 1,
       "pattern": 7,
       "bullet_speed": 1.48,
       "bullet_rate": 1.55,
@@ -3956,6 +4458,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -3987,7 +4492,7 @@
         1.0
       ],
       "size": 43.0,
-      "shape": 1,
+      "shape": 2,
       "pattern": 4,
       "bullet_speed": 1.53,
       "bullet_rate": 1.63,
@@ -3996,6 +4501,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -4032,7 +4540,7 @@
         0.96
       ],
       "size": 43.0,
-      "shape": 2,
+      "shape": 1,
       "pattern": 5,
       "bullet_speed": 1.49,
       "bullet_rate": 1.63,
@@ -4041,6 +4549,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -4077,7 +4588,7 @@
         1.0
       ],
       "size": 40.0,
-      "shape": 4,
+      "shape": 0,
       "pattern": 8,
       "bullet_speed": 1.49,
       "bullet_rate": 1.57,
@@ -4086,6 +4597,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -4117,7 +4631,7 @@
         1.0
       ],
       "size": 44.0,
-      "shape": 4,
+      "shape": 2,
       "pattern": 0,
       "bullet_speed": 1.52,
       "bullet_rate": 1.52,
@@ -4126,6 +4640,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -4162,7 +4679,7 @@
         0.92
       ],
       "size": 58.0,
-      "shape": 3,
+      "shape": 0,
       "pattern": 8,
       "bullet_speed": 1.46,
       "bullet_rate": 1.56,
@@ -4171,6 +4688,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -4207,7 +4727,7 @@
         0.75
       ],
       "size": 52.0,
-      "shape": 1,
+      "shape": 0,
       "pattern": 2,
       "bullet_speed": 1.46,
       "bullet_rate": 1.53,
@@ -4216,6 +4736,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -4252,7 +4775,7 @@
         0.87
       ],
       "size": 56.0,
-      "shape": 0,
+      "shape": 3,
       "pattern": 1,
       "bullet_speed": 1.58,
       "bullet_rate": 1.64,
@@ -4261,6 +4784,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -4292,7 +4818,7 @@
         0.89
       ],
       "size": 57.0,
-      "shape": 4,
+      "shape": 3,
       "pattern": 7,
       "bullet_speed": 1.58,
       "bullet_rate": 1.64,
@@ -4301,6 +4827,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -4332,7 +4861,7 @@
         0.91
       ],
       "size": 46.0,
-      "shape": 1,
+      "shape": 0,
       "pattern": 7,
       "bullet_speed": 1.52,
       "bullet_rate": 1.63,
@@ -4341,6 +4870,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -4377,7 +4909,7 @@
         0.84
       ],
       "size": 40.0,
-      "shape": 1,
+      "shape": 0,
       "pattern": 9,
       "bullet_speed": 1.47,
       "bullet_rate": 1.57,
@@ -4386,6 +4918,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -4417,7 +4952,7 @@
         0.78
       ],
       "size": 54.0,
-      "shape": 3,
+      "shape": 2,
       "pattern": 5,
       "bullet_speed": 1.54,
       "bullet_rate": 1.66,
@@ -4426,6 +4961,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -4457,7 +4995,7 @@
         0.97
       ],
       "size": 53.0,
-      "shape": 0,
+      "shape": 1,
       "pattern": 2,
       "bullet_speed": 1.55,
       "bullet_rate": 1.7,
@@ -4466,6 +5004,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -4497,7 +5038,7 @@
         0.8
       ],
       "size": 54.0,
-      "shape": 0,
+      "shape": 2,
       "pattern": 5,
       "bullet_speed": 1.52,
       "bullet_rate": 1.65,
@@ -4506,6 +5047,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -4537,7 +5081,7 @@
         0.87
       ],
       "size": 54.0,
-      "shape": 2,
+      "shape": 0,
       "pattern": 7,
       "bullet_speed": 1.58,
       "bullet_rate": 1.7,
@@ -4546,6 +5090,9 @@
       "is_boss": false,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 0,
       "patterns": [],
       "acts": [
         {
@@ -4586,6 +5133,9 @@
       "is_boss": true,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": 0,
+      "status": 0,
       "patterns": [
         0,
         2,
@@ -4646,6 +5196,9 @@
       "is_boss": true,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": 1,
+      "status": 0,
       "patterns": [
         2,
         3,
@@ -4705,6 +5258,9 @@
       "is_boss": true,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": 2,
+      "status": 0,
       "patterns": [
         4,
         1,
@@ -4764,6 +5320,9 @@
       "is_boss": true,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": 3,
+      "status": 0,
       "patterns": [
         8,
         2,
@@ -4823,6 +5382,9 @@
       "is_boss": true,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": 4,
+      "status": 0,
       "patterns": [
         9,
         0,
@@ -4882,6 +5444,9 @@
       "is_boss": true,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": 5,
+      "status": 0,
       "patterns": [
         6,
         2,
@@ -4941,6 +5506,9 @@
       "is_boss": true,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": 6,
+      "status": 0,
       "patterns": [
         4,
         8,
@@ -5000,6 +5568,9 @@
       "is_boss": true,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": 7,
+      "status": 0,
       "patterns": [
         7,
         0,
@@ -5059,6 +5630,9 @@
       "is_boss": true,
       "ends_game": false,
       "abyss": false,
+      "superboss": false,
+      "music": 8,
+      "status": 0,
       "patterns": [
         5,
         3,
@@ -5095,6 +5669,607 @@
       "after_kill": [
         "(Nova scatters into a thousand sparks. One of them is a Star Shard.)",
         "[Mote] She was a star. Like you."
+      ]
+    },
+    {
+      "name": "Moss Colossus",
+      "flavor": "The Moss Colossus has been asleep in this wall for a very long time.",
+      "spare_text": "It settles back into the wall, purring like a landslide.",
+      "max_hp": 160.0,
+      "atk": 8.0,
+      "def": 0.0,
+      "mercy_needed": 250.0,
+      "color": [
+        0.25,
+        0.55,
+        0.25
+      ],
+      "size": 64.0,
+      "shape": 1,
+      "pattern": 4,
+      "bullet_speed": 1.25,
+      "bullet_rate": 1.3,
+      "xp": 70.0,
+      "gold": 60.0,
+      "is_boss": true,
+      "ends_game": false,
+      "abyss": false,
+      "superboss": true,
+      "music": -1,
+      "status": 0,
+      "patterns": [
+        4,
+        0,
+        7,
+        2
+      ],
+      "acts": [
+        {
+          "name": "Pat",
+          "text": "You pat a mossy knuckle. The Colossus rumbles.",
+          "mercy": 45.0
+        },
+        {
+          "name": "Garden",
+          "text": "You pull a weed from its shoulder. It sighs.",
+          "mercy": 45.0
+        },
+        {
+          "name": "Lullaby",
+          "text": "You hum a lullaby. Its eyes droop.",
+          "mercy": 45.0
+        }
+      ],
+      "intro": [
+        "[Moss Colossus] ...WHO... WOKE... ME."
+      ],
+      "after_spare": [
+        "[Moss Colossus] ...Gentle. Take this. Sleep... now.",
+        "(You got the Moss Heart!)"
+      ],
+      "after_kill": [
+        "(The Colossus crumbles into soft earth. Something green glows in the soil: the Moss Heart.)"
+      ]
+    },
+    {
+      "name": "Abyssal Pearl",
+      "flavor": "The Abyssal Pearl glows from the bottom of a lake that isn't there.",
+      "spare_text": "It sinks into nothing, shining.",
+      "max_hp": 220.0,
+      "atk": 9.0,
+      "def": 0.0,
+      "mercy_needed": 250.0,
+      "color": [
+        0.3,
+        0.45,
+        0.9
+      ],
+      "size": 64.0,
+      "shape": 2,
+      "pattern": 9,
+      "bullet_speed": 1.31,
+      "bullet_rate": 1.37,
+      "xp": 100.0,
+      "gold": 85.0,
+      "is_boss": true,
+      "ends_game": false,
+      "abyss": false,
+      "superboss": true,
+      "music": -1,
+      "status": 0,
+      "patterns": [
+        9,
+        3,
+        2,
+        7
+      ],
+      "acts": [
+        {
+          "name": "Gaze",
+          "text": "You gaze into the Pearl. It gazes back, curious.",
+          "mercy": 45.0
+        },
+        {
+          "name": "Polish",
+          "text": "You polish its shell. It shines brighter.",
+          "mercy": 45.0
+        },
+        {
+          "name": "Hush",
+          "text": "You go perfectly still. The Pearl calms.",
+          "mercy": 45.0
+        }
+      ],
+      "intro": [
+        "[Abyssal Pearl] You found the deep water. Few do. Fewer leave."
+      ],
+      "after_spare": [
+        "[Abyssal Pearl] Calm as still water. Carry my calm with you.",
+        "(You got the Pearl of Calm!)"
+      ],
+      "after_kill": [
+        "(The Pearl cracks. Inside is a smaller pearl, perfectly calm.)"
+      ]
+    },
+    {
+      "name": "Forge Tyrant",
+      "flavor": "The Forge Tyrant hammers the air. Sparks fly from nothing.",
+      "spare_text": "It banks its fires, satisfied.",
+      "max_hp": 280.0,
+      "atk": 10.0,
+      "def": 1.0,
+      "mercy_needed": 250.0,
+      "color": [
+        0.9,
+        0.3,
+        0.1
+      ],
+      "size": 64.0,
+      "shape": 1,
+      "pattern": 4,
+      "bullet_speed": 1.37,
+      "bullet_rate": 1.44,
+      "xp": 130.0,
+      "gold": 110.0,
+      "is_boss": true,
+      "ends_game": false,
+      "abyss": false,
+      "superboss": true,
+      "music": -1,
+      "status": 0,
+      "patterns": [
+        4,
+        8,
+        6,
+        1
+      ],
+      "acts": [
+        {
+          "name": "Temper",
+          "text": "You let it test your mettle. The Tyrant grunts approval.",
+          "mercy": 45.0
+        },
+        {
+          "name": "Stoke",
+          "text": "You stoke its furnace. It roars happily.",
+          "mercy": 45.0
+        },
+        {
+          "name": "Admire",
+          "text": "You admire its craft. The Tyrant beams.",
+          "mercy": 45.0
+        }
+      ],
+      "intro": [
+        "[Forge Tyrant] A STAR! The finest metal there is! HOLD STILL!"
+      ],
+      "after_spare": [
+        "[Forge Tyrant] HAH. Too tough to forge. Take an ember for the road.",
+        "(You got the Forge Ember!)"
+      ],
+      "after_kill": [
+        "(The forge goes cold. One ember keeps burning: the Forge Ember.)"
+      ]
+    },
+    {
+      "name": "The Unwritten",
+      "flavor": "The Unwritten is every story nobody finished.",
+      "spare_text": "It turns its last page and closes, peacefully.",
+      "max_hp": 340.0,
+      "atk": 12.0,
+      "def": 2.0,
+      "mercy_needed": 250.0,
+      "color": [
+        0.9,
+        0.9,
+        0.95
+      ],
+      "size": 64.0,
+      "shape": 3,
+      "pattern": 8,
+      "bullet_speed": 1.43,
+      "bullet_rate": 1.51,
+      "xp": 160.0,
+      "gold": 135.0,
+      "is_boss": true,
+      "ends_game": false,
+      "abyss": false,
+      "superboss": true,
+      "music": -1,
+      "status": 0,
+      "patterns": [
+        8,
+        1,
+        9,
+        3
+      ],
+      "acts": [
+        {
+          "name": "Write",
+          "text": "You write it a happy ending. It reads it twice.",
+          "mercy": 45.0
+        },
+        {
+          "name": "Read",
+          "text": "You read its first page aloud. It shivers.",
+          "mercy": 45.0
+        },
+        {
+          "name": "Remember",
+          "text": "You promise to remember it. Its pages flutter.",
+          "mercy": 45.0
+        }
+      ],
+      "intro": [
+        "[The Unwritten] ...... ...... (Its pages are blank. They want to be filled.)"
+      ],
+      "after_spare": [
+        "[The Unwritten] ...finally... an ending.",
+        "(You got the Blank Page!)"
+      ],
+      "after_kill": [
+        "(The pages scatter. One stays blank forever: the Blank Page.)"
+      ]
+    },
+    {
+      "name": "Glacial Maw",
+      "flavor": "The Glacial Maw opens wide. The cold opens wider.",
+      "spare_text": "Its jaws close slowly. The air warms a little.",
+      "max_hp": 400.0,
+      "atk": 13.0,
+      "def": 3.0,
+      "mercy_needed": 250.0,
+      "color": [
+        0.6,
+        0.85,
+        1.0
+      ],
+      "size": 64.0,
+      "shape": 0,
+      "pattern": 0,
+      "bullet_speed": 1.49,
+      "bullet_rate": 1.58,
+      "xp": 190.0,
+      "gold": 160.0,
+      "is_boss": true,
+      "ends_game": false,
+      "abyss": false,
+      "superboss": true,
+      "music": -1,
+      "status": 0,
+      "patterns": [
+        0,
+        9,
+        4,
+        7
+      ],
+      "acts": [
+        {
+          "name": "Warm",
+          "text": "You glow as warm as you can. The Maw shudders.",
+          "mercy": 45.0
+        },
+        {
+          "name": "Feed",
+          "text": "You offer a snack. The Maw is very polite about it.",
+          "mercy": 45.0
+        },
+        {
+          "name": "Brush",
+          "text": "You brush the frost from its teeth. It purrs.",
+          "mercy": 45.0
+        }
+      ],
+      "intro": [
+        "[Glacial Maw] HUNGRYYYYYYY."
+      ],
+      "after_spare": [
+        "[Glacial Maw] ...full. Thank you. Have this tooth. It fell out.",
+        "(You got the Rime Fang!)"
+      ],
+      "after_kill": [
+        "(The ice shatters. A single fang remains: the Rime Fang.)"
+      ]
+    },
+    {
+      "name": "Bloom Eternal",
+      "flavor": "Bloom Eternal never wilts. It has never been allowed to rest.",
+      "spare_text": "It closes its petals, and finally sleeps.",
+      "max_hp": 460.0,
+      "atk": 14.0,
+      "def": 4.0,
+      "mercy_needed": 250.0,
+      "color": [
+        1.0,
+        0.45,
+        0.75
+      ],
+      "size": 64.0,
+      "shape": 0,
+      "pattern": 6,
+      "bullet_speed": 1.55,
+      "bullet_rate": 1.65,
+      "xp": 220.0,
+      "gold": 185.0,
+      "is_boss": true,
+      "ends_game": false,
+      "abyss": false,
+      "superboss": true,
+      "music": -1,
+      "status": 0,
+      "patterns": [
+        6,
+        2,
+        3,
+        7
+      ],
+      "acts": [
+        {
+          "name": "Rest",
+          "text": "You tell it it's allowed to rest. Its petals droop.",
+          "mercy": 45.0
+        },
+        {
+          "name": "Smell",
+          "text": "It smells of every spring at once.",
+          "mercy": 45.0
+        },
+        {
+          "name": "Shade",
+          "text": "You give it some shade. It sighs.",
+          "mercy": 45.0
+        }
+      ],
+      "intro": [
+        "[Bloom Eternal] Look at me. LOOK AT ME. I must always be beautiful."
+      ],
+      "after_spare": [
+        "[Bloom Eternal] ...You can still love a closed flower? Then take one.",
+        "(You got the Eternal Petal!)"
+      ],
+      "after_kill": [
+        "(Petals fall forever. One stays fresh: the Eternal Petal.)"
+      ]
+    },
+    {
+      "name": "Clock Sovereign",
+      "flavor": "The Clock Sovereign rules over every second you have left.",
+      "spare_text": "It winds down, ticking gently.",
+      "max_hp": 520.0,
+      "atk": 15.0,
+      "def": 4.0,
+      "mercy_needed": 250.0,
+      "color": [
+        0.85,
+        0.7,
+        0.2
+      ],
+      "size": 64.0,
+      "shape": 1,
+      "pattern": 3,
+      "bullet_speed": 1.61,
+      "bullet_rate": 1.72,
+      "xp": 250.0,
+      "gold": 210.0,
+      "is_boss": true,
+      "ends_game": false,
+      "abyss": false,
+      "superboss": true,
+      "music": -1,
+      "status": 0,
+      "patterns": [
+        3,
+        8,
+        4,
+        9
+      ],
+      "acts": [
+        {
+          "name": "Wait",
+          "text": "You wait exactly one second. The Sovereign approves.",
+          "mercy": 45.0
+        },
+        {
+          "name": "Wind",
+          "text": "You wind it. It stands taller.",
+          "mercy": 45.0
+        },
+        {
+          "name": "Pause",
+          "text": "You ask for a moment. It grants one, reluctantly.",
+          "mercy": 45.0
+        }
+      ],
+      "intro": [
+        "[Clock Sovereign] YOU ARE LATE. YOU HAVE ALWAYS BEEN LATE."
+      ],
+      "after_spare": [
+        "[Clock Sovereign] ...On time, for once. Keep this cog.",
+        "(You got the Sovereign Cog!)"
+      ],
+      "after_kill": [
+        "(The great clock stops. One cog still turns: the Sovereign Cog.)"
+      ]
+    },
+    {
+      "name": "Mire Leviathan",
+      "flavor": "The Mire Leviathan is mostly mud, partly teeth, entirely annoyed.",
+      "spare_text": "It sinks back into the bog with a contented gurgle.",
+      "max_hp": 580.0,
+      "atk": 16.0,
+      "def": 5.0,
+      "mercy_needed": 250.0,
+      "color": [
+        0.3,
+        0.5,
+        0.3
+      ],
+      "size": 64.0,
+      "shape": 3,
+      "pattern": 7,
+      "bullet_speed": 1.67,
+      "bullet_rate": 1.79,
+      "xp": 280.0,
+      "gold": 235.0,
+      "is_boss": true,
+      "ends_game": false,
+      "abyss": false,
+      "superboss": true,
+      "music": -1,
+      "status": 0,
+      "patterns": [
+        7,
+        6,
+        0,
+        2
+      ],
+      "acts": [
+        {
+          "name": "Wade",
+          "text": "You wade in to meet it. It respects that.",
+          "mercy": 45.0
+        },
+        {
+          "name": "Sing",
+          "text": "You sing a marsh song. It gurgles along.",
+          "mercy": 45.0
+        },
+        {
+          "name": "Scratch",
+          "text": "You scratch behind a fin. It melts.",
+          "mercy": 45.0
+        }
+      ],
+      "intro": [
+        "[Mire Leviathan] GLRRRRRB."
+      ],
+      "after_spare": [
+        "[Mire Leviathan] Glrb. (It coughs up something shiny.)",
+        "(You got the Leviathan Scale!)"
+      ],
+      "after_kill": [
+        "(The bog goes still. A scale floats up: the Leviathan Scale.)"
+      ]
+    },
+    {
+      "name": "Supernova Remnant",
+      "flavor": "The Supernova Remnant is what is left when a star burns too bright.",
+      "spare_text": "It dims to a gentle glow and drifts away.",
+      "max_hp": 640.0,
+      "atk": 18.0,
+      "def": 6.0,
+      "mercy_needed": 250.0,
+      "color": [
+        1.0,
+        0.8,
+        0.5
+      ],
+      "size": 64.0,
+      "shape": 2,
+      "pattern": 2,
+      "bullet_speed": 1.73,
+      "bullet_rate": 1.86,
+      "xp": 310.0,
+      "gold": 260.0,
+      "is_boss": true,
+      "ends_game": false,
+      "abyss": false,
+      "superboss": true,
+      "music": -1,
+      "status": 0,
+      "patterns": [
+        2,
+        9,
+        3,
+        8
+      ],
+      "acts": [
+        {
+          "name": "Cool",
+          "text": "You shield it from its own heat. It flickers gratefully.",
+          "mercy": 45.0
+        },
+        {
+          "name": "Shine",
+          "text": "You shine back. Two lights, for a moment.",
+          "mercy": 45.0
+        },
+        {
+          "name": "Listen",
+          "text": "It tells you how it burned out. You listen.",
+          "mercy": 45.0
+        }
+      ],
+      "intro": [
+        "[Supernova Remnant] Do not burn as bright as I did, little one. Or do. Show me."
+      ],
+      "after_spare": [
+        "[Supernova Remnant] You burn kindly. Take my core. It's still warm.",
+        "(You got the Remnant Core!)"
+      ],
+      "after_kill": [
+        "(It flares one last time. Its core remains: the Remnant Core.)"
+      ]
+    },
+    {
+      "name": "The Hollow Crown",
+      "flavor": "The Hollow Crown is the shape the Hollow takes when it wants to be king.",
+      "spare_text": "It lowers itself to the ground, and is only a crown again.",
+      "max_hp": 700.0,
+      "atk": 19.0,
+      "def": 7.0,
+      "mercy_needed": 250.0,
+      "color": [
+        0.7,
+        0.6,
+        0.9
+      ],
+      "size": 64.0,
+      "shape": 4,
+      "pattern": 5,
+      "bullet_speed": 1.79,
+      "bullet_rate": 1.93,
+      "xp": 340.0,
+      "gold": 285.0,
+      "is_boss": true,
+      "ends_game": false,
+      "abyss": false,
+      "superboss": true,
+      "music": -1,
+      "status": 0,
+      "patterns": [
+        5,
+        8,
+        9,
+        6,
+        3
+      ],
+      "acts": [
+        {
+          "name": "Kneel",
+          "text": "You kneel. The Crown is confused by sincerity.",
+          "mercy": 45.0
+        },
+        {
+          "name": "Refuse",
+          "text": "You refuse to wear it. It respects you more.",
+          "mercy": 45.0
+        },
+        {
+          "name": "Polish",
+          "text": "You polish the crown. It hums.",
+          "mercy": 45.0
+        }
+      ],
+      "intro": [
+        "[The Hollow Crown] Every world needs a ruler. Will it be you? Or will it be ME?"
+      ],
+      "after_spare": [
+        "[The Hollow Crown] ...You would not rule. Then carry my echo instead.",
+        "(You got the Crown of Echoes!)"
+      ],
+      "after_kill": [
+        "(The Crown splits in two. A ring of echoes remains: the Crown of Echoes.)"
       ]
     }
   ],
@@ -5140,7 +6315,9 @@
             "Here, take this. Glowberries taste like static."
           ],
           "gives_item": 0,
-          "shop": []
+          "shop": [],
+          "quest": null,
+          "note": false
         }
       ],
       "encounters": [
@@ -5154,7 +6331,9 @@
           "y": 5,
           "enemy": 1
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Mossfall Cave 2",
@@ -5194,7 +6373,24 @@
             "Funny. You don't look like you're from down here."
           ],
           "gives_item": -1,
-          "shop": []
+          "shop": [],
+          "quest": null,
+          "note": false
+        },
+        {
+          "name": "Bryn",
+          "x": 13,
+          "y": 10,
+          "color": [
+            0.6,
+            0.61,
+            0.25
+          ],
+          "lines": [],
+          "gives_item": -1,
+          "shop": [],
+          "quest": 0,
+          "note": false
         }
       ],
       "encounters": [
@@ -5208,7 +6404,9 @@
           "y": 12,
           "enemy": 10
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Mossfall Cave 3",
@@ -5226,7 +6424,7 @@
         "#....,,,,,,,,......#",
         "#...,,,,,T,,.......#",
         "#...,,#,,,T,.....T.#",
-        "#...,,,,,,,,,,,....>",
+        "#...,,,,,*,,,,,....>",
         "#....,,,.,,,,,,....#",
         "#.........,.,,,....#",
         "#..................#",
@@ -5240,7 +6438,9 @@
           "y": 9,
           "enemy": 1
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Mossfall Cave 4",
@@ -5283,8 +6483,11 @@
             10,
             20,
             0,
-            1
-          ]
+            1,
+            45
+          ],
+          "quest": null,
+          "note": false
         }
       ],
       "encounters": [
@@ -5298,7 +6501,9 @@
           "y": 2,
           "enemy": 12
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Mossfall Cave 5",
@@ -5339,7 +6544,9 @@
             "Here, take this. You'll need it more than me."
           ],
           "gives_item": 0,
-          "shop": []
+          "shop": [],
+          "quest": null,
+          "note": false
         }
       ],
       "encounters": [
@@ -5353,7 +6560,9 @@
           "y": 7,
           "enemy": 8
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Mossfall Cave 6",
@@ -5390,7 +6599,9 @@
           "y": 6,
           "enemy": 5
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Mossfall Cave 7",
@@ -5400,7 +6611,7 @@
         0.24
       ],
       "map": [
-        "####################",
+        "####H###############",
         "#.........,,,......#",
         "#.......,,,,,,....T#",
         "#......,,,,,,,.....#",
@@ -5432,7 +6643,9 @@
           "y": 1,
           "enemy": 12
         }
-      ]
+      ],
+      "secret_to": 100,
+      "hidden_from": null
     },
     {
       "name": "Mossfall Cave 8",
@@ -5454,7 +6667,7 @@
         "#..#...,..,,,,,,,,,#",
         "#.........,,,,,,,,.#",
         "#.........,,,,,,...#",
-        "#.........,,,,,....#",
+        "#.........,,,,,.*..#",
         "####################"
       ],
       "npcs": [
@@ -5472,7 +6685,9 @@
             "The lanterns remember you. Rest by them when you can."
           ],
           "gives_item": -1,
-          "shop": []
+          "shop": [],
+          "quest": null,
+          "note": false
         }
       ],
       "encounters": [
@@ -5486,7 +6701,9 @@
           "y": 1,
           "enemy": 5
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Mossfall Cave 9",
@@ -5523,7 +6740,9 @@
           "y": 2,
           "enemy": 8
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Mossfall Cave 10",
@@ -5560,7 +6779,9 @@
           "y": 10,
           "enemy": 0
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Glasswater Bridge",
@@ -5601,7 +6822,9 @@
             "You look tired. Here."
           ],
           "gives_item": 2,
-          "shop": []
+          "shop": [],
+          "quest": null,
+          "note": false
         }
       ],
       "encounters": [
@@ -5615,7 +6838,9 @@
           "y": 4,
           "enemy": 3
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Glasswater Bridge 2",
@@ -5656,7 +6881,24 @@
             "Here, take this. You'll need it more than me."
           ],
           "gives_item": 1,
-          "shop": []
+          "shop": [],
+          "quest": null,
+          "note": false
+        },
+        {
+          "name": "Marin",
+          "x": 13,
+          "y": 9,
+          "color": [
+            0.43,
+            0.79,
+            0.78
+          ],
+          "lines": [],
+          "gives_item": -1,
+          "shop": [],
+          "quest": 1,
+          "note": false
         }
       ],
       "encounters": [
@@ -5670,7 +6912,9 @@
           "y": 3,
           "enemy": 13
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Glasswater Bridge 3",
@@ -5683,7 +6927,7 @@
         "####################",
         "#..................#",
         "#..................>",
-        "#..................#",
+        "#........*.........#",
         "#.............~~~..#",
         "#........#...~~~~~.#",
         "#.........~~~~~~~~.#",
@@ -5712,7 +6956,9 @@
           "y": 7,
           "enemy": 16
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Glasswater Bridge 4",
@@ -5755,8 +7001,11 @@
             11,
             21,
             1,
-            0
-          ]
+            0,
+            45
+          ],
+          "quest": null,
+          "note": false
         }
       ],
       "encounters": [
@@ -5765,7 +7014,9 @@
           "y": 3,
           "enemy": 15
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Glasswater Bridge 5",
@@ -5802,7 +7053,9 @@
           "y": 2,
           "enemy": 2
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Glasswater Bridge 6",
@@ -5842,7 +7095,9 @@
             "The lanterns remember you. Rest by them when you can."
           ],
           "gives_item": -1,
-          "shop": []
+          "shop": [],
+          "quest": null,
+          "note": false
         }
       ],
       "encounters": [
@@ -5851,7 +7106,9 @@
           "y": 1,
           "enemy": 16
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Glasswater Bridge 7",
@@ -5861,7 +7118,7 @@
         0.23
       ],
       "map": [
-        "####################",
+        "####H###############",
         "#.....~~~..........#",
         "#....~~~~~~~.......#",
         "#....~~~~~~~~......#",
@@ -5893,7 +7150,9 @@
           "y": 6,
           "enemy": 2
         }
-      ]
+      ],
+      "secret_to": 101,
+      "hidden_from": null
     },
     {
       "name": "Glasswater Bridge 8",
@@ -5907,7 +7166,7 @@
         "#..................#",
         "#..~~~.............#",
         "#.~~~~~....,,,,,...#",
-        "#.~~~~~...,,,,,,,..#",
+        "#.~~~~~...,,*,,,,..#",
         "#.~~~##....,,,,,...>",
         "<P.~~##~.......~~~.#",
         "#.~~~.~~~.....~~~~~#",
@@ -5933,7 +7192,9 @@
             "Doors on the right lead deeper. Doors on the left lead back."
           ],
           "gives_item": -1,
-          "shop": []
+          "shop": [],
+          "quest": null,
+          "note": false
         }
       ],
       "encounters": [
@@ -5942,7 +7203,9 @@
           "y": 3,
           "enemy": 3
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Glasswater Bridge 9",
@@ -5984,7 +7247,9 @@
           "y": 10,
           "enemy": 19
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Glasswater Bridge 10",
@@ -6025,7 +7290,9 @@
             "Here, take this. You'll need it more than me."
           ],
           "gives_item": 1,
-          "shop": []
+          "shop": [],
+          "quest": null,
+          "note": false
         }
       ],
       "encounters": [
@@ -6039,7 +7306,9 @@
           "y": 11,
           "enemy": 13
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Emberroot Tunnels 1",
@@ -6081,7 +7350,9 @@
           "y": 5,
           "enemy": 25
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Emberroot Tunnels 2",
@@ -6106,7 +7377,23 @@
         "#..................#",
         "####################"
       ],
-      "npcs": [],
+      "npcs": [
+        {
+          "name": "Tamsin",
+          "x": 6,
+          "y": 4,
+          "color": [
+            0.94,
+            0.53,
+            0.22
+          ],
+          "lines": [],
+          "gives_item": -1,
+          "shop": [],
+          "quest": 2,
+          "note": false
+        }
+      ],
       "encounters": [
         {
           "x": 9,
@@ -6123,7 +7410,9 @@
           "y": 7,
           "enemy": 21
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Emberroot Tunnels 3",
@@ -6136,7 +7425,7 @@
         "####################",
         "#..................#",
         "<P............##...#",
-        "#.............##...#",
+        "#........*....##...#",
         "#..................>",
         "#.........##.......#",
         "#.........##.......#",
@@ -6164,7 +7453,9 @@
             "Here, take this. You'll need it more than me."
           ],
           "gives_item": 4,
-          "shop": []
+          "shop": [],
+          "quest": null,
+          "note": false
         }
       ],
       "encounters": [
@@ -6173,7 +7464,9 @@
           "y": 2,
           "enemy": 26
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Emberroot Tunnels 4",
@@ -6216,8 +7509,11 @@
             12,
             22,
             4,
-            1
-          ]
+            1,
+            45
+          ],
+          "quest": null,
+          "note": false
         }
       ],
       "encounters": [
@@ -6226,7 +7522,9 @@
           "y": 11,
           "enemy": 24
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Emberroot Tunnels 5",
@@ -6263,7 +7561,9 @@
           "y": 10,
           "enemy": 28
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Emberroot Tunnels 6",
@@ -6304,7 +7604,9 @@
             "Here, take this. You'll need it more than me."
           ],
           "gives_item": 4,
-          "shop": []
+          "shop": [],
+          "quest": null,
+          "note": false
         }
       ],
       "encounters": [
@@ -6323,7 +7625,9 @@
           "y": 6,
           "enemy": 29
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Emberroot Tunnels 7",
@@ -6333,7 +7637,7 @@
         0.07
       ],
       "map": [
-        "####################",
+        "####H###############",
         "#..................#",
         "#........#.........#",
         "#..................#",
@@ -6360,7 +7664,9 @@
           "y": 4,
           "enemy": 26
         }
-      ]
+      ],
+      "secret_to": 102,
+      "hidden_from": null
     },
     {
       "name": "Emberroot Tunnels 8",
@@ -6379,7 +7685,7 @@
         "#,,,,,.............#",
         "#,,,,,.............>",
         "#.,,,......#.......#",
-        "#..................#",
+        "#.............*....#",
         "<P..##........##...#",
         "#...##........##...#",
         "#....T.............#",
@@ -6401,7 +7707,9 @@
             "Here, take this. You'll need it more than me."
           ],
           "gives_item": 4,
-          "shop": []
+          "shop": [],
+          "quest": null,
+          "note": false
         }
       ],
       "encounters": [
@@ -6410,7 +7718,9 @@
           "y": 8,
           "enemy": 27
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Emberroot Tunnels 9",
@@ -6452,7 +7762,9 @@
           "y": 4,
           "enemy": 21
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Emberroot Tunnels 10",
@@ -6489,7 +7801,9 @@
           "y": 4,
           "enemy": 24
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Whispering Archives 1",
@@ -6521,7 +7835,9 @@
           "y": 4,
           "enemy": 38
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Whispering Archives 2",
@@ -6546,7 +7862,23 @@
         "#..................#",
         "####################"
       ],
-      "npcs": [],
+      "npcs": [
+        {
+          "name": "Quillon",
+          "x": 12,
+          "y": 5,
+          "color": [
+            0.86,
+            0.59,
+            0.72
+          ],
+          "lines": [],
+          "gives_item": -1,
+          "shop": [],
+          "quest": 3,
+          "note": false
+        }
+      ],
       "encounters": [
         {
           "x": 14,
@@ -6563,7 +7895,9 @@
           "y": 10,
           "enemy": 36
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Whispering Archives 3",
@@ -6577,7 +7911,7 @@
         "#..................#",
         "#...........#......#",
         "#..................>",
-        "#..................#",
+        "#............*.....#",
         "#..........#.......#",
         "<P.......#.........#",
         "#....#.............#",
@@ -6604,7 +7938,9 @@
             "Here, take this. You'll need it more than me."
           ],
           "gives_item": 2,
-          "shop": []
+          "shop": [],
+          "quest": null,
+          "note": false
         }
       ],
       "encounters": [
@@ -6623,7 +7959,9 @@
           "y": 12,
           "enemy": 34
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Whispering Archives 4",
@@ -6666,8 +8004,12 @@
             13,
             23,
             2,
-            4
-          ]
+            4,
+            45,
+            46
+          ],
+          "quest": null,
+          "note": false
         }
       ],
       "encounters": [
@@ -6686,7 +8028,9 @@
           "y": 8,
           "enemy": 35
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Whispering Archives 5",
@@ -6718,7 +8062,9 @@
           "y": 2,
           "enemy": 32
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Whispering Archives 6",
@@ -6755,7 +8101,9 @@
           "y": 7,
           "enemy": 39
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Whispering Archives 7",
@@ -6765,7 +8113,7 @@
         0.16
       ],
       "map": [
-        "####################",
+        "####H###############",
         "#..................#",
         "#..................#",
         "#.....#............#",
@@ -6796,7 +8144,9 @@
             "Here, take this. You'll need it more than me."
           ],
           "gives_item": 2,
-          "shop": []
+          "shop": [],
+          "quest": null,
+          "note": false
         }
       ],
       "encounters": [
@@ -6815,7 +8165,9 @@
           "y": 9,
           "enemy": 38
         }
-      ]
+      ],
+      "secret_to": 103,
+      "hidden_from": null
     },
     {
       "name": "Whispering Archives 8",
@@ -6829,7 +8181,7 @@
         "#..................#",
         "#..................#",
         "#..................#",
-        "#.............#....#",
+        "#.....*.......#....#",
         "#.....##...........#",
         "#.....##...........#",
         "<P...#.............#",
@@ -6847,7 +8199,9 @@
           "y": 12,
           "enemy": 38
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Whispering Archives 9",
@@ -6884,7 +8238,9 @@
           "y": 12,
           "enemy": 40
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Whispering Archives 10",
@@ -6916,7 +8272,9 @@
           "y": 7,
           "enemy": 103
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Frostlight Grotto 1",
@@ -6953,7 +8311,9 @@
           "y": 3,
           "enemy": 50
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Frostlight Grotto 2",
@@ -6994,7 +8354,24 @@
             "Here, take this. You'll need it more than me."
           ],
           "gives_item": 4,
-          "shop": []
+          "shop": [],
+          "quest": null,
+          "note": false
+        },
+        {
+          "name": "Pip",
+          "x": 13,
+          "y": 10,
+          "color": [
+            0.84,
+            0.73,
+            0.99
+          ],
+          "lines": [],
+          "gives_item": -1,
+          "shop": [],
+          "quest": 4,
+          "note": false
         }
       ],
       "encounters": [
@@ -7003,7 +8380,9 @@
           "y": 8,
           "enemy": 44
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Frostlight Grotto 3",
@@ -7018,7 +8397,7 @@
         "#....~~~...........#",
         "#....~~~#..........#",
         "#....~~~...........>",
-        "#..........#.......#",
+        "#..........#.*.....#",
         "<P.................#",
         "#..................#",
         "#..................#",
@@ -7035,7 +8414,9 @@
           "y": 3,
           "enemy": 44
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Frostlight Grotto 4",
@@ -7078,8 +8459,12 @@
             14,
             24,
             4,
-            2
-          ]
+            2,
+            45,
+            46
+          ],
+          "quest": null,
+          "note": false
         }
       ],
       "encounters": [
@@ -7088,7 +8473,9 @@
           "y": 3,
           "enemy": 44
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Frostlight Grotto 5",
@@ -7130,7 +8517,9 @@
           "y": 11,
           "enemy": 48
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Frostlight Grotto 6",
@@ -7172,7 +8561,9 @@
           "y": 12,
           "enemy": 41
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Frostlight Grotto 7",
@@ -7182,7 +8573,7 @@
         0.29
       ],
       "map": [
-        "####################",
+        "#####H##############",
         "#.~~~..............#",
         "#~~~~~.............>",
         "#~~~~~.........~~~.#",
@@ -7212,7 +8603,9 @@
             "If you spare enough folks, word gets around. Monsters talk."
           ],
           "gives_item": -1,
-          "shop": []
+          "shop": [],
+          "quest": null,
+          "note": false
         }
       ],
       "encounters": [
@@ -7221,7 +8614,9 @@
           "y": 4,
           "enemy": 43
         }
-      ]
+      ],
+      "secret_to": 104,
+      "hidden_from": null
     },
     {
       "name": "Frostlight Grotto 8",
@@ -7237,7 +8632,7 @@
         "#~~~~~.............#",
         "#~~~~~~........#...#",
         "#~~~~~~............#",
-        "#~~~~~~............>",
+        "#~~~~~~........*...>",
         "#~~~~~.............#",
         "#......~~~~~#......#",
         "#.....~~~~~~~......#",
@@ -7258,7 +8653,9 @@
           "y": 4,
           "enemy": 48
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Frostlight Grotto 9",
@@ -7290,7 +8687,9 @@
           "y": 7,
           "enemy": 41
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Frostlight Grotto 10",
@@ -7327,7 +8726,9 @@
           "y": 8,
           "enemy": 43
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Lumen Gardens 1",
@@ -7364,7 +8765,9 @@
           "y": 2,
           "enemy": 54
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Lumen Gardens 2",
@@ -7389,7 +8792,23 @@
         "#...........,,,T...#",
         "####################"
       ],
-      "npcs": [],
+      "npcs": [
+        {
+          "name": "Fern",
+          "x": 5,
+          "y": 7,
+          "color": [
+            1.0,
+            0.59,
+            0.7
+          ],
+          "lines": [],
+          "gives_item": -1,
+          "shop": [],
+          "quest": 5,
+          "note": false
+        }
+      ],
       "encounters": [
         {
           "x": 6,
@@ -7406,7 +8825,9 @@
           "y": 1,
           "enemy": 60
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Lumen Gardens 3",
@@ -7417,7 +8838,7 @@
       ],
       "map": [
         "####################",
-        "#..T.....,,,,,,,...#",
+        "#..T.....,,,,,,,*..#",
         "#...T...,,,,,,,,...#",
         "#.,,,....,,,,,,,...#",
         "#.,,,...~~~...,.T..#",
@@ -7446,7 +8867,9 @@
             "Some say the Warden was the one who caught the falling stars."
           ],
           "gives_item": -1,
-          "shop": []
+          "shop": [],
+          "quest": null,
+          "note": false
         }
       ],
       "encounters": [
@@ -7465,7 +8888,9 @@
           "y": 12,
           "enemy": 56
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Lumen Gardens 4",
@@ -7508,8 +8933,12 @@
             15,
             25,
             5,
-            4
-          ]
+            4,
+            45,
+            46
+          ],
+          "quest": null,
+          "note": false
         }
       ],
       "encounters": [
@@ -7528,7 +8957,9 @@
           "y": 8,
           "enemy": 51
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Lumen Gardens 5",
@@ -7569,7 +9000,9 @@
             "Here, take this. You'll need it more than me."
           ],
           "gives_item": 5,
-          "shop": []
+          "shop": [],
+          "quest": null,
+          "note": false
         }
       ],
       "encounters": [
@@ -7583,7 +9016,9 @@
           "y": 4,
           "enemy": 53
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Lumen Gardens 6",
@@ -7623,7 +9058,9 @@
             "Careful out there. The deeper you go, the jumpier everyone gets."
           ],
           "gives_item": -1,
-          "shop": []
+          "shop": [],
+          "quest": null,
+          "note": false
         }
       ],
       "encounters": [
@@ -7632,7 +9069,9 @@
           "y": 5,
           "enemy": 55
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Lumen Gardens 7",
@@ -7642,7 +9081,7 @@
         0.11
       ],
       "map": [
-        "####################",
+        "####H###############",
         "#..................#",
         "#.........~~~~~,,,.#",
         "#........~~~~~~~,,,#",
@@ -7673,7 +9112,9 @@
             "Here, take this. You'll need it more than me."
           ],
           "gives_item": 5,
-          "shop": []
+          "shop": [],
+          "quest": null,
+          "note": false
         }
       ],
       "encounters": [
@@ -7682,7 +9123,9 @@
           "y": 1,
           "enemy": 52
         }
-      ]
+      ],
+      "secret_to": 105,
+      "hidden_from": null
     },
     {
       "name": "Lumen Gardens 8",
@@ -7703,7 +9146,7 @@
         "#..............,,,.#",
         "#..............,,,.#",
         "#..............,,,.#",
-        "#..................#",
+        "#.....*............#",
         "#......T...........#",
         "####################"
       ],
@@ -7722,7 +9165,9 @@
             "Some say the Warden was the one who caught the falling stars."
           ],
           "gives_item": -1,
-          "shop": []
+          "shop": [],
+          "quest": null,
+          "note": false
         }
       ],
       "encounters": [
@@ -7731,7 +9176,9 @@
           "y": 2,
           "enemy": 57
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Lumen Gardens 9",
@@ -7763,7 +9210,9 @@
           "y": 1,
           "enemy": 51
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Lumen Gardens 10",
@@ -7795,7 +9244,9 @@
           "y": 2,
           "enemy": 105
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Clockwork Depths 1",
@@ -7836,7 +9287,9 @@
             "Here, take this. You'll need it more than me."
           ],
           "gives_item": 6,
-          "shop": []
+          "shop": [],
+          "quest": null,
+          "note": false
         }
       ],
       "encounters": [
@@ -7855,7 +9308,9 @@
           "y": 12,
           "enemy": 62
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Clockwork Depths 2",
@@ -7880,7 +9335,23 @@
         "#..................#",
         "####################"
       ],
-      "npcs": [],
+      "npcs": [
+        {
+          "name": "Gearalda",
+          "x": 6,
+          "y": 4,
+          "color": [
+            0.8,
+            0.76,
+            0.29
+          ],
+          "lines": [],
+          "gives_item": -1,
+          "shop": [],
+          "quest": 6,
+          "note": false
+        }
+      ],
       "encounters": [
         {
           "x": 10,
@@ -7897,7 +9368,9 @@
           "y": 3,
           "enemy": 62
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Clockwork Depths 3",
@@ -7917,7 +9390,7 @@
         "#.....##...........#",
         "#.....##.......#...#",
         "#..##.....#........#",
-        "#..##..#...........#",
+        "#..##..#......*....#",
         "#..................#",
         "#..................#",
         "####################"
@@ -7938,7 +9411,9 @@
             "Here, take this. You'll need it more than me."
           ],
           "gives_item": 6,
-          "shop": []
+          "shop": [],
+          "quest": null,
+          "note": false
         }
       ],
       "encounters": [
@@ -7947,7 +9422,9 @@
           "y": 8,
           "enemy": 65
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Clockwork Depths 4",
@@ -7990,8 +9467,12 @@
             16,
             26,
             6,
-            5
-          ]
+            5,
+            45,
+            46
+          ],
+          "quest": null,
+          "note": false
         }
       ],
       "encounters": [
@@ -8005,7 +9486,9 @@
           "y": 2,
           "enemy": 65
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Clockwork Depths 5",
@@ -8045,7 +9528,9 @@
             "The lanterns remember you. Rest by them when you can."
           ],
           "gives_item": -1,
-          "shop": []
+          "shop": [],
+          "quest": null,
+          "note": false
         }
       ],
       "encounters": [
@@ -8059,7 +9544,9 @@
           "y": 7,
           "enemy": 66
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Clockwork Depths 6",
@@ -8101,7 +9588,9 @@
           "y": 4,
           "enemy": 69
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Clockwork Depths 7",
@@ -8111,7 +9600,7 @@
         0.07
       ],
       "map": [
-        "####################",
+        "####H###############",
         "#..................#",
         "#............###...#",
         "#........#...###...#",
@@ -8141,7 +9630,9 @@
             "You've got a nice glow. Don't let anyone dim it."
           ],
           "gives_item": -1,
-          "shop": []
+          "shop": [],
+          "quest": null,
+          "note": false
         }
       ],
       "encounters": [
@@ -8150,7 +9641,9 @@
           "y": 6,
           "enemy": 67
         }
-      ]
+      ],
+      "secret_to": 106,
+      "hidden_from": null
     },
     {
       "name": "Clockwork Depths 8",
@@ -8163,7 +9656,7 @@
         "####################",
         "#..................#",
         "#..................#",
-        "#..................#",
+        "#.....*............#",
         "#..................#",
         "#..................>",
         "#...#..............#",
@@ -8191,7 +9684,9 @@
             "Here, take this. You'll need it more than me."
           ],
           "gives_item": 6,
-          "shop": []
+          "shop": [],
+          "quest": null,
+          "note": false
         }
       ],
       "encounters": [
@@ -8205,7 +9700,9 @@
           "y": 12,
           "enemy": 65
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Clockwork Depths 9",
@@ -8247,7 +9744,9 @@
           "y": 12,
           "enemy": 63
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Clockwork Depths 10",
@@ -8288,7 +9787,9 @@
             "Here, take this. You'll need it more than me."
           ],
           "gives_item": 6,
-          "shop": []
+          "shop": [],
+          "quest": null,
+          "note": false
         }
       ],
       "encounters": [
@@ -8302,7 +9803,9 @@
           "y": 7,
           "enemy": 64
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Duskmire Marsh 1",
@@ -8342,7 +9845,9 @@
             "Some say the Warden was the one who caught the falling stars."
           ],
           "gives_item": -1,
-          "shop": []
+          "shop": [],
+          "quest": null,
+          "note": false
         }
       ],
       "encounters": [
@@ -8356,7 +9861,9 @@
           "y": 1,
           "enemy": 77
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Duskmire Marsh 2",
@@ -8397,7 +9904,24 @@
             "Here, take this. You'll need it more than me."
           ],
           "gives_item": 7,
-          "shop": []
+          "shop": [],
+          "quest": null,
+          "note": false
+        },
+        {
+          "name": "Old Grob",
+          "x": 8,
+          "y": 10,
+          "color": [
+            0.56,
+            0.76,
+            0.38
+          ],
+          "lines": [],
+          "gives_item": -1,
+          "shop": [],
+          "quest": 7,
+          "note": false
         }
       ],
       "encounters": [
@@ -8416,7 +9940,9 @@
           "y": 12,
           "enemy": 78
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Duskmire Marsh 3",
@@ -8435,7 +9961,7 @@
         "#...,,,,,,,,,.~~~..>",
         "#...,,,,,,,,,.~~~..#",
         "#.,,,,,,,,,,,......#",
-        "#,,,,,,,,,,,.......#",
+        "#,,,,,*,,,,,.......#",
         "#,,,,,,,...........#",
         "#,,,,,,,...........#",
         "#.,,,,,............#",
@@ -8458,7 +9984,9 @@
           "y": 6,
           "enemy": 77
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Duskmire Marsh 4",
@@ -8501,8 +10029,12 @@
             17,
             27,
             7,
-            6
-          ]
+            6,
+            45,
+            46
+          ],
+          "quest": null,
+          "note": false
         }
       ],
       "encounters": [
@@ -8511,7 +10043,9 @@
           "y": 12,
           "enemy": 78
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Duskmire Marsh 5",
@@ -8553,7 +10087,9 @@
           "y": 9,
           "enemy": 77
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Duskmire Marsh 6",
@@ -8594,7 +10130,9 @@
             "Here, take this. You'll need it more than me."
           ],
           "gives_item": 7,
-          "shop": []
+          "shop": [],
+          "quest": null,
+          "note": false
         }
       ],
       "encounters": [
@@ -8603,7 +10141,9 @@
           "y": 1,
           "enemy": 73
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Duskmire Marsh 7",
@@ -8613,7 +10153,7 @@
         0.11
       ],
       "map": [
-        "####################",
+        "#####H##############",
         "#..~T..............#",
         "#.T~~..............#",
         "#.~~~...,,,,,......>",
@@ -8643,7 +10183,9 @@
             "You've got a nice glow. Don't let anyone dim it."
           ],
           "gives_item": -1,
-          "shop": []
+          "shop": [],
+          "quest": null,
+          "note": false
         }
       ],
       "encounters": [
@@ -8652,7 +10194,9 @@
           "y": 5,
           "enemy": 75
         }
-      ]
+      ],
+      "secret_to": 107,
+      "hidden_from": null
     },
     {
       "name": "Duskmire Marsh 8",
@@ -8672,7 +10216,7 @@
         "#...~~~~,~,,,,.....#",
         "<P..,,~~~,,,....T..#",
         "#....,~~~,....TT...#",
-        "#.....~~~..........#",
+        "#.....~~~......*...#",
         "#.....,~,..........#",
         "#.....,,,........T.#",
         "####################"
@@ -8694,7 +10238,9 @@
           "y": 4,
           "enemy": 72
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Duskmire Marsh 9",
@@ -8735,7 +10281,9 @@
             "Here, take this. You'll need it more than me."
           ],
           "gives_item": 7,
-          "shop": []
+          "shop": [],
+          "quest": null,
+          "note": false
         }
       ],
       "encounters": [
@@ -8749,7 +10297,9 @@
           "y": 10,
           "enemy": 75
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Duskmire Marsh 10",
@@ -8781,7 +10331,9 @@
           "y": 10,
           "enemy": 107
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Starfall Crater 1",
@@ -8813,7 +10365,9 @@
           "y": 9,
           "enemy": 83
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Starfall Crater 2",
@@ -8853,7 +10407,24 @@
             "I've been walking these halls for years. Still haven't found the top."
           ],
           "gives_item": -1,
-          "shop": []
+          "shop": [],
+          "quest": null,
+          "note": false
+        },
+        {
+          "name": "Astra",
+          "x": 8,
+          "y": 4,
+          "color": [
+            0.56,
+            0.42,
+            1.0
+          ],
+          "lines": [],
+          "gives_item": -1,
+          "shop": [],
+          "quest": 8,
+          "note": false
         }
       ],
       "encounters": [
@@ -8867,7 +10438,9 @@
           "y": 11,
           "enemy": 90
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Starfall Crater 3",
@@ -8878,7 +10451,7 @@
       ],
       "map": [
         "####################",
-        "#............~~~~~~#",
+        "#..*.........~~~~~~#",
         "#.......#....~~~~~~#",
         "#............~#~~~~#",
         "#.........#...~~~~~#",
@@ -8907,7 +10480,9 @@
             "Doors on the right lead deeper. Doors on the left lead back."
           ],
           "gives_item": -1,
-          "shop": []
+          "shop": [],
+          "quest": null,
+          "note": false
         }
       ],
       "encounters": [
@@ -8921,7 +10496,9 @@
           "y": 3,
           "enemy": 85
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Starfall Crater 4",
@@ -8964,8 +10541,12 @@
             18,
             28,
             8,
-            7
-          ]
+            7,
+            45,
+            46
+          ],
+          "quest": null,
+          "note": false
         }
       ],
       "encounters": [
@@ -8974,7 +10555,9 @@
           "y": 1,
           "enemy": 81
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Starfall Crater 5",
@@ -9014,7 +10597,9 @@
             "If you spare enough folks, word gets around. Monsters talk."
           ],
           "gives_item": -1,
-          "shop": []
+          "shop": [],
+          "quest": null,
+          "note": false
         }
       ],
       "encounters": [
@@ -9033,7 +10618,9 @@
           "y": 3,
           "enemy": 82
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Starfall Crater 6",
@@ -9065,7 +10652,9 @@
           "y": 3,
           "enemy": 81
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Starfall Crater 7",
@@ -9075,7 +10664,7 @@
         0.17
       ],
       "map": [
-        "####################",
+        "####H###############",
         "#..................#",
         "#..................#",
         "#...##.............#",
@@ -9106,7 +10695,9 @@
             "Here, take this. You'll need it more than me."
           ],
           "gives_item": 8,
-          "shop": []
+          "shop": [],
+          "quest": null,
+          "note": false
         }
       ],
       "encounters": [
@@ -9115,7 +10706,9 @@
           "y": 9,
           "enemy": 83
         }
-      ]
+      ],
+      "secret_to": 108,
+      "hidden_from": null
     },
     {
       "name": "Starfall Crater 8",
@@ -9134,7 +10727,7 @@
         "#....##............#",
         "#..#...............#",
         "#...........#......#",
-        "#..................>",
+        "#.............*....>",
         "#..................#",
         "<P.................#",
         "#..................#",
@@ -9155,7 +10748,9 @@
             "Funny. You don't look like you're from down here."
           ],
           "gives_item": -1,
-          "shop": []
+          "shop": [],
+          "quest": null,
+          "note": false
         }
       ],
       "encounters": [
@@ -9169,7 +10764,9 @@
           "y": 11,
           "enemy": 90
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Starfall Crater 9",
@@ -9210,7 +10807,9 @@
             "Here, take this. You'll need it more than me."
           ],
           "gives_item": 8,
-          "shop": []
+          "shop": [],
+          "quest": null,
+          "note": false
         }
       ],
       "encounters": [
@@ -9219,7 +10818,9 @@
           "y": 1,
           "enemy": 87
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "Starfall Crater 10",
@@ -9256,7 +10857,9 @@
           "y": 4,
           "enemy": 90
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "The Hollow Spire 1",
@@ -9293,7 +10896,9 @@
           "y": 6,
           "enemy": 95
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "The Hollow Spire 2",
@@ -9334,7 +10939,24 @@
             "Here, take this. You'll need it more than me."
           ],
           "gives_item": 9,
-          "shop": []
+          "shop": [],
+          "quest": null,
+          "note": false
+        },
+        {
+          "name": "Hollis the Elder",
+          "x": 3,
+          "y": 7,
+          "color": [
+            0.82,
+            0.62,
+            0.73
+          ],
+          "lines": [],
+          "gives_item": -1,
+          "shop": [],
+          "quest": 9,
+          "note": false
         }
       ],
       "encounters": [
@@ -9353,7 +10975,9 @@
           "y": 2,
           "enemy": 96
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "The Hollow Spire 3",
@@ -9371,7 +10995,7 @@
         "#..................#",
         "#..................#",
         "#..................#",
-        "#........#.........#",
+        "#........#...*.....#",
         "#...##.............#",
         "#...##.............#",
         "#..................#",
@@ -9393,7 +11017,9 @@
             "If you spare enough folks, word gets around. Monsters talk."
           ],
           "gives_item": -1,
-          "shop": []
+          "shop": [],
+          "quest": null,
+          "note": false
         }
       ],
       "encounters": [
@@ -9402,7 +11028,9 @@
           "y": 3,
           "enemy": 95
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "The Hollow Spire 4",
@@ -9445,8 +11073,12 @@
             19,
             29,
             9,
-            8
-          ]
+            8,
+            45,
+            46
+          ],
+          "quest": null,
+          "note": false
         }
       ],
       "encounters": [
@@ -9455,7 +11087,9 @@
           "y": 12,
           "enemy": 94
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "The Hollow Spire 5",
@@ -9495,7 +11129,9 @@
             "I've been walking these halls for years. Still haven't found the top."
           ],
           "gives_item": -1,
-          "shop": []
+          "shop": [],
+          "quest": null,
+          "note": false
         }
       ],
       "encounters": [
@@ -9504,7 +11140,9 @@
           "y": 11,
           "enemy": 96
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "The Hollow Spire 6",
@@ -9536,7 +11174,9 @@
           "y": 10,
           "enemy": 94
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "The Hollow Spire 7",
@@ -9546,7 +11186,7 @@
         0.1
       ],
       "map": [
-        "####################",
+        "####H###############",
         "#..................#",
         "#..................#",
         "#..................#",
@@ -9577,7 +11217,9 @@
             "Here, take this. You'll need it more than me."
           ],
           "gives_item": 9,
-          "shop": []
+          "shop": [],
+          "quest": null,
+          "note": false
         }
       ],
       "encounters": [
@@ -9586,7 +11228,9 @@
           "y": 12,
           "enemy": 91
         }
-      ]
+      ],
+      "secret_to": 109,
+      "hidden_from": null
     },
     {
       "name": "The Hollow Spire 8",
@@ -9603,7 +11247,7 @@
         "#........##........#",
         "#..................>",
         "#......#...........#",
-        "<P.................#",
+        "<P.*...............#",
         "#..................#",
         "#..............TT..#",
         "#..................#",
@@ -9627,7 +11271,9 @@
             "Here, take this. You'll need it more than me."
           ],
           "gives_item": 9,
-          "shop": []
+          "shop": [],
+          "quest": null,
+          "note": false
         }
       ],
       "encounters": [
@@ -9646,7 +11292,9 @@
           "y": 11,
           "enemy": 91
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "The Hollow Spire 9",
@@ -9688,7 +11336,9 @@
             "But something keeps the dark beneath those words. Something made of bone. It does not let anyone pass easily."
           ],
           "gives_item": -1,
-          "shop": []
+          "shop": [],
+          "quest": null,
+          "note": false
         }
       ],
       "encounters": [
@@ -9702,7 +11352,9 @@
           "y": 11,
           "enemy": 95
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
     },
     {
       "name": "The Hollow Throne",
@@ -9743,7 +11395,9 @@
             "...Hard to say. Good luck."
           ],
           "gives_item": -1,
-          "shop": []
+          "shop": [],
+          "quest": null,
+          "note": false
         }
       ],
       "encounters": [
@@ -9752,7 +11406,529 @@
           "y": 3,
           "enemy": 4
         }
-      ]
+      ],
+      "secret_to": null,
+      "hidden_from": null
+    },
+    {
+      "name": "Hidden Mossfall Cave",
+      "floor_color": [
+        0.17,
+        0.1,
+        0.22
+      ],
+      "map": [
+        "####################",
+        "#..........,.......#",
+        "#..,,,,,..,,,......#",
+        "#.,,,,,,,.~#~~~....#",
+        "#..*,,,,.~~~~~~~...#",
+        "#....,....~~~~~....#",
+        "#...,,,..,,,,,.....#",
+        "#...,,,T.,,,,,,....#",
+        "#...,,,..,,,,,.....#",
+        "RP...,.............#",
+        "#........T.........#",
+        "#........T.........#",
+        "#..................#",
+        "####################"
+      ],
+      "npcs": [
+        {
+          "name": "Old note",
+          "x": 15,
+          "y": 6,
+          "color": [
+            0.9,
+            0.85,
+            0.7
+          ],
+          "lines": [
+            "(A scratched note:) Day one. The first star fell today. I caught it. It was so warm."
+          ],
+          "gives_item": -1,
+          "shop": [],
+          "quest": null,
+          "note": true
+        }
+      ],
+      "encounters": [
+        {
+          "x": 16,
+          "y": 10,
+          "enemy": 109
+        }
+      ],
+      "secret_to": null,
+      "hidden_from": 6
+    },
+    {
+      "name": "Hidden Glasswater Bridge",
+      "floor_color": [
+        0.1,
+        0.15,
+        0.24
+      ],
+      "map": [
+        "####################",
+        "#........~~~..~~~..#",
+        "#........~~~.~~~~~.#",
+        "#........~~~..~~~..#",
+        "#..................#",
+        "#.............,,,,,#",
+        "#......~~~~~.,*,...#",
+        "#.....~~~~~~~.,,,,,#",
+        "#....#~~~~~~~~~~...#",
+        "#.....~~~~~~~~~~~..#",
+        "RP.....~~~~~~~~~~..#",
+        "#.........~~~~~~~..#",
+        "#..........~~~~~...#",
+        "####################"
+      ],
+      "npcs": [
+        {
+          "name": "Old note",
+          "x": 7,
+          "y": 12,
+          "color": [
+            0.9,
+            0.85,
+            0.7
+          ],
+          "lines": [
+            "(A scratched note:) The stars keep falling. Someone must hold the light. I built the lantern."
+          ],
+          "gives_item": -1,
+          "shop": [],
+          "quest": null,
+          "note": true
+        }
+      ],
+      "encounters": [
+        {
+          "x": 16,
+          "y": 6,
+          "enemy": 110
+        }
+      ],
+      "secret_to": null,
+      "hidden_from": 16
+    },
+    {
+      "name": "Hidden Emberroot Tunnels",
+      "floor_color": [
+        0.22,
+        0.12,
+        0.09
+      ],
+      "map": [
+        "####################",
+        "#..T...............#",
+        "#..................#",
+        "#...,,,,,..........#",
+        "RP.,,,,##,.........#",
+        "#...,,,##..........#",
+        "#.....T.#.#........#",
+        "#..............T...#",
+        "#.................T#",
+        "#...............*TT#",
+        "#..................#",
+        "#..................#",
+        "#..................#",
+        "####################"
+      ],
+      "npcs": [
+        {
+          "name": "Old note",
+          "x": 10,
+          "y": 2,
+          "color": [
+            0.9,
+            0.85,
+            0.7
+          ],
+          "lines": [
+            "(A scratched note:) I gave the lantern to the Warden. I went below, to guard the door to the sky."
+          ],
+          "gives_item": -1,
+          "shop": [],
+          "quest": null,
+          "note": true
+        }
+      ],
+      "encounters": [
+        {
+          "x": 16,
+          "y": 6,
+          "enemy": 111
+        }
+      ],
+      "secret_to": null,
+      "hidden_from": 26
+    },
+    {
+      "name": "Hidden Whispering Archives",
+      "floor_color": [
+        0.15,
+        0.15,
+        0.17
+      ],
+      "map": [
+        "####################",
+        "#..................#",
+        "RP.................#",
+        "#..........#.......#",
+        "#..................#",
+        "#....#.............#",
+        "#....#..#..#.......#",
+        "#..................#",
+        "#..................#",
+        "#.............#....#",
+        "#..........*.......#",
+        "#..................#",
+        "#..................#",
+        "####################"
+      ],
+      "npcs": [
+        {
+          "name": "Old note",
+          "x": 12,
+          "y": 2,
+          "color": [
+            0.9,
+            0.85,
+            0.7
+          ],
+          "lines": [
+            "(A scratched note:) A thousand years. My hands have become only bone. I don't mind. Bone does not get tired."
+          ],
+          "gives_item": -1,
+          "shop": [],
+          "quest": null,
+          "note": true
+        }
+      ],
+      "encounters": [
+        {
+          "x": 16,
+          "y": 6,
+          "enemy": 112
+        }
+      ],
+      "secret_to": null,
+      "hidden_from": 36
+    },
+    {
+      "name": "Hidden Frostlight Grotto",
+      "floor_color": [
+        0.19,
+        0.21,
+        0.29
+      ],
+      "map": [
+        "####################",
+        "#..............~...#",
+        "#.............~~~..#",
+        "#........~~~..~~~..#",
+        "#.....##~~~~~#~~...#",
+        "RP....##~~~~~~.~...#",
+        "#.......~~~~~~.....#",
+        "#........~~~~~.....#",
+        "#.........~~~......#",
+        "#..*...............#",
+        "#...#..............#",
+        "#..................#",
+        "#..................#",
+        "####################"
+      ],
+      "npcs": [
+        {
+          "name": "Old note",
+          "x": 7,
+          "y": 10,
+          "color": [
+            0.9,
+            0.85,
+            0.7
+          ],
+          "lines": [
+            "(A scratched note:) Nova asked me why the sky never answers. I did not know what to tell her."
+          ],
+          "gives_item": -1,
+          "shop": [],
+          "quest": null,
+          "note": true
+        }
+      ],
+      "encounters": [
+        {
+          "x": 16,
+          "y": 4,
+          "enemy": 113
+        }
+      ],
+      "secret_to": null,
+      "hidden_from": 46
+    },
+    {
+      "name": "Hidden Lumen Gardens",
+      "floor_color": [
+        0.09,
+        0.18,
+        0.14
+      ],
+      "map": [
+        "####################",
+        "#..................#",
+        "#....TT............#",
+        "#.,,,..............#",
+        "#.,,,,*,,,,........#",
+        "RP.,,,,,,,,,.......#",
+        "#.,T,,,,,,,,,,.....#",
+        "#.,,,,,,,,,,,,,,,,.#",
+        "#..,TT,,,,,,,,~~~~~#",
+        "#.T.T,T,,,.,,~~~~~~#",
+        "#..........,,~~~~~~#",
+        "#............~~~~~~#",
+        "#.............~~~~~#",
+        "####################"
+      ],
+      "npcs": [
+        {
+          "name": "Old note",
+          "x": 10,
+          "y": 9,
+          "color": [
+            0.9,
+            0.85,
+            0.7
+          ],
+          "lines": [
+            "(A scratched note:) There are words that open the door. Long words. Symbols and numbers, and a day."
+          ],
+          "gives_item": -1,
+          "shop": [],
+          "quest": null,
+          "note": true
+        }
+      ],
+      "encounters": [
+        {
+          "x": 16,
+          "y": 3,
+          "enemy": 114
+        }
+      ],
+      "secret_to": null,
+      "hidden_from": 56
+    },
+    {
+      "name": "Hidden Clockwork Depths",
+      "floor_color": [
+        0.21,
+        0.15,
+        0.08
+      ],
+      "map": [
+        "####################",
+        "#..................#",
+        "#..................#",
+        "RP.*...............#",
+        "#..................#",
+        "#........#....#....#",
+        "#..................#",
+        "#..................#",
+        "#......##..........#",
+        "#......##..........#",
+        "#.......#..........#",
+        "#..................#",
+        "#..................#",
+        "####################"
+      ],
+      "npcs": [
+        {
+          "name": "Old note",
+          "x": 12,
+          "y": 1,
+          "color": [
+            0.9,
+            0.85,
+            0.7
+          ],
+          "lines": [
+            "(A scratched note:) I wrote the words down once. Then I hid the page. Then I forgot where."
+          ],
+          "gives_item": -1,
+          "shop": [],
+          "quest": null,
+          "note": true
+        }
+      ],
+      "encounters": [
+        {
+          "x": 16,
+          "y": 8,
+          "enemy": 115
+        }
+      ],
+      "secret_to": null,
+      "hidden_from": 66
+    },
+    {
+      "name": "Hidden Duskmire Marsh",
+      "floor_color": [
+        0.11,
+        0.13,
+        0.08
+      ],
+      "map": [
+        "####################",
+        "#......,,,.T,......#",
+        "#...~~~,T~~~~~.....#",
+        "#...~~~,~~~~~~~,...#",
+        "RP..~~~..~~~~~,.,..#",
+        "#,,,~~~...,,,,,,,..#",
+        "#,,,,,,...,,,,,,,..#",
+        "#,,,,,.....,,,,,...#",
+        "#.....~............#",
+        "#..*.~T~...........#",
+        "#....~~~...........#",
+        "#....~~~...........#",
+        "#.....~............#",
+        "####################"
+      ],
+      "npcs": [
+        {
+          "name": "Old note",
+          "x": 15,
+          "y": 4,
+          "color": [
+            0.9,
+            0.85,
+            0.7
+          ],
+          "lines": [
+            "(A scratched note:) If someone speaks them, I must test them. The sky cannot come down for just anyone."
+          ],
+          "gives_item": -1,
+          "shop": [],
+          "quest": null,
+          "note": true
+        }
+      ],
+      "encounters": [
+        {
+          "x": 16,
+          "y": 7,
+          "enemy": 116
+        }
+      ],
+      "secret_to": null,
+      "hidden_from": 76
+    },
+    {
+      "name": "Hidden Starfall Crater",
+      "floor_color": [
+        0.09,
+        0.06,
+        0.16
+      ],
+      "map": [
+        "####################",
+        "#..................#",
+        "#.~~~##............#",
+        "RP.~~##............#",
+        "#.~~~..............#",
+        "#..................#",
+        "#...##.............#",
+        "#...##.....*.......#",
+        "#..................#",
+        "#...........##.....#",
+        "#...........###....#",
+        "#..................#",
+        "#..................#",
+        "####################"
+      ],
+      "npcs": [
+        {
+          "name": "Old note",
+          "x": 10,
+          "y": 3,
+          "color": [
+            0.9,
+            0.85,
+            0.7
+          ],
+          "lines": [
+            "(A scratched note:) I will give them all my strength. And then I will try very hard to take it back."
+          ],
+          "gives_item": -1,
+          "shop": [],
+          "quest": null,
+          "note": true
+        }
+      ],
+      "encounters": [
+        {
+          "x": 16,
+          "y": 3,
+          "enemy": 117
+        }
+      ],
+      "secret_to": null,
+      "hidden_from": 86
+    },
+    {
+      "name": "Hidden The Hollow Spire",
+      "floor_color": [
+        0.09,
+        0.08,
+        0.1
+      ],
+      "map": [
+        "####################",
+        "#..................#",
+        "RP........T........#",
+        "#..##......T.......#",
+        "#..##..#...*.......#",
+        "#......#...........#",
+        "#..................#",
+        "#..................#",
+        "#..........##......#",
+        "#..........##......#",
+        "#..................#",
+        "#..................#",
+        "#..................#",
+        "####################"
+      ],
+      "npcs": [
+        {
+          "name": "Old note",
+          "x": 12,
+          "y": 10,
+          "color": [
+            0.9,
+            0.85,
+            0.7
+          ],
+          "lines": [
+            "(A scratched note, newer than the others:) If you're reading this, little star: I hope it's you. I've waited so long."
+          ],
+          "gives_item": -1,
+          "shop": [],
+          "quest": null,
+          "note": true
+        }
+      ],
+      "encounters": [
+        {
+          "x": 16,
+          "y": 9,
+          "enemy": 118
+        }
+      ],
+      "secret_to": null,
+      "hidden_from": 96
     }
   ],
   "story": [
@@ -9886,11 +12062,208 @@
         "[Lantern Warden] Ten thousand years I kept the light. ...I think I can rest now.",
         "You are not a fallen star any more. You are the star who came home, and brought everyone with you."
       ]
+    },
+    {
+      "title": "TRUE STARLIGHT",
+      "lines": [
+        "Everyone you helped is here. Bryn, Marin, Quillon, old Grob, even Hollis the Elder.",
+        "They hold up every star fragment you found, and the pieces glow together like a new sky.",
+        "The Warden opens the lantern, and nobody has to choose between the Hollow and home.",
+        "[Mote] You did everything. You were kind to everyone. Every single one.",
+        "Two skies now, one above and one below, and you can visit both."
+      ]
+    },
+    {
+      "title": "TWO LIGHTS",
+      "lines": [
+        "You rise, and something small and warm rises with you.",
+        "[Mote] I'm coming too. I decided. Moths follow the brightest thing, remember?",
+        "[Mote] And you're the brightest thing I've ever known.",
+        "Up among the stars there's a new one. And right beside it, a tiny moth-shaped light."
+      ]
+    },
+    {
+      "title": "THE MOTH WHO STAYED",
+      "lines": [
+        "The lantern is breaking. If it goes out, the Hollow goes dark.",
+        "[Mote] I can hold it. Moths are good at holding onto light. Go. Go home.",
+        "You rise. Below you, one small light keeps the whole Hollow glowing.",
+        "Every night you look down, and every night it's still there."
+      ]
+    },
+    {
+      "title": "TEN TRIALS",
+      "lines": [
+        "Ten hidden guardians tested you, and you answered every one.",
+        "Their gifts glow on you like a crown of tiny stars.",
+        "The Warden bows. \"You are stronger than anything that ever fell. Go where you like.\"",
+        "You rise, and the hidden places of the Hollow light up, one by one, to watch you go."
+      ]
     }
   ],
   "audio": {
     "music_volume": 0.45,
     "sfx_volume": 0.7
   },
-  "content_version": 2
+  "content_version": 3,
+  "quests": [
+    {
+      "name": "A Hungry Friend",
+      "kind": 0,
+      "target": 0,
+      "count": 1,
+      "offer": [
+        "I'm SO hungry. I'd do anything for a Glowberry. Anything!",
+        "(Bring Bryn a Glowberry.)"
+      ],
+      "reminder": "Still hungry... got a Glowberry?",
+      "done": [
+        "A Glowberry! You're the best. Here, take my lucky pebble."
+      ],
+      "reward_gold": 30.0,
+      "reward_item": 30
+    },
+    {
+      "name": "Kindness for the Tide",
+      "kind": 1,
+      "target": 101,
+      "count": 1,
+      "offer": [
+        "The Tidecaller under the bridge is so lonely it hurts.",
+        "Could you show it some kindness? Spare it, if you meet it."
+      ],
+      "reminder": "Have you been kind to the Tidecaller yet?",
+      "done": [
+        "You spared it! I heard it humming. Thank you."
+      ],
+      "reward_gold": 70.0,
+      "reward_item": -1
+    },
+    {
+      "name": "The Warm Wall",
+      "kind": 2,
+      "target": 102,
+      "count": 1,
+      "offer": [
+        "One wall in these tunnels is warmer than the rest. Something's behind it.",
+        "Find out what? (Look for a wall that shimmers.)"
+      ],
+      "reminder": "Found the warm wall yet? It's somewhere in the tunnels.",
+      "done": [
+        "You went through? Brave. Here, wear this, it was my mother's."
+      ],
+      "reward_gold": 60.0,
+      "reward_item": 31
+    },
+    {
+      "name": "Lost Starlight",
+      "kind": 3,
+      "target": 0,
+      "count": 6,
+      "offer": [
+        "Bits of fallen stars are scattered all over the Hollow. Little sparkles on the floor.",
+        "Bring me news when you've found six of them."
+      ],
+      "reminder": "How many star fragments have you found? I need six.",
+      "done": [
+        "Six! They'll make a lovely constellation. Thank you!"
+      ],
+      "reward_gold": 120.0,
+      "reward_item": -1
+    },
+    {
+      "name": "A Cold Treat",
+      "kind": 0,
+      "target": 4,
+      "count": 1,
+      "offer": [
+        "It's never cold enough for me. Bring me a Frost Pop?"
+      ],
+      "reminder": "Frost Pop? Please? Pretty please?",
+      "done": [
+        "Brrrr, perfect! Take my scarf, I'm too warm anyway."
+      ],
+      "reward_gold": 80.0,
+      "reward_item": 32
+    },
+    {
+      "name": "The Queen's Mercy",
+      "kind": 1,
+      "target": 105,
+      "count": 1,
+      "offer": [
+        "Queen Thistle only wants someone to see her as more than thorns.",
+        "If you meet her, spare her. Please."
+      ],
+      "reminder": "Have you spared Queen Thistle?",
+      "done": [
+        "She's blooming again! Thank you, friend."
+      ],
+      "reward_gold": 150.0,
+      "reward_item": -1
+    },
+    {
+      "name": "The Ticking Wall",
+      "kind": 2,
+      "target": 106,
+      "count": 1,
+      "offer": [
+        "There's a wall in the Depths that ticks out of time. Find out why?"
+      ],
+      "reminder": "The ticking wall... have you found it?",
+      "done": [
+        "A whole hidden room?! Here, my bell rings when danger's near. Or so I'm told."
+      ],
+      "reward_gold": 140.0,
+      "reward_item": 33
+    },
+    {
+      "name": "Marsh Soup",
+      "kind": 0,
+      "target": 7,
+      "count": 1,
+      "offer": [
+        "Hrrm. A Bog Brew would hit the spot. Bring me one?"
+      ],
+      "reminder": "Hrrm. Bog Brew. Still waiting.",
+      "done": [
+        "Hrrm! Perfect. Take some gold, slowpoke."
+      ],
+      "reward_gold": 250.0,
+      "reward_item": -1
+    },
+    {
+      "name": "Remember Her",
+      "kind": 1,
+      "target": 108,
+      "count": 1,
+      "offer": [
+        "Nova was the first of us. She's so angry now.",
+        "If you can, spare her. She deserves to be remembered kindly."
+      ],
+      "reminder": "Nova... did you spare her?",
+      "done": [
+        "You did it. Maybe she'll look up again. Take this charm; it's made of old bone."
+      ],
+      "reward_gold": 200.0,
+      "reward_item": 34
+    },
+    {
+      "name": "The Old Words",
+      "kind": 4,
+      "target": 0,
+      "count": 5,
+      "offer": [
+        "Someone left notes behind the walls of this world, long ago.",
+        "Read five of them, and tell me what they say."
+      ],
+      "reminder": "Have you read five of the old notes? They hide behind shimmering walls.",
+      "done": [
+        "...So it was him all along. Thank you, little star."
+      ],
+      "reward_gold": 300.0,
+      "reward_item": -1
+    }
+  ],
+  "custom_patterns": []
 }

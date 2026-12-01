@@ -98,6 +98,8 @@ fn everything() -> Vec<Perk> {
         Perk::Speed(1.0),
         Perk::Shard,
     ]);
+    // the accessories and battle items added later
+    v.extend((30..47).map(Perk::Item));
     v
 }
 
@@ -240,7 +242,7 @@ pub fn is_marrow_blind(typed: &str) -> bool {
 
 /// Enemy index of the n-th boss: area bosses in order, then the final boss.
 pub fn boss_index(n: usize, d: &GameData) -> Option<usize> {
-    let bosses = |last: bool| d.enemies.iter().enumerate().filter(move |(_, e)| e.is_boss && e.ends_game == last);
+    let bosses = |last: bool| d.enemies.iter().enumerate().filter(move |(_, e)| e.is_boss && !e.superboss && e.ends_game == last);
     bosses(false).chain(bosses(true)).map(|(i, _)| i).nth(n)
 }
 

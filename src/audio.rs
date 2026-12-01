@@ -20,9 +20,36 @@ pub enum Track {
     Final,
     Ending,
     GameOver,
+    /// each area boss has its own theme (0-8)
+    BossTheme(usize),
+    Marrow,
+    Superboss,
 }
 
+/// Names for the admin panel's music picker, by track number.
+pub const TRACK_NAMES: [&str; 27] = [
+    "Title", "Mossfall Cave", "Glasswater Bridge", "Emberroot Tunnels", "Whispering Archives", "Frostlight Grotto",
+    "Lumen Gardens", "Clockwork Depths", "Duskmire Marsh", "Starfall Crater", "The Hollow Spire", "Battle", "Boss",
+    "Final boss", "Ending", "Game over", "Old Mother Moss", "The Tidecaller", "Cinder King Kol", "The Archivist",
+    "Rimeheart", "Queen Thistle", "Grand Mainspring", "Bogfather Grum", "Nova", "Marrow", "Superboss",
+];
+
 impl Track {
+    pub fn from_index(i: usize) -> Track {
+        match i {
+            0 => Track::Title,
+            1..=10 => Track::Area(i - 1),
+            11 => Track::Battle,
+            12 => Track::Boss,
+            13 => Track::Final,
+            14 => Track::Ending,
+            15 => Track::GameOver,
+            16..=24 => Track::BossTheme(i - 16),
+            25 => Track::Marrow,
+            _ => Track::Superboss,
+        }
+    }
+
     fn index(self) -> usize {
         match self {
             Track::Title => 0,
@@ -32,11 +59,14 @@ impl Track {
             Track::Final => 13,
             Track::Ending => 14,
             Track::GameOver => 15,
+            Track::BossTheme(a) => 16 + a.min(8),
+            Track::Marrow => 25,
+            Track::Superboss => 26,
         }
     }
 }
 
-const TRACK_COUNT: usize = 16;
+const TRACK_COUNT: usize = 27;
 
 #[derive(Clone, Copy)]
 pub enum Sfx {
@@ -352,7 +382,20 @@ fn style(i: usize) -> Style {
         12 => s(160.0, 52, PHRYGIAN, [0, 1, 5, 4], 3, true, Wave::Square(0.25), 0.65),
         13 => s(132.0, 50, MINOR, [0, 5, 3, 4], 3, true, Wave::Square(0.5), 0.6),
         14 => s(72.0, 60, MAJOR, [0, 4, 5, 3], 0, true, Wave::Triangle, 0.35),
-        _ => s(60.0, 57, MINOR, [0, 5, 3, 4], 0, false, Wave::Triangle, 0.25),
+        15 => s(60.0, 57, MINOR, [0, 5, 3, 4], 0, false, Wave::Triangle, 0.25),
+        // area boss themes
+        16 => s(140.0, 50, DORIAN, [0, 3, 4, 0], 3, true, Wave::Square(0.25), 0.55),
+        17 => s(136.0, 53, MINOR, [0, 5, 4, 6], 3, true, Wave::Triangle, 0.55),
+        18 => s(152.0, 52, PHRYGIAN, [0, 1, 0, 4], 3, true, Wave::Square(0.5), 0.6),
+        19 => s(128.0, 57, DORIAN, [0, 2, 3, 4], 3, true, Wave::Square(0.125), 0.5),
+        20 => s(144.0, 56, MINOR, [0, 6, 5, 4], 3, true, Wave::Triangle, 0.6),
+        21 => s(148.0, 55, MAJOR, [0, 3, 5, 4], 3, true, Wave::Square(0.25), 0.6),
+        22 => s(160.0, 47, DORIAN, [0, 0, 1, 4], 3, true, Wave::Square(0.125), 0.65),
+        23 => s(120.0, 45, MINOR, [0, 5, 6, 4], 3, false, Wave::Square(0.5), 0.5),
+        24 => s(156.0, 54, LYDIAN, [0, 4, 5, 3], 3, true, Wave::Square(0.25), 0.65),
+        // Marrow, and the superbosses
+        25 => s(172.0, 46, PHRYGIAN, [0, 1, 5, 1], 3, true, Wave::Square(0.5), 0.7),
+        _ => s(166.0, 49, MINOR, [0, 6, 3, 1], 3, true, Wave::Square(0.25), 0.7),
     }
 }
 

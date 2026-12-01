@@ -13,6 +13,8 @@ pub enum Outcome {
     Won { xp: f32, gold: f32 },
     Spared { gold: f32 },
     Died,
+    /// escaped with a Smoke Puff
+    Fled,
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -87,6 +89,22 @@ pub struct Battle {
     pending: Option<Outcome>,
     time: f32,
     extra_t: f32,
+    /// hits you took this battle (for the "Untouchable" achievement)
+    pub hits_taken: u32,
+    /// hits still blocked this enemy turn (accessory shield + Star Shield)
+    shield: u32,
+    extra_shield: u32,
+    /// seconds of poison and slow left
+    poison: f32,
+    slowed: f32,
+    /// bosses get serious at half HP or half mercy
+    phase2: bool,
+    particles: Vec<(Vec2, Vec2, f32, Color)>,
+    hurt_flash: f32,
+    /// accessory powers, refreshed each frame: guard, swift, charm, regen, shield
+    perks: [f32; 5],
+    /// timers for custom pattern emitters
+    emit_t: Vec<f32>,
 }
 
 fn enemy_of(data: &GameData, i: usize) -> EnemyCfg {
@@ -125,6 +143,16 @@ impl Battle {
             pending: None,
             time: 0.0,
             extra_t: 0.5,
+            hits_taken: 0,
+            shield: 0,
+            extra_shield: 0,
+            poison: 0.0,
+            slowed: 0.0,
+            phase2: false,
+            particles: vec![],
+            hurt_flash: 0.0,
+            perks: [0.0; 5],
+            emit_t: vec![],
         }
     }
 
@@ -170,6 +198,14 @@ impl Battle {
         self.shake = (self.shake - dt * 3.0).max(0.0);
         self.flash = (self.flash - dt).max(0.0);
         self.invuln = (self.invuln - dt).max(0.0);
+        self.hurt_flash = (self.hurt_flash - dt * 3.0).max(0.0);
+        self.perks = [run.perk(data, 1), run.perk(data, 2), run.perk(data, 3), run.perk(data, 4), run.perk(data, 6)];
+        for p in &mut self.particles {
+            p.0 += p.1 * dt;
+            p.1.y += 220.0 * dt;
+            p.2 -= dt;
+        }
+        self.particles.retain(|p| p.2 > 0.0);
         let k = 1.0 - (-dt * 14.0).exp();
         self.box_rect = lerp_rect(self.box_rect, self.target_box(data), k);
 
@@ -189,6 +225,7 @@ impl Battle {
                     }
                     self.hp -= dmg;
                     sfx(Sfx::Hit);
+                    self.burst(vec2(400.0, 138.0), 24, col(e.color));
                     self.shake = 1.0;
                     self.flash = 0.25;
                     Phase::Hit { dmg, t: 0.0 }
@@ -216,7 +253,7 @@ impl Battle {
             }
             Phase::Message { text, mut shown, then } => {
                 let total = text.chars().count() as f32;
-                shown = (shown + dt * data.battle.text_speed).min(total);
+                shown = (shown + dt * data.battle.text_speed * crate::settings::text_mul()).min(total);
                 if cancel() {
                     shown = total;
                 }
@@ -230,6 +267,12 @@ impl Battle {
             Phase::EnemyTurn { mut t, dur } => {
                 t += dt;
                 self.move_soul(dt, data);
+                // poison stings over time, but never finishes you off
+                if self.poison > 0.0 {
+                    self.poison -= dt;
+                    run.hp = (run.hp - 3.0 * dt).max(1.0_f32.min(run.hp));
+                }
+                self.slowed = (self.slowed - dt).max(0.0);
                 if t > 0.4 && t < dur - 0.3 {
                     self.spawn(dt, &e, data);
                     if e.abyss {
@@ -238,14 +281,29 @@ impl Battle {
                 }
                 self.update_bullets(dt);
                 if self.check_hits() && self.invuln <= 0.0 {
-                    let dmg = (e.atk - run.def(data) * 0.5).max(1.0).round();
-                    if !cheats.god {
-                        run.hp -= dmg;
-                    }
-                    sfx(Sfx::Hurt);
+                    let guard = self.perks[0];
                     // in the abyss there's barely any breathing room between hits
-                    self.invuln = if e.abyss { 0.3 } else { data.player.invuln_time };
-                    self.shake = 0.5;
+                    self.invuln = if e.abyss { 0.3 } else { data.player.invuln_time + guard };
+                    if self.shield > 0 {
+                        self.shield -= 1;
+                        sfx(Sfx::Equip);
+                        self.burst(self.soul, 10, SKYBLUE);
+                    } else {
+                        let dmg = (e.atk - run.def(data) * 0.5).max(1.0).round();
+                        if !cheats.god {
+                            run.hp -= dmg;
+                        }
+                        self.hits_taken += 1;
+                        sfx(Sfx::Hurt);
+                        self.shake = 0.5;
+                        self.hurt_flash = 1.0;
+                        self.burst(self.soul, 12, RED);
+                        match e.status {
+                            1 => self.poison = 4.0,
+                            2 => self.slowed = 3.0,
+                            _ => {}
+                        }
+                    }
                     if run.hp <= 0.0 {
                         run.hp = 0.0;
                         return Some(Outcome::Died);
@@ -254,6 +312,10 @@ impl Battle {
                 if t >= dur {
                     self.bullets.clear();
                     self.turn += 1;
+                    // regen accessories heal after each attack
+                    if self.perks[3] > 0.0 {
+                        run.hp = (run.hp + self.perks[3]).min(run.max_hp(data));
+                    }
                     if e.abyss && self.turn >= ABYSS_TURNS {
                         self.pending = Some(Outcome::Won { xp: 0.0, gold: 0.0 });
                         return {
@@ -284,6 +346,13 @@ impl Battle {
     }
 
     fn menu(&mut self, run: &RunState, e: &EnemyCfg) -> Phase {
+        // bosses get serious halfway through
+        if e.is_boss && !e.abyss && !self.phase2 && (self.hp < e.max_hp * 0.5 || self.mercy >= e.mercy_needed * 0.5) {
+            self.phase2 = true;
+            self.shake = 1.0;
+            sfx(Sfx::Encounter);
+            return msg(format!("{} is getting serious!\nIts attacks grow faster and fiercer.", e.name), After::Menu);
+        }
         if pressed_left() {
             self.sel = (self.sel + 3) % 4;
             sfx(Sfx::Move);
@@ -333,7 +402,7 @@ impl Battle {
         }
         let a = &e.acts[self.sub - 1];
         let was_ready = self.mercy >= e.mercy_needed;
-        self.mercy += a.mercy;
+        self.mercy += a.mercy + self.perks[2];
         let mut text = a.text.replace("{name}", &e.name);
         if !was_ready && self.mercy >= e.mercy_needed {
             text.push_str(&format!("\n{} seems ready to be spared.", e.name));
@@ -352,8 +421,28 @@ impl Battle {
         if !confirm() {
             return Phase::Item;
         }
-        let text = run.use_item(self.sub, data);
-        msg(text, After::EnemyTurn)
+        let id = run.inventory[self.sub];
+        let it = data.items.get(id).cloned().unwrap_or_default();
+        let boss = self.is_boss(data);
+        match it.effect {
+            7 if boss => msg("There's no escaping this one!", After::Menu),
+            7 => {
+                run.inventory.remove(self.sub);
+                sfx(Sfx::Door);
+                self.pending = Some(Outcome::Fled);
+                msg("You vanish in a puff of smoke!", After::End)
+            }
+            8 => {
+                run.inventory.remove(self.sub);
+                self.extra_shield += it.power.max(1.0) as u32;
+                sfx(Sfx::Equip);
+                msg(format!("A shimmering shield surrounds you. It will block {} hits.", self.extra_shield), After::EnemyTurn)
+            }
+            _ => {
+                let text = run.use_item(self.sub, data);
+                msg(text, After::EnemyTurn)
+            }
+        }
     }
 
     /// Arrow keys over a two-column list.
@@ -383,12 +472,15 @@ impl Battle {
         let h = data.battle.box_h.clamp(60.0, 200.0);
         self.soul = vec2(400.0, 335.0 + h * 0.3);
         let boss = self.is_boss(data);
+        // accessory shields refresh each attack; a Star Shield lasts until used
+        self.shield = self.perks[4] as u32 + std::mem::take(&mut self.extra_shield);
         Phase::EnemyTurn { t: 0.0, dur: data.battle.enemy_turn_secs + if boss { 2.0 } else { 0.0 } }
     }
 
     fn move_soul(&mut self, dt: f32, data: &GameData) {
         let slow = if run_held() || is_key_down(KeyCode::X) { 0.5 } else { 1.0 };
-        self.soul += move_dir() * data.player.soul_speed * slow * dt;
+        let status = if self.slowed > 0.0 { 0.6 } else { 1.0 };
+        self.soul += move_dir() * data.player.soul_speed * slow * status * (1.0 + self.perks[1]) * dt;
         let b = self.box_rect;
         let m = SOUL_R + 4.0;
         self.soul.x = self.soul.x.clamp(b.x + m, b.x + b.w - m);
@@ -396,14 +488,31 @@ impl Battle {
     }
 
     fn spawn(&mut self, dt: f32, e: &EnemyCfg, data: &GameData) {
-        let ramp = 1.0 + (self.turn as f32 * 0.07).min(0.6);
+        let ramp = (1.0 + (self.turn as f32 * 0.07).min(0.6)) * if self.phase2 { 1.3 } else { 1.0 };
         let spd = e.bullet_speed * data.battle.difficulty.max(0.05) * ramp;
         let rate = (e.bullet_rate * data.battle.difficulty * ramp).max(0.05);
         let b = self.box_rect;
         let c = b.center();
         self.spawn_t -= dt;
         self.pattern_t += dt;
-        let mut pat = if e.patterns.is_empty() { e.pattern } else { e.patterns[self.turn as usize % e.patterns.len()] };
+        let step = self.turn as usize + self.phase2 as usize;
+        let mut pat = if e.patterns.is_empty() { e.pattern } else { e.patterns[step % e.patterns.len()] };
+        // patterns past the built-in ones are custom ones from the editor
+        if let Some(custom) = pat.checked_sub(PATTERNS.len()).and_then(|i| data.custom_patterns.get(i)) {
+            if self.emit_t.len() != custom.emitters.len() {
+                self.emit_t = vec![0.2; custom.emitters.len()];
+            }
+            for (i, em) in custom.emitters.iter().enumerate() {
+                self.emit_t[i] -= dt;
+                while self.emit_t[i] <= 0.0 {
+                    self.emit_t[i] += em.interval.max(0.05) / rate;
+                    for shot in crate::patterns::fire(em, self.pattern_t, b, self.soul) {
+                        self.bullets.push(Bullet::new(shot.pos, shot.vel * spd, shot.size, shot.round));
+                    }
+                }
+            }
+            return;
+        }
         if pat == 5 || pat >= PATTERNS.len() {
             pat = MIXABLE[self.turn as usize % MIXABLE.len()];
         }
@@ -546,6 +655,14 @@ impl Battle {
         }
     }
 
+    /// A burst of sparks for hits, blocks and spares.
+    fn burst(&mut self, at: Vec2, n: usize, c: Color) {
+        for _ in 0..n {
+            let v = Vec2::from_angle(gen_range(0.0, TAU)) * gen_range(60.0, 260.0) - vec2(0.0, 80.0);
+            self.particles.push((at, v, gen_range(0.4, 0.9), c));
+        }
+    }
+
     fn push_round(&mut self, pos: Vec2, vel: Vec2, r: f32) {
         self.bullets.push(Bullet::new(pos, vel, vec2(r, r), true));
     }
@@ -596,7 +713,8 @@ impl Battle {
 
     pub fn draw(&self, data: &GameData, run: &RunState, cheats: &Cheats) {
         let e = enemy_of(data, self.enemy);
-        let shake = vec2(gen_range(-1.0, 1.0), gen_range(-1.0, 1.0)) * self.shake * 6.0;
+        let shake_on = if crate::settings::get().shake { 1.0 } else { 0.0 };
+        let shake = vec2(gen_range(-1.0, 1.0), gen_range(-1.0, 1.0)) * self.shake * 6.0 * shake_on;
 
         // starfield backdrop
         for i in 0..40 {
@@ -613,6 +731,13 @@ impl Battle {
         let pos = vec2(400.0, 138.0 - enter * enter * 200.0);
         // keep big creatures inside the space above the box
         let fit = (50.0 / e.size.max(1.0)).min(1.0);
+        if self.phase2 {
+            // a furious red glow once a boss gets serious
+            for k in 0..4 {
+                let a = 0.10 + 0.06 * (self.time * 6.0 + k as f32).sin();
+                draw_circle(pos.x, pos.y, 70.0 + k as f32 * 12.0 + (self.time * 4.0).sin() * 4.0, Color::new(1.0, 0.15, 0.1, a.max(0.0)));
+            }
+        }
         draw_enemy_mq(&e, pos + if matches!(self.phase, Phase::Hit { .. }) { shake } else { Vec2::ZERO }, self.time, fit, flash);
 
         // damage popup + enemy hp bar
@@ -742,6 +867,30 @@ impl Battle {
         if cheats.god {
             draw_text("GOD", 720.0, y, 20.0, GOLD);
         }
+        // status effects and shields, under the HP bar
+        let mut tags: Vec<(String, Color)> = vec![];
+        if self.poison > 0.0 {
+            tags.push(("POISONED".into(), Color::new(0.5, 1.0, 0.3, 1.0)));
+        }
+        if self.slowed > 0.0 {
+            tags.push(("SLOWED".into(), Color::new(0.6, 0.85, 1.0, 1.0)));
+        }
+        let shields = self.shield + self.extra_shield;
+        if shields > 0 {
+            tags.push((format!("SHIELD x{shields}"), SKYBLUE));
+        }
+        let mut tx = 335.0;
+        for (t, c) in tags {
+            draw_text(&t, tx, y + 18.0, 16.0, c);
+            tx += measure_text(&t, None, 16, 1.0).width + 14.0;
+        }
+
+        for (p, _, life, c) in &self.particles {
+            draw_spark(*p, 2.0 + life * 4.0, Color::new(c.r, c.g, c.b, life.min(1.0)));
+        }
+        if self.hurt_flash > 0.0 {
+            draw_rectangle(0.0, 0.0, 800.0, 600.0, Color::new(1.0, 0.0, 0.0, 0.18 * self.hurt_flash));
+        }
 
         // buttons
         for (i, label) in BUTTONS.iter().enumerate() {
@@ -784,6 +933,8 @@ pub fn item_label(it: &ItemCfg) -> String {
     match it.kind {
         1 => format!("{} ATK+{:.0}", it.name, it.atk),
         2 => format!("{} DEF+{:.0}", it.name, it.def),
+        3 => format!("{} ({})", it.name, EFFECTS.get(it.effect).and_then(|e| e.split(':').next()).unwrap_or("?")),
+        _ if it.effect == 7 || it.effect == 8 => it.name.clone(),
         _ => format!("{} +{:.0}", it.name, it.heal),
     }
 }

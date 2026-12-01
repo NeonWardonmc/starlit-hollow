@@ -12,12 +12,28 @@ pub const SAVE_FILE: &str = "data/save.json";
 pub const RECORDS_FILE: &str = "data/records.json";
 
 pub const PATTERNS: [&str; 10] = ["rain", "aimed", "ring", "spiral", "walls", "mixed", "zigzag", "bounce", "lasers", "vortex"];
-pub const ITEM_KINDS: [&str; 3] = ["food", "weapon", "armor"];
+pub const ITEM_KINDS: [&str; 4] = ["food", "weapon", "armor", "accessory"];
+
+/// What an accessory (or a special battle item) does. `power` sets how much.
+pub const EFFECTS: [&str; 9] = [
+    "none",
+    "guard: longer safe time after a hit (seconds)",
+    "swift: faster spark (fraction)",
+    "charm: extra mercy per ACT",
+    "regen: heal after each enemy attack",
+    "greed: more gold (fraction)",
+    "shield: blocks hits each enemy turn",
+    "flee: escape a normal battle (item)",
+    "star shield: blocks this many hits (item)",
+];
+
+/// Lingering effects some enemies' bullets cause.
+pub const STATUSES: [&str; 3] = ["none", "poison", "slow"];
 pub const SHAPES: [&str; 5] = ["blob", "block", "wisp", "shell", "skeleton"];
 
 /// Bump when the built-in world changes; older game.json files then get the
 /// new rooms, enemies, items and story automatically (other settings kept).
-pub const CONTENT_VERSION: u32 = 2;
+pub const CONTENT_VERSION: u32 = 3;
 
 // ---------------------------------------------------------------- config ---
 
@@ -88,6 +104,9 @@ pub struct ItemCfg {
     pub atk: f32,
     pub def: f32,
     pub price: f32,
+    /// see EFFECTS
+    pub effect: usize,
+    pub power: f32,
 }
 
 #[derive(Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -122,6 +141,12 @@ pub struct EnemyCfg {
     pub ends_game: bool,
     /// The secret abyss boss: no sparing, win by damage or by surviving.
     pub abyss: bool,
+    /// One of the ten hidden superbosses.
+    pub superboss: bool,
+    /// Boss theme to play (-1 = the default battle or boss music).
+    pub music: i32,
+    /// What its bullets do to you (see STATUSES).
+    pub status: usize,
     /// If set, the enemy cycles through these patterns turn by turn.
     pub patterns: Vec<usize>,
     pub acts: Vec<ActCfg>,
@@ -152,6 +177,9 @@ impl Default for EnemyCfg {
             is_boss: false,
             ends_game: false,
             abyss: false,
+            superboss: false,
+            music: -1,
+            status: 0,
             patterns: vec![],
             acts: vec![act("Poke", "You poke {name}. It giggles.", 50.0)],
             intro: vec![],
@@ -173,6 +201,10 @@ pub struct NpcCfg {
     pub gives_item: i32,
     /// Item indices this NPC sells. Non-empty makes them a shopkeeper.
     pub shop: Vec<usize>,
+    /// Index into `quests` this NPC gives.
+    pub quest: Option<usize>,
+    /// An old note (Marrow lore) rather than a person.
+    pub note: bool,
 }
 
 #[derive(Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -193,6 +225,10 @@ pub struct RoomCfg {
     pub map: Vec<String>,
     pub npcs: Vec<NpcCfg>,
     pub encounters: Vec<EncounterCfg>,
+    /// Room an 'H' (hidden passage) tile leads to.
+    pub secret_to: Option<usize>,
+    /// For hidden rooms: the room an 'R' (return) tile leads back to.
+    pub hidden_from: Option<usize>,
 }
 
 impl RoomCfg {
@@ -235,6 +271,30 @@ pub struct GameData {
     pub audio: AudioCfg,
     /// See CONTENT_VERSION.
     pub content_version: u32,
+    pub quests: Vec<QuestCfg>,
+    /// Bullet patterns made in the admin panel (pattern numbers start after the built-in ones).
+    pub custom_patterns: Vec<crate::patterns::PatternCfg>,
+}
+
+/// Quest kinds: 0 bring an item, 1 spare a boss, 2 visit a room,
+/// 3 find star fragments, 4 read old notes.
+pub const QUEST_KINDS: [&str; 5] = ["bring item", "spare enemy", "visit room", "find fragments", "read notes"];
+
+#[derive(Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct QuestCfg {
+    pub name: String,
+    pub kind: usize,
+    /// item, enemy or room index, depending on `kind`
+    pub target: usize,
+    /// how many fragments or notes
+    pub count: u32,
+    pub offer: Vec<String>,
+    pub reminder: String,
+    pub done: Vec<String>,
+    pub reward_gold: f32,
+    /// item index, or -1
+    pub reward_item: i32,
 }
 
 #[derive(Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -264,7 +324,8 @@ impl Default for AudioCfg {
     }
 }
 
-pub const ENDING_NAMES: [&str; 4] = ["Pacifist", "Neutral", "Violent", "Secret"];
+pub const ENDING_NAMES: [&str; 8] =
+    ["Pacifist", "Neutral", "Violent", "Secret", "True Pacifist", "Two Lights", "Mote Stays", "Ten Trials"];
 
 fn act(name: &str, text: &str, mercy: f32) -> ActCfg {
     ActCfg { name: name.into(), text: text.into(), mercy }
@@ -445,11 +506,15 @@ impl Default for GameData {
                     ]),
                     gives_item: 0,
                     shop: vec![],
+                    quest: None,
+                    note: false,
                 }],
                 encounters: vec![
                     EncounterCfg { x: 11, y: 10, enemy: 0 },
                     EncounterCfg { x: 16, y: 5, enemy: 1 },
                 ],
+                secret_to: None,
+                hidden_from: None,
             },
             RoomCfg {
                 name: "Glasswater Bridge".into(),
@@ -482,11 +547,15 @@ impl Default for GameData {
                     ]),
                     gives_item: 2,
                     shop: vec![],
+                    quest: None,
+                    note: false,
                 }],
                 encounters: vec![
                     EncounterCfg { x: 9, y: 7, enemy: 2 },
                     EncounterCfg { x: 16, y: 4, enemy: 3 },
                 ],
+                secret_to: None,
+                hidden_from: None,
             },
             RoomCfg {
                 name: "The Hollow Throne".into(),
@@ -519,8 +588,12 @@ impl Default for GameData {
                     ]),
                     gives_item: -1,
                     shop: vec![],
+                    quest: None,
+                    note: false,
                 }],
                 encounters: vec![EncounterCfg { x: 10, y: 3, enemy: 4 }],
+                secret_to: None,
+                hidden_from: None,
             },
         ];
 
@@ -548,6 +621,8 @@ impl Default for GameData {
             endings: vec![],
             audio: AudioCfg::default(),
             content_version: CONTENT_VERSION,
+            quests: vec![],
+            custom_patterns: vec![],
         };
         // Expands the handmade rooms above into the full generated world.
         crate::content::generate(&mut d, rooms);
@@ -593,6 +668,7 @@ impl GameData {
         self.start_items = d.start_items;
         self.story = d.story;
         self.endings = d.endings;
+        self.quests = d.quests;
         self.intro_lines = d.intro_lines;
         self.content_version = CONTENT_VERSION;
     }
@@ -638,12 +714,31 @@ pub struct RunState {
     pub mercy_bonus: f32,
     /// Extra walking speed (0.1 = 10% faster).
     pub speed_bonus: f32,
+    pub accessory: Option<usize>,
+    /// things bought from shops
+    pub bought: u32,
+    /// star fragments picked up: (room, x, y)
+    pub fragments: Vec<(usize, i32, i32)>,
+    pub quests_started: Vec<usize>,
+    pub quests_done: Vec<usize>,
+    /// superbosses beaten or spared (enemy indices)
+    pub supers: Vec<usize>,
+    pub superbosses: u32,
+    /// rooms whose old note has been read
+    pub notes_read: Vec<usize>,
+    /// how close you and Mote are (0-100)
+    pub friendship: i32,
+    /// (enemy index, spared?) for each area boss
+    pub boss_fate: Vec<(usize, bool)>,
+    /// (area name, play time) when each area was first reached
+    pub splits: Vec<(String, f32)>,
 }
 
 impl RunState {
     pub fn new(d: &GameData) -> Self {
         let mut r = Self {
             inventory: d.start_items.clone(),
+            friendship: 20,
             ..Default::default()
         };
         r.hp = r.max_hp(d);
@@ -664,6 +759,10 @@ impl RunState {
         let a = self.armor.and_then(|i| d.items.get(i)).map_or(0.0, |it| it.def);
         d.player.def + a + self.bonus_def
     }
+    /// The equipped accessory's power for `effect`, or 0.
+    pub fn perk(&self, d: &GameData, effect: usize) -> f32 {
+        self.accessory.and_then(|i| d.items.get(i)).filter(|it| it.effect == effect).map_or(0.0, |it| it.power)
+    }
     /// Eats or equips the item in inventory slot `slot`; returns what happened.
     pub fn use_item(&mut self, slot: usize, d: &GameData) -> String {
         if slot >= self.inventory.len() {
@@ -672,13 +771,21 @@ impl RunState {
         let id = self.inventory.remove(slot);
         let it = d.items.get(id).cloned().unwrap_or_default();
         match it.kind {
-            1 | 2 => {
-                let slot_ref = if it.kind == 1 { &mut self.weapon } else { &mut self.armor };
+            1..=3 => {
+                let slot_ref = match it.kind {
+                    1 => &mut self.weapon,
+                    2 => &mut self.armor,
+                    _ => &mut self.accessory,
+                };
                 if let Some(old) = slot_ref.replace(id) {
                     self.inventory.insert(slot.min(self.inventory.len()), old);
                 }
                 crate::audio::sfx(crate::audio::Sfx::Equip);
-                let stat = if it.kind == 1 { format!("ATK +{:.0}", it.atk) } else { format!("DEF +{:.0}", it.def) };
+                let stat = match it.kind {
+                    1 => format!("ATK +{:.0}", it.atk),
+                    2 => format!("DEF +{:.0}", it.def),
+                    _ => EFFECTS.get(it.effect).map_or("", |e| e.split(':').next().unwrap_or("")).to_string(),
+                };
                 format!("You equipped the {}. ({stat})", it.name)
             }
             _ => {
@@ -718,6 +825,7 @@ pub struct Records {
     pub peaceful_wins: u32,
     /// Which endings (0 pacifist, 1 neutral, 2 violent) have been seen.
     pub endings: Vec<usize>,
+    pub achievements: Vec<String>,
 }
 
 // ------------------------------------------------------------------- io ---

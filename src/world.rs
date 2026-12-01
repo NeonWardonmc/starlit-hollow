@@ -42,6 +42,15 @@ fn scale(c: Color, k: f32, add: f32) -> Color {
     Color::new((c.r * k + add).min(1.0), (c.g * k + add).min(1.0), (c.b * k + add).min(1.0), c.a)
 }
 
+/// A wandering creature's live position (one per encounter in the room).
+#[derive(Clone)]
+pub struct Roam {
+    pub pos: Vec2,
+    pub home: Vec2,
+    pub goal: Vec2,
+    pub wait: f32,
+}
+
 pub struct ShopUi {
     pub keeper: String,
     pub stock: Vec<usize>,
@@ -83,13 +92,132 @@ impl Game {
         self.run.y = p.y;
         self.door_lock = true;
         self.mote_trail.clear();
+        self.ignore_enc = None;
         if !self.run.visited.contains(&self.run.room) {
             self.run.visited.push(self.run.room);
         }
+        self.roam = self
+            .room()
+            .map(|r| {
+                r.encounters
+                    .iter()
+                    .map(|e| {
+                        let c = tile_center(e.x, e.y);
+                        Roam { pos: c, home: c, goal: c, wait: 1.0 }
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
         let new_area = self.area_name(self.run.room);
+        if !self.run.splits.iter().any(|(a, _)| *a == new_area) {
+            self.run.splits.push((new_area.clone(), self.run.play_time));
+        }
         if first || new_area != old_area {
             self.banner = Some((new_area, 3.0));
         }
+    }
+
+    /// Where encounter `i` currently is (creatures wander).
+    pub fn enc_pos(&self, i: usize) -> Vec2 {
+        if let Some(r) = self.roam.get(i) {
+            return r.pos;
+        }
+        self.room().and_then(|r| r.encounters.get(i)).map_or(Vec2::ZERO, |e| tile_center(e.x, e.y))
+    }
+
+    /// Creatures wander near home, and chase you when you get close.
+    fn update_roam(&mut self, dt: f32, player: Vec2) {
+        let Some(room) = self.room().cloned() else { return };
+        if self.roam.len() != room.encounters.len() {
+            return;
+        }
+        let creature_blocked = |p: Vec2| {
+            [(-8.0, -8.0), (8.0, -8.0), (-8.0, 8.0), (8.0, 8.0)].iter().any(|(dx, dy)| {
+                let (tx, ty) = tile_of(p + vec2(*dx, *dy));
+                let c = room.tile(tx, ty);
+                solid(c) || matches!(c, '<' | '>' | 'H' | 'R')
+            }) || room.npcs.iter().any(|n| tile_center(n.x, n.y).distance(p) < 26.0)
+        };
+        for (i, enc) in room.encounters.iter().enumerate() {
+            let boss = self.data.enemies.get(enc.enemy).is_some_and(|e| e.is_boss);
+            if boss || self.run.cleared.contains(&(self.run.room, i)) || self.ignore_enc == Some((self.run.room, i)) {
+                continue;
+            }
+            let r = &mut self.roam[i];
+            let chasing = r.pos.distance(player) < 120.0 && r.home.distance(player) < 200.0;
+            let speed = if chasing { 55.0 } else { 28.0 };
+            if chasing {
+                r.goal = player;
+            } else {
+                r.wait -= dt;
+                if r.wait <= 0.0 || r.pos.distance(r.goal) < 2.0 {
+                    if r.wait <= 0.0 {
+                        r.wait = macroquad::rand::gen_range(1.5, 3.5);
+                        r.goal = r.home + vec2(macroquad::rand::gen_range(-48.0, 48.0), macroquad::rand::gen_range(-48.0, 48.0));
+                    }
+                }
+            }
+            let d = r.goal - r.pos;
+            if d.length() > 1.0 {
+                let step = d.normalize() * speed * dt;
+                let mut np = r.pos;
+                if !creature_blocked(np + vec2(step.x, 0.0)) {
+                    np.x += step.x;
+                }
+                if !creature_blocked(np + vec2(0.0, step.y)) {
+                    np.y += step.y;
+                }
+                if np == r.pos && !chasing {
+                    r.goal = r.home;
+                }
+                r.pos = np;
+            }
+        }
+    }
+
+    /// Whether a side quest's goal has been met.
+    fn quest_ready(&self, q: &QuestCfg) -> bool {
+        let r = &self.run;
+        match q.kind {
+            0 => r.inventory.contains(&q.target),
+            1 => r.boss_fate.iter().any(|&(e, spared)| e == q.target && spared),
+            2 => r.visited.contains(&q.target),
+            3 => r.fragments.len() as u32 >= q.count,
+            _ => r.notes_read.len() as u32 >= q.count,
+        }
+    }
+
+    /// What a quest-giver says (and starting or finishing their quest).
+    fn talk_quest(&mut self, qi: usize) -> Vec<String> {
+        let Some(q) = self.data.quests.get(qi).cloned() else { return vec![] };
+        if self.run.quests_done.contains(&qi) {
+            return vec!["Thank you again, little star. I won't forget it.".into()];
+        }
+        if !self.run.quests_started.contains(&qi) {
+            self.run.quests_started.push(qi);
+            let mut l = q.offer.clone();
+            l.push(format!("(New side quest: {}.)", q.name));
+            return l;
+        }
+        if !self.quest_ready(&q) {
+            return vec![q.reminder.clone()];
+        }
+        if q.kind == 0 {
+            if let Some(slot) = self.run.inventory.iter().position(|&i| i == q.target) {
+                self.run.inventory.remove(slot);
+            }
+        }
+        self.run.quests_done.push(qi);
+        self.run.friendship = (self.run.friendship + 5).min(100);
+        self.run.gold += q.reward_gold;
+        let mut l = q.done.clone();
+        l.push(format!("(Side quest complete: {}! You got {:.0} gold.)", q.name, q.reward_gold));
+        if let Some(it) = usize::try_from(q.reward_item).ok().and_then(|i| self.data.items.get(i).map(|it| (i, it.name.clone()))) {
+            self.run.inventory.push(it.0);
+            l.push(format!("(You got the {}!)", it.1));
+        }
+        sfx(Sfx::LevelUp);
+        l
     }
 
     fn blocked(&self, p: Vec2) -> bool {
@@ -187,6 +315,7 @@ impl Game {
         }
         let Some(room) = self.room().cloned() else { return };
         let (tx, ty) = tile_of(np);
+        self.update_roam(dt, np);
 
         // A boss blocks the way forward.
         if room.tile(tx, ty) == '>' && self.boss_here().is_some() && !self.cheats.noclip {
@@ -218,17 +347,39 @@ impl Game {
                 self.begin(Pending::Room(self.run.room - 1, '>'));
                 return;
             }
-            '>' | '<' => {}
+            // a shimmering wall leads to a hidden room, and back
+            'H' if !self.door_lock && room.secret_to.is_some_and(|r| r < self.data.rooms.len()) => {
+                self.begin(Pending::Room(room.secret_to.unwrap_or(0), 'P'));
+                return;
+            }
+            'R' if !self.door_lock && room.hidden_from.is_some_and(|r| r < self.data.rooms.len()) => {
+                self.begin(Pending::Room(room.hidden_from.unwrap_or(0), 'H'));
+                return;
+            }
+            '>' | '<' | 'H' | 'R' => {}
             _ => self.door_lock = false,
+        }
+
+        // star fragments
+        if room.tile(tx, ty) == '*' && !self.run.fragments.contains(&(self.run.room, tx, ty)) {
+            self.run.fragments.push((self.run.room, tx, ty));
+            let total = crate::content::fragment_count(&self.data);
+            self.toast(format!("Star fragment found! ({} / {total})", self.run.fragments.len()));
+            sfx(Sfx::Spare);
         }
 
         // encounters
         if !self.cheats.no_encounters {
+            if let Some((r, i)) = self.ignore_enc {
+                if r != self.run.room || self.enc_pos(i).distance(np) > 60.0 {
+                    self.ignore_enc = None;
+                }
+            }
             for (i, enc) in room.encounters.iter().enumerate() {
-                if self.run.cleared.contains(&(self.run.room, i)) {
+                if self.run.cleared.contains(&(self.run.room, i)) || self.ignore_enc == Some((self.run.room, i)) {
                     continue;
                 }
-                if np.distance(tile_center(enc.x, enc.y)) < 26.0 {
+                if np.distance(self.enc_pos(i)) < 26.0 {
                     let src = Some((self.run.room, i));
                     let intro = self.data.enemies.get(enc.enemy).map(|e| e.intro.clone()).unwrap_or_default();
                     let intro: Vec<String> = if self.run.mote_left {
@@ -256,6 +407,12 @@ impl Game {
             if let Some((i, n)) = room.npcs.iter().enumerate().find(|(_, n)| tile_center(n.x, n.y).distance(probe) < 30.0) {
                 let mut lines = n.lines.clone();
                 let key = (self.run.room, i);
+                if n.note && !self.run.notes_read.contains(&self.run.room) {
+                    self.run.notes_read.push(self.run.room);
+                }
+                if let Some(qi) = n.quest {
+                    lines = self.talk_quest(qi);
+                }
                 if n.gives_item >= 0 && !self.run.given.contains(&key) {
                     if let Some(it) = self.data.items.get(n.gives_item as usize) {
                         lines.push(format!("(You got the {}!)", it.name));
@@ -338,6 +495,7 @@ impl Game {
             if self.run.gold >= it.price {
                 self.run.gold -= it.price;
                 self.run.inventory.push(id);
+                self.run.bought += 1;
                 sfx(Sfx::Buy);
                 self.toast(format!("Bought the {}!", it.name));
             } else {
@@ -509,6 +667,33 @@ impl Game {
                             }
                         }
                     }
+                    // a hidden passage: looks like wall, but shimmers
+                    'H' => {
+                        draw_rectangle(px, py, TILE, TILE, wall);
+                        let a = 0.12 + 0.1 * (t * 2.5 + x as f32).sin().abs();
+                        draw_rectangle(px + 2.0, py + 2.0, TILE - 4.0, TILE - 4.0, Color::new(1.0, 0.95, 0.7, a));
+                        for k in 0..3 {
+                            let sy = py + ((t * 18.0 + k as f32 * 11.0) % TILE);
+                            draw_line(px + 6.0 + k as f32 * 9.0, sy, px + 8.0 + k as f32 * 9.0, sy - 4.0, 1.0, Color::new(1.0, 1.0, 0.9, 0.4));
+                        }
+                    }
+                    // the way back out of a hidden room
+                    'R' => {
+                        ground(checker);
+                        let a = 0.4 + 0.3 * (t * 3.0).sin();
+                        draw_rectangle(px, py, TILE, TILE, Color::new(0.6, 0.4, 1.0, a * 0.5));
+                        draw_spark(vec2(px + 16.0, py + 16.0), 9.0 + (t * 4.0).sin() * 2.0, Color::new(0.85, 0.7, 1.0, 0.9));
+                    }
+                    // a star fragment, until it's picked up
+                    '*' => {
+                        ground(checker);
+                        if !self.run.fragments.contains(&(self.run.room, xi, yi)) {
+                            let c = vec2(px + 16.0, py + 16.0 + (t * 3.0 + x as f32).sin() * 2.0);
+                            draw_circle(c.x, c.y, 10.0, Color::new(1.0, 0.95, 0.6, 0.18));
+                            draw_spark(c, 6.0 + (t * 5.0).sin(), Color::new(1.0, 0.95, 0.6, 1.0));
+                            draw_spark(c, 2.5, WHITE);
+                        }
+                    }
                     _ => ground(checker),
                 }
             }
@@ -531,7 +716,7 @@ impl Game {
                 continue;
             }
             if let Some(e) = self.data.enemies.get(enc.enemy) {
-                let c = tile_center(enc.x, enc.y) + vec2(OX, OY);
+                let c = self.enc_pos(i) + vec2(OX, OY);
                 let s = 13.0 / e.size.max(1.0);
                 draw_enemy_mq(e, c, t + i as f32, s * if e.is_boss { 1.7 } else { 1.0 }, false);
             }
@@ -539,6 +724,17 @@ impl Game {
 
         for n in &room.npcs {
             let c = tile_center(n.x, n.y) + vec2(OX, OY);
+            if n.note {
+                // a scrap of old paper on the floor
+                draw_rectangle(c.x - 9.0, c.y - 6.0, 18.0, 13.0, Color::new(0.9, 0.85, 0.7, 1.0));
+                for k in 0..3 {
+                    draw_line(c.x - 6.0, c.y - 2.0 + k as f32 * 3.5, c.x + 6.0, c.y - 2.0 + k as f32 * 3.5, 1.0, Color::new(0.4, 0.35, 0.3, 1.0));
+                }
+                if !self.run.notes_read.contains(&self.run.room) {
+                    draw_spark(vec2(c.x, c.y - 16.0 + (t * 3.0).sin() * 2.0), 4.0, Color::new(0.8, 0.6, 1.0, 1.0));
+                }
+                continue;
+            }
             let nc = col(n.color);
             let bob = (t * 2.0 + n.x as f32).sin() * 1.0;
             draw_ellipse(c.x, c.y + 15.0, 11.0, 3.5, 0.0, Color::new(0.0, 0.0, 0.0, 0.3));
@@ -550,6 +746,15 @@ impl Game {
                     draw_line(c.x + s - 1.5, c.y - 10.0 + bob, c.x + s + 1.5, c.y - 10.0 + bob, 1.0, BLACK);
                 } else {
                     draw_circle(c.x + s, c.y - 10.0 + bob, 1.5, BLACK);
+                }
+            }
+            if let Some(qi) = n.quest {
+                let done = self.run.quests_done.contains(&qi);
+                let started = self.run.quests_started.contains(&qi);
+                let ready = started && !done && self.data.quests.get(qi).is_some_and(|q| self.quest_ready(q));
+                let mark = if !started { Some(("!", YELLOW)) } else if ready { Some(("?", GREEN)) } else { None };
+                if let Some((m, mc)) = mark {
+                    draw_text(m, c.x - 4.0, c.y - 30.0 + (t * 4.0).sin() * 2.0, 26.0, mc);
                 }
             }
             if !n.shop.is_empty() {
@@ -672,8 +877,8 @@ impl Game {
         if self.run.inventory.is_empty() {
             draw_text("(empty)", r.x + 30.0, r.y + 74.0, 22.0, GRAY);
         }
-        let first = self.inv_sel.saturating_sub(8);
-        for (i, &id) in self.run.inventory.iter().enumerate().skip(first).take(10) {
+        let first = self.inv_sel.saturating_sub(7);
+        for (i, &id) in self.run.inventory.iter().enumerate().skip(first).take(9) {
             let name = self.data.items.get(id).map(item_label).unwrap_or("???".into());
             let y = r.y + 70.0 + (i - first) as f32 * 26.0;
             draw_text(&name, r.x + 40.0, y, 21.0, WHITE);
@@ -682,17 +887,23 @@ impl Game {
             }
         }
         let gear = |o: Option<usize>| o.and_then(|i| self.data.items.get(i)).map_or("-".to_string(), |it| it.name.clone());
-        let by = r.y + r.h - 60.0;
-        draw_line(r.x + 10.0, by - 24.0, r.x + r.w - 10.0, by - 24.0, 1.0, GRAY);
+        let by = r.y + r.h - 86.0;
+        draw_line(r.x + 10.0, by - 22.0, r.x + r.w - 10.0, by - 22.0, 1.0, GRAY);
         draw_text(&format!("Weapon: {}", gear(self.run.weapon)), r.x + 20.0, by, 19.0, LIGHTGRAY);
-        draw_text(&format!("Armor:  {}", gear(self.run.armor)), r.x + 20.0, by + 22.0, 19.0, LIGHTGRAY);
+        draw_text(&format!("Armor:  {}", gear(self.run.armor)), r.x + 20.0, by + 20.0, 19.0, LIGHTGRAY);
+        draw_text(&format!("Extra:  {}", gear(self.run.accessory)), r.x + 20.0, by + 40.0, 19.0, LIGHTGRAY);
         draw_text(
             &format!("ATK {:.0}  DEF {:.0}", self.run.atk(&self.data), self.run.def(&self.data)),
             r.x + 20.0,
-            by + 44.0,
+            by + 62.0,
             19.0,
             GOLD,
         );
+        if !self.run.mote_left {
+            let hearts = (self.run.friendship.clamp(0, 100) + 19) / 20;
+            let txt = format!("Mote {}", "<3 ".repeat(hearts as usize));
+            draw_text(&txt, r.x + 170.0, by + 62.0, 19.0, Color::new(1.0, 0.6, 0.7, 1.0));
+        }
     }
 
     fn draw_shop(&self) {

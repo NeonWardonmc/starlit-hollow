@@ -342,9 +342,16 @@ impl Bot {
         let h = room.map.len() as i32;
         let mut blocked: HashSet<(i32, i32)> = room.npcs.iter().map(|n| (n.x, n.y)).collect();
         if avoid_fights {
+            // creatures wander, so steer around where they are right now
             for (i, e) in room.encounters.iter().enumerate() {
+                let at = tile_of(g.enc_pos(i));
                 if !g.run.cleared.contains(&(g.run.room, i)) && !targets.contains(&(e.x, e.y)) {
-                    blocked.insert((e.x, e.y));
+                    blocked.insert(at);
+                    for (dx, dy) in [(1, 0), (-1, 0), (0, 1), (0, -1)] {
+                        if !targets.contains(&(at.0 + dx, at.1 + dy)) && (at.0 + dx, at.1 + dy) != from {
+                            blocked.insert((at.0 + dx, at.1 + dy));
+                        }
+                    }
                 }
             }
         }
@@ -395,7 +402,7 @@ impl Bot {
                 .map(stat)
                 .fold(0.0f32, f32::max)
         };
-        let foods = r.inventory.iter().filter(|&&i| d.items.get(i).is_some_and(|it| it.kind == 0)).count();
+        let foods = r.inventory.iter().filter(|&&i| d.items.get(i).is_some_and(|it| it.kind == 0 && it.heal > 0.0)).count();
         let mut best: Option<(f32, usize)> = None;
         for (si, &id) in stock.iter().enumerate() {
             let Some(it) = d.items.get(id) else { continue };
@@ -405,7 +412,7 @@ impl Bot {
             let value = match it.kind {
                 1 if it.atk > have(1) => it.atk * if self.mode == Mode::Fight { 3.0 } else { 1.0 },
                 2 if it.def > have(2) => it.def * 3.0,
-                0 if foods < 4 => 0.5 + it.heal / 100.0,
+                0 if foods < 4 && it.heal > 0.0 => 0.5 + it.heal / 100.0,
                 _ => continue,
             };
             if best.is_none_or(|(v, _)| value > v) {
@@ -424,7 +431,9 @@ impl Bot {
             eq.and_then(|i| d.items.get(i)).map_or(0.0, |it| if kind == 1 { it.atk } else { it.def })
         };
         r.inventory.iter().position(|&i| {
-            d.items.get(i).is_some_and(|it| (it.kind == 1 && it.atk > cur(1)) || (it.kind == 2 && it.def > cur(2)))
+            d.items.get(i).is_some_and(|it| {
+                (it.kind == 1 && it.atk > cur(1)) || (it.kind == 2 && it.def > cur(2)) || (it.kind == 3 && r.accessory.is_none())
+            })
         })
     }
 

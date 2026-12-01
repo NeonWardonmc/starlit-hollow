@@ -241,7 +241,15 @@ pub fn beats() -> Vec<BeatCfg> {
     ]
 }
 
+/// All the endings: 0 pacifist, 1 neutral, 2 violent, 3 secret, then 4-7
+/// true pacifist, two lights, Mote stays, ten trials.
 pub fn endings() -> Vec<EndingCfg> {
+    let mut v = base_endings();
+    v.extend(more_endings());
+    v
+}
+
+fn base_endings() -> Vec<EndingCfg> {
     let e = |title: &str, l: &[&str]| EndingCfg { title: title.into(), lines: lines(l) };
     vec![
         e("THE STARLIT HOLLOW", &[
@@ -277,16 +285,6 @@ pub fn endings() -> Vec<EndingCfg> {
     ]
 }
 
-/// 0 pacifist (nobody defeated), 2 violent (nobody spared), 1 otherwise.
-pub fn ending_for(run: &RunState) -> usize {
-    if run.killed == 0 {
-        0
-    } else if run.spared == 0 {
-        2
-    } else {
-        1
-    }
-}
 
 // ------------------------------------------------------- the secret ending ---
 
@@ -339,6 +337,9 @@ pub fn abyss_boss() -> EnemyCfg {
         intro: vec![],
         after_spare: vec![],
         after_kill: vec![],
+        superboss: false,
+        music: -1,
+        status: 0,
     }
 }
 
@@ -349,4 +350,260 @@ pub fn abyss_index(d: &mut GameData) -> usize {
     }
     d.enemies.push(abyss_boss());
     d.enemies.len() - 1
+}
+
+// ------------------------------------------------------------ superbosses ---
+
+/// One superboss hides in each area's hidden room. Stronger than the area's
+/// boss, with their own attacks; each gives a unique accessory.
+pub const SUPERS: [Boss; 10] = [
+    Boss {
+        name: "Moss Colossus",
+        shape: 1,
+        color: [0.25, 0.55, 0.25],
+        flavor: "The Moss Colossus has been asleep in this wall for a very long time.",
+        spare_text: "It settles back into the wall, purring like a landslide.",
+        patterns: &[4, 0, 7, 2],
+        acts: [("Pat", "You pat a mossy knuckle. The Colossus rumbles."), ("Garden", "You pull a weed from its shoulder. It sighs."), ("Lullaby", "You hum a lullaby. Its eyes droop.")],
+        intro: &["[Moss Colossus] ...WHO... WOKE... ME."],
+        after_spare: &["[Moss Colossus] ...Gentle. Take this. Sleep... now.", "(You got the Moss Heart!)"],
+        after_kill: &["(The Colossus crumbles into soft earth. Something green glows in the soil: the Moss Heart.)"],
+    },
+    Boss {
+        name: "Abyssal Pearl",
+        shape: 2,
+        color: [0.3, 0.45, 0.9],
+        flavor: "The Abyssal Pearl glows from the bottom of a lake that isn't there.",
+        spare_text: "It sinks into nothing, shining.",
+        patterns: &[9, 3, 2, 7],
+        acts: [("Gaze", "You gaze into the Pearl. It gazes back, curious."), ("Polish", "You polish its shell. It shines brighter."), ("Hush", "You go perfectly still. The Pearl calms.")],
+        intro: &["[Abyssal Pearl] You found the deep water. Few do. Fewer leave."],
+        after_spare: &["[Abyssal Pearl] Calm as still water. Carry my calm with you.", "(You got the Pearl of Calm!)"],
+        after_kill: &["(The Pearl cracks. Inside is a smaller pearl, perfectly calm.)"],
+    },
+    Boss {
+        name: "Forge Tyrant",
+        shape: 1,
+        color: [0.9, 0.3, 0.1],
+        flavor: "The Forge Tyrant hammers the air. Sparks fly from nothing.",
+        spare_text: "It banks its fires, satisfied.",
+        patterns: &[4, 8, 6, 1],
+        acts: [("Temper", "You let it test your mettle. The Tyrant grunts approval."), ("Stoke", "You stoke its furnace. It roars happily."), ("Admire", "You admire its craft. The Tyrant beams.")],
+        intro: &["[Forge Tyrant] A STAR! The finest metal there is! HOLD STILL!"],
+        after_spare: &["[Forge Tyrant] HAH. Too tough to forge. Take an ember for the road.", "(You got the Forge Ember!)"],
+        after_kill: &["(The forge goes cold. One ember keeps burning: the Forge Ember.)"],
+    },
+    Boss {
+        name: "The Unwritten",
+        shape: 3,
+        color: [0.9, 0.9, 0.95],
+        flavor: "The Unwritten is every story nobody finished.",
+        spare_text: "It turns its last page and closes, peacefully.",
+        patterns: &[8, 1, 9, 3],
+        acts: [("Write", "You write it a happy ending. It reads it twice."), ("Read", "You read its first page aloud. It shivers."), ("Remember", "You promise to remember it. Its pages flutter.")],
+        intro: &["[The Unwritten] ...... ...... (Its pages are blank. They want to be filled.)"],
+        after_spare: &["[The Unwritten] ...finally... an ending.", "(You got the Blank Page!)"],
+        after_kill: &["(The pages scatter. One stays blank forever: the Blank Page.)"],
+    },
+    Boss {
+        name: "Glacial Maw",
+        shape: 0,
+        color: [0.6, 0.85, 1.0],
+        flavor: "The Glacial Maw opens wide. The cold opens wider.",
+        spare_text: "Its jaws close slowly. The air warms a little.",
+        patterns: &[0, 9, 4, 7],
+        acts: [("Warm", "You glow as warm as you can. The Maw shudders."), ("Feed", "You offer a snack. The Maw is very polite about it."), ("Brush", "You brush the frost from its teeth. It purrs.")],
+        intro: &["[Glacial Maw] HUNGRYYYYYYY."],
+        after_spare: &["[Glacial Maw] ...full. Thank you. Have this tooth. It fell out.", "(You got the Rime Fang!)"],
+        after_kill: &["(The ice shatters. A single fang remains: the Rime Fang.)"],
+    },
+    Boss {
+        name: "Bloom Eternal",
+        shape: 0,
+        color: [1.0, 0.45, 0.75],
+        flavor: "Bloom Eternal never wilts. It has never been allowed to rest.",
+        spare_text: "It closes its petals, and finally sleeps.",
+        patterns: &[6, 2, 3, 7],
+        acts: [("Rest", "You tell it it's allowed to rest. Its petals droop."), ("Smell", "It smells of every spring at once."), ("Shade", "You give it some shade. It sighs.")],
+        intro: &["[Bloom Eternal] Look at me. LOOK AT ME. I must always be beautiful."],
+        after_spare: &["[Bloom Eternal] ...You can still love a closed flower? Then take one.", "(You got the Eternal Petal!)"],
+        after_kill: &["(Petals fall forever. One stays fresh: the Eternal Petal.)"],
+    },
+    Boss {
+        name: "Clock Sovereign",
+        shape: 1,
+        color: [0.85, 0.7, 0.2],
+        flavor: "The Clock Sovereign rules over every second you have left.",
+        spare_text: "It winds down, ticking gently.",
+        patterns: &[3, 8, 4, 9],
+        acts: [("Wait", "You wait exactly one second. The Sovereign approves."), ("Wind", "You wind it. It stands taller."), ("Pause", "You ask for a moment. It grants one, reluctantly.")],
+        intro: &["[Clock Sovereign] YOU ARE LATE. YOU HAVE ALWAYS BEEN LATE."],
+        after_spare: &["[Clock Sovereign] ...On time, for once. Keep this cog.", "(You got the Sovereign Cog!)"],
+        after_kill: &["(The great clock stops. One cog still turns: the Sovereign Cog.)"],
+    },
+    Boss {
+        name: "Mire Leviathan",
+        shape: 3,
+        color: [0.3, 0.5, 0.3],
+        flavor: "The Mire Leviathan is mostly mud, partly teeth, entirely annoyed.",
+        spare_text: "It sinks back into the bog with a contented gurgle.",
+        patterns: &[7, 6, 0, 2],
+        acts: [("Wade", "You wade in to meet it. It respects that."), ("Sing", "You sing a marsh song. It gurgles along."), ("Scratch", "You scratch behind a fin. It melts.")],
+        intro: &["[Mire Leviathan] GLRRRRRB."],
+        after_spare: &["[Mire Leviathan] Glrb. (It coughs up something shiny.)", "(You got the Leviathan Scale!)"],
+        after_kill: &["(The bog goes still. A scale floats up: the Leviathan Scale.)"],
+    },
+    Boss {
+        name: "Supernova Remnant",
+        shape: 2,
+        color: [1.0, 0.8, 0.5],
+        flavor: "The Supernova Remnant is what is left when a star burns too bright.",
+        spare_text: "It dims to a gentle glow and drifts away.",
+        patterns: &[2, 9, 3, 8],
+        acts: [("Cool", "You shield it from its own heat. It flickers gratefully."), ("Shine", "You shine back. Two lights, for a moment."), ("Listen", "It tells you how it burned out. You listen.")],
+        intro: &["[Supernova Remnant] Do not burn as bright as I did, little one. Or do. Show me."],
+        after_spare: &["[Supernova Remnant] You burn kindly. Take my core. It's still warm.", "(You got the Remnant Core!)"],
+        after_kill: &["(It flares one last time. Its core remains: the Remnant Core.)"],
+    },
+    Boss {
+        name: "The Hollow Crown",
+        shape: 4,
+        color: [0.7, 0.6, 0.9],
+        flavor: "The Hollow Crown is the shape the Hollow takes when it wants to be king.",
+        spare_text: "It lowers itself to the ground, and is only a crown again.",
+        patterns: &[5, 8, 9, 6, 3],
+        acts: [("Kneel", "You kneel. The Crown is confused by sincerity."), ("Refuse", "You refuse to wear it. It respects you more."), ("Polish", "You polish the crown. It hums.")],
+        intro: &["[The Hollow Crown] Every world needs a ruler. Will it be you? Or will it be ME?"],
+        after_spare: &["[The Hollow Crown] ...You would not rule. Then carry my echo instead.", "(You got the Crown of Echoes!)"],
+        after_kill: &["(The Crown splits in two. A ring of echoes remains: the Crown of Echoes.)"],
+    },
+];
+
+/// Marrow's old notes, one in each hidden room.
+pub const NOTES: [&str; 10] = [
+    "(A scratched note:) Day one. The first star fell today. I caught it. It was so warm.",
+    "(A scratched note:) The stars keep falling. Someone must hold the light. I built the lantern.",
+    "(A scratched note:) I gave the lantern to the Warden. I went below, to guard the door to the sky.",
+    "(A scratched note:) A thousand years. My hands have become only bone. I don't mind. Bone does not get tired.",
+    "(A scratched note:) Nova asked me why the sky never answers. I did not know what to tell her.",
+    "(A scratched note:) There are words that open the door. Long words. Symbols and numbers, and a day.",
+    "(A scratched note:) I wrote the words down once. Then I hid the page. Then I forgot where.",
+    "(A scratched note:) If someone speaks them, I must test them. The sky cannot come down for just anyone.",
+    "(A scratched note:) I will give them all my strength. And then I will try very hard to take it back.",
+    "(A scratched note, newer than the others:) If you're reading this, little star: I hope it's you. I've waited so long.",
+];
+
+/// Epilogue lines for the Neutral ending: (if spared, if defeated) per area boss.
+pub const BOSS_EPILOGUE: [(&str, &str); 9] = [
+    ("Old Mother Moss gets visitors now. She pretends to hate it.", "Mossfall Cave never glows again."),
+    ("The Tidecaller hums under Glasswater Bridge every evening.", "Glasswater Bridge is very quiet now."),
+    ("Cinder King Kol keeps the tunnels warm, and grumbles about it.", "The Emberroot Tunnels slowly go cold."),
+    ("The Archivist writes a new book: yours.", "The Whispering Archives stop whispering."),
+    ("Rimeheart melts, just a little, every spring.", "Frostlight Grotto freezes solid."),
+    ("Queen Thistle's garden grows twice as bright.", "The Lumen Gardens wilt, one by one."),
+    ("Grand Mainspring starts lifting stars again, slowly.", "The great machines never move again."),
+    ("Bogfather Grum tells your story to the frogs. It takes years.", "The frogs of Duskmire Marsh stop singing."),
+    ("Nova waits by the crater, looking up. She's smiling.", "Starfall Crater cools, and is forgotten."),
+];
+
+/// A side quest. `target` is an item index (bring), or an area (spare that
+/// area's boss / visit that area's hidden room).
+pub struct Quest {
+    pub name: &'static str,
+    pub giver: &'static str,
+    pub kind: usize,
+    pub target: usize,
+    pub count: u32,
+    pub offer: &'static [&'static str],
+    pub reminder: &'static str,
+    pub done: &'static [&'static str],
+    pub gold: f32,
+    /// index into the quest-reward accessories
+    pub reward: Option<usize>,
+}
+
+pub const QUESTS: [Quest; 10] = [
+    Quest { name: "A Hungry Friend", giver: "Bryn", kind: 0, target: 0, count: 1,
+        offer: &["I'm SO hungry. I'd do anything for a Glowberry. Anything!", "(Bring Bryn a Glowberry.)"],
+        reminder: "Still hungry... got a Glowberry?", done: &["A Glowberry! You're the best. Here, take my lucky pebble."], gold: 30.0, reward: Some(0) },
+    Quest { name: "Kindness for the Tide", giver: "Marin", kind: 1, target: 1, count: 1,
+        offer: &["The Tidecaller under the bridge is so lonely it hurts.", "Could you show it some kindness? Spare it, if you meet it."],
+        reminder: "Have you been kind to the Tidecaller yet?", done: &["You spared it! I heard it humming. Thank you."], gold: 70.0, reward: None },
+    Quest { name: "The Warm Wall", giver: "Tamsin", kind: 2, target: 2, count: 1,
+        offer: &["One wall in these tunnels is warmer than the rest. Something's behind it.", "Find out what? (Look for a wall that shimmers.)"],
+        reminder: "Found the warm wall yet? It's somewhere in the tunnels.", done: &["You went through? Brave. Here, wear this, it was my mother's."], gold: 60.0, reward: Some(1) },
+    Quest { name: "Lost Starlight", giver: "Quillon", kind: 3, target: 0, count: 6,
+        offer: &["Bits of fallen stars are scattered all over the Hollow. Little sparkles on the floor.", "Bring me news when you've found six of them."],
+        reminder: "How many star fragments have you found? I need six.", done: &["Six! They'll make a lovely constellation. Thank you!"], gold: 120.0, reward: None },
+    Quest { name: "A Cold Treat", giver: "Pip", kind: 0, target: 4, count: 1,
+        offer: &["It's never cold enough for me. Bring me a Frost Pop?"],
+        reminder: "Frost Pop? Please? Pretty please?", done: &["Brrrr, perfect! Take my scarf, I'm too warm anyway."], gold: 80.0, reward: Some(2) },
+    Quest { name: "The Queen's Mercy", giver: "Fern", kind: 1, target: 5, count: 1,
+        offer: &["Queen Thistle only wants someone to see her as more than thorns.", "If you meet her, spare her. Please."],
+        reminder: "Have you spared Queen Thistle?", done: &["She's blooming again! Thank you, friend."], gold: 150.0, reward: None },
+    Quest { name: "The Ticking Wall", giver: "Gearalda", kind: 2, target: 6, count: 1,
+        offer: &["There's a wall in the Depths that ticks out of time. Find out why?"],
+        reminder: "The ticking wall... have you found it?", done: &["A whole hidden room?! Here, my bell rings when danger's near. Or so I'm told."], gold: 140.0, reward: Some(3) },
+    Quest { name: "Marsh Soup", giver: "Old Grob", kind: 0, target: 7, count: 1,
+        offer: &["Hrrm. A Bog Brew would hit the spot. Bring me one?"],
+        reminder: "Hrrm. Bog Brew. Still waiting.", done: &["Hrrm! Perfect. Take some gold, slowpoke."], gold: 250.0, reward: None },
+    Quest { name: "Remember Her", giver: "Astra", kind: 1, target: 8, count: 1,
+        offer: &["Nova was the first of us. She's so angry now.", "If you can, spare her. She deserves to be remembered kindly."],
+        reminder: "Nova... did you spare her?", done: &["You did it. Maybe she'll look up again. Take this charm; it's made of old bone."], gold: 200.0, reward: Some(4) },
+    Quest { name: "The Old Words", giver: "Hollis the Elder", kind: 4, target: 0, count: 5,
+        offer: &["Someone left notes behind the walls of this world, long ago.", "Read five of them, and tell me what they say."],
+        reminder: "Have you read five of the old notes? They hide behind shimmering walls.", done: &["...So it was him all along. Thank you, little star."], gold: 300.0, reward: None },
+];
+
+/// The four new endings (indices 4-7).
+pub fn more_endings() -> Vec<EndingCfg> {
+    let e = |title: &str, l: &[&str]| EndingCfg { title: title.into(), lines: lines(l) };
+    vec![
+        e("TRUE STARLIGHT", &[
+            "Everyone you helped is here. Bryn, Marin, Quillon, old Grob, even Hollis the Elder.",
+            "They hold up every star fragment you found, and the pieces glow together like a new sky.",
+            "The Warden opens the lantern, and nobody has to choose between the Hollow and home.",
+            "[Mote] You did everything. You were kind to everyone. Every single one.",
+            "Two skies now, one above and one below, and you can visit both.",
+        ]),
+        e("TWO LIGHTS", &[
+            "You rise, and something small and warm rises with you.",
+            "[Mote] I'm coming too. I decided. Moths follow the brightest thing, remember?",
+            "[Mote] And you're the brightest thing I've ever known.",
+            "Up among the stars there's a new one. And right beside it, a tiny moth-shaped light.",
+        ]),
+        e("THE MOTH WHO STAYED", &[
+            "The lantern is breaking. If it goes out, the Hollow goes dark.",
+            "[Mote] I can hold it. Moths are good at holding onto light. Go. Go home.",
+            "You rise. Below you, one small light keeps the whole Hollow glowing.",
+            "Every night you look down, and every night it's still there.",
+        ]),
+        e("TEN TRIALS", &[
+            "Ten hidden guardians tested you, and you answered every one.",
+            "Their gifts glow on you like a crown of tiny stars.",
+            "The Warden bows. \"You are stronger than anything that ever fell. Go where you like.\"",
+            "You rise, and the hidden places of the Hollow light up, one by one, to watch you go.",
+        ]),
+    ]
+}
+
+/// Which ending a finished run earns. The secret ending (3) only comes from its code.
+pub fn ending_for_run(run: &RunState, d: &GameData) -> usize {
+    let supers = d.enemies.iter().filter(|e| e.superboss).count();
+    let fragments = crate::content::fragment_count(d);
+    if supers > 0 && run.supers.len() >= supers {
+        7
+    } else if run.killed == 0 && !d.quests.is_empty() && run.quests_done.len() >= d.quests.len() && run.fragments.len() >= fragments {
+        4
+    } else if run.killed == 0 && run.friendship >= 90 && run.quests_done.len() >= 3 && !run.mote_left {
+        5
+    } else if run.killed == 0 {
+        0
+    } else if run.spared == 0 {
+        2
+    } else if run.friendship >= 50 && !run.mote_left {
+        6
+    } else {
+        1
+    }
 }

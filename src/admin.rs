@@ -2,7 +2,7 @@
 //! game over the local link in `link.rs`. Opened from the game with F1.
 
 use crate::data::*;
-use crate::link::{BattleInfo, Req, Snapshot, ToGame};
+use crate::link::{BattleInfo, GameEvent, Req, Snapshot, ToGame};
 use eframe::egui::{self, Color32, ComboBox, RichText, ScrollArea, Slider, TextEdit};
 use std::io::{BufRead, BufReader, Write};
 use std::net::TcpStream;
@@ -20,10 +20,12 @@ enum Tab {
     Battle,
     Story,
     Codes,
+    Patterns,
+    Quests,
     File,
 }
 
-const TABS: [(Tab, &str); 9] = [
+const TABS: [(Tab, &str); 11] = [
     (Tab::Live, "Live"),
     (Tab::Player, "Player"),
     (Tab::Enemies, "Enemies"),
@@ -32,6 +34,8 @@ const TABS: [(Tab, &str); 9] = [
     (Tab::Battle, "Battle"),
     (Tab::Story, "Story"),
     (Tab::Codes, "Codes"),
+    (Tab::Patterns, "Patterns"),
+    (Tab::Quests, "Quests"),
     (Tab::File, "File"),
 ];
 
@@ -103,6 +107,19 @@ pub fn run(port: u16, token: String) {
         code_filter: String::new(),
         code_cat: "All",
         code_page: 0,
+        ev_lines: "[Mote] Did you hear that?\n[Mote] ...Something's coming.".into(),
+        ev_toast: "Hello from the admin panel!".into(),
+        ev_enemy: 0,
+        ev_music: 0,
+        pat_sel: 0,
+        assign_enemy: 0,
+        pv: vec![],
+        pv_t: 0.0,
+        pv_timers: vec![],
+        pv_last: 0.0,
+        quest_sel: 0,
+        mod_name: "my-mod".into(),
+        mod_status: String::new(),
         edit_run: None,
         edit_cheats: None,
         edit_battle: None,
@@ -154,6 +171,20 @@ struct AdminApp {
     code_filter: String,
     code_cat: &'static str,
     code_page: usize,
+    ev_lines: String,
+    ev_toast: String,
+    ev_enemy: usize,
+    ev_music: usize,
+    pat_sel: usize,
+    assign_enemy: usize,
+    /// pattern preview: bullets (pos, vel, size, round), clock, emitter timers, last frame time
+    pv: Vec<(egui::Vec2, egui::Vec2, egui::Vec2, bool)>,
+    pv_t: f32,
+    pv_timers: Vec<f32>,
+    pv_last: f64,
+    quest_sel: usize,
+    mod_name: String,
+    mod_status: String,
     // After a local edit, ignore the game's copy briefly so in-flight
     // snapshots don't snap a slider back.
     edit_run: Option<Instant>,
@@ -250,6 +281,8 @@ impl eframe::App for AdminApp {
                 Tab::Battle => battle_tab(ui, &mut data),
                 Tab::Story => story_tab(ui, &mut data),
                 Tab::Codes => self.codes_tab(ui, &data),
+                Tab::Patterns => self.patterns_tab(ui, &mut data, &mut reqs),
+                Tab::Quests => self.quests_tab(ui, &mut data),
                 Tab::File => self.file_tab(ui, &mut data, &mut reqs),
             });
         });
@@ -340,6 +373,15 @@ fn color(ui: &mut egui::Ui, label: &str, c: &mut [f32; 3]) {
     });
 }
 
+/// A combo box for an optional index, with "(none)" first.
+fn opt_combo(ui: &mut egui::Ui, id: impl std::hash::Hash + std::fmt::Debug, label: &str, opts: &[String], v: &mut Option<usize>) {
+    let mut all = vec!["(none)".to_string()];
+    all.extend(opts.iter().cloned());
+    let mut sel = v.map_or(0, |i| (i + 1).min(all.len() - 1));
+    combo(ui, id, label, &all, &mut sel);
+    *v = sel.checked_sub(1);
+}
+
 fn names<T>(v: &[T], f: impl Fn(&T) -> &str) -> Vec<String> {
     v.iter().enumerate().map(|(i, x)| format!("{i}: {}", f(x))).collect()
 }
@@ -392,7 +434,7 @@ impl AdminApp {
             v.extend(data.items.iter().enumerate().filter(|(_, it)| it.kind == kind).map(|(i, it)| (Some(i), format!("{i}: {}", it.name))));
             v
         };
-        for (label, kind, slot) in [("Weapon", 1, &mut self.run.weapon), ("Armor", 2, &mut self.run.armor)] {
+        for (label, kind, slot) in [("Weapon", 1, &mut self.run.weapon), ("Armor", 2, &mut self.run.armor), ("Accessory", 3, &mut self.run.accessory)] {
             let opts = gear(kind);
             let mut sel = opts.iter().position(|(i, _)| i == slot).unwrap_or(0);
             let labels: Vec<String> = opts.iter().map(|(_, s)| s.clone()).collect();
@@ -428,6 +470,46 @@ impl AdminApp {
                         }
                     }
                 }
+            }
+        });
+
+        section(ui, "World map (click a room to go there)");
+        if let Some(room) = self.live_map(ui, data) {
+            reqs.push(Req::Teleport(room));
+        }
+
+        section(ui, "Scripted events");
+        ui.label("Cutscene lines (one per line, \"[Name] text\" picks the speaker):");
+        ui.add(TextEdit::multiline(&mut self.ev_lines).desired_rows(3).desired_width(f32::INFINITY));
+        if ui.button("Play cutscene").clicked() {
+            let lines: Vec<String> = self.ev_lines.lines().map(str::trim).filter(|l| !l.is_empty()).map(String::from).collect();
+            self.send(&ToGame::Event(GameEvent::Dialogue(lines)));
+        }
+        ui.horizontal(|ui| {
+            ui.add(TextEdit::singleline(&mut self.ev_toast).desired_width(300.0));
+            if ui.button("Show message").clicked() {
+                let t = self.ev_toast.clone();
+                self.send(&ToGame::Event(GameEvent::Toast(t)));
+            }
+        });
+        let enemy_names = names(&data.enemies, |e| &e.name);
+        ui.horizontal_wrapped(|ui| {
+            combo(ui, "ev_enemy", "Enemy", &enemy_names, &mut self.ev_enemy);
+            if ui.button("Spawn next to player").clicked() {
+                let e = self.ev_enemy;
+                self.send(&ToGame::Event(GameEvent::SpawnHere(e)));
+            }
+        });
+        let mut tracks = vec!["(normal music)".to_string()];
+        tracks.extend(crate::audio::TRACK_NAMES.iter().map(|s| s.to_string()));
+        ui.horizontal_wrapped(|ui| {
+            combo(ui, "ev_music", "Music", &tracks, &mut self.ev_music);
+            if ui.button("Play").clicked() {
+                let m = self.ev_music as i32 - 1;
+                self.send(&ToGame::Event(GameEvent::Music(m)));
+            }
+            if ui.button("Flash screen").clicked() {
+                self.send(&ToGame::Event(GameEvent::Flash));
             }
         });
 
@@ -519,13 +601,18 @@ impl AdminApp {
         num(ui, "Gold reward", &mut e.gold, 0.0..=1000.0);
         ui.checkbox(&mut e.is_boss, "Boss (crown, longer turns, blocks the room's exit, gives a Star Shard)");
         ui.checkbox(&mut e.ends_game, "Final boss (beating or sparing it plays the ending)");
+        ui.checkbox(&mut e.superboss, "Superboss (gives an accessory instead of a Star Shard)");
+        let statuses: Vec<String> = STATUSES.iter().map(|s| s.to_string()).collect();
+        combo(ui, "status", "Bullets cause", &statuses, &mut e.status);
+        ui.add(Slider::new(&mut e.music, -1..=8).text("Boss theme (-1 = normal)"));
 
         section(ui, "Look & attacks");
         color(ui, "Color", &mut e.color);
         num(ui, "Size", &mut e.size, 10.0..=120.0);
         let shapes: Vec<String> = SHAPES.iter().map(|s| s.to_string()).collect();
         combo(ui, "shape", "Body shape", &shapes, &mut e.shape);
-        let pats: Vec<String> = PATTERNS.iter().map(|s| s.to_string()).collect();
+        let mut pats: Vec<String> = PATTERNS.iter().map(|s| s.to_string()).collect();
+        pats.extend(data.custom_patterns.iter().map(|p| format!("custom: {}", p.name)));
         combo(ui, "pattern", "Bullet pattern", &pats, &mut e.pattern);
         num(ui, "Bullet speed x", &mut e.bullet_speed, 0.1..=4.0);
         num(ui, "Bullet rate x", &mut e.bullet_rate, 0.1..=5.0);
@@ -597,6 +684,8 @@ impl AdminApp {
                     map,
                     npcs: vec![],
                     encounters: vec![],
+                    secret_to: None,
+                    hidden_from: None,
                 });
                 self.room_sel = data.rooms.len() - 1;
             }
@@ -607,11 +696,14 @@ impl AdminApp {
         });
         let data_enemies = data.enemies.clone();
         let item_names = names(&data.items, |i| &i.name);
+        let quest_names = names(&data.quests, |q| &q.name);
         let Some(r) = data.rooms.get_mut(self.room_sel) else { return };
 
         section(ui, "Room");
         text(ui, "Name", &mut r.name);
         color(ui, "Floor color", &mut r.floor_color);
+        opt_combo(ui, "secret_to", "Shimmering wall (H) leads to", &rooms, &mut r.secret_to);
+        opt_combo(ui, "hidden_from", "Way back (R) leads to", &rooms, &mut r.hidden_from);
 
         section(ui, "Map painter");
         ui.label(RichText::new("Pick a tool, then click or drag on the map.").weak());
@@ -654,6 +746,8 @@ impl AdminApp {
                 n.gives_item = gi as i32 - 1;
                 ui.label("Lines:");
                 string_list(ui, &format!("npcl{i}"), &mut n.lines, "+ Add line");
+                opt_combo(ui, ("npcq", i), "Gives quest", &quest_names, &mut n.quest);
+                ui.checkbox(&mut n.note, "Old note (counts for the notes quest)");
                 ui.label("Shop stock (makes this NPC a shopkeeper):");
                 let mut rm = None;
                 for (k, id) in n.shop.iter_mut().enumerate() {
@@ -684,6 +778,8 @@ impl AdminApp {
                 lines: vec!["Hello there.".into()],
                 gives_item: -1,
                 shop: vec![],
+                quest: None,
+                note: false,
             });
         }
 
@@ -733,6 +829,43 @@ impl AdminApp {
         b(ui, "Load saved progress", Req::LoadGame);
         b(ui, "Delete save file", Req::DeleteSave);
         b(ui, "Start a new game", Req::NewGame);
+
+        section(ui, "Mods");
+        ui.label(RichText::new("A mod is the whole game data in one file, in data/mods. Share it, or load someone else's.").weak());
+        ui.horizontal(|ui| {
+            ui.label("Name");
+            ui.add(TextEdit::singleline(&mut self.mod_name).desired_width(200.0));
+            if ui.button("Export current game as a mod").clicked() {
+                let name: String = self.mod_name.chars().filter(|c| c.is_alphanumeric() || *c == '-' || *c == '_').collect();
+                let path = format!("{DATA_DIR}/mods/{name}.json");
+                let _ = std::fs::create_dir_all(format!("{DATA_DIR}/mods"));
+                self.mod_status = match save_json(&path, data) {
+                    Ok(()) => format!("Saved {path}"),
+                    Err(e) => format!("Couldn't save: {e}"),
+                };
+            }
+        });
+        let mut mods: Vec<String> = std::fs::read_dir(format!("{DATA_DIR}/mods"))
+            .map(|rd| rd.filter_map(|e| e.ok()).map(|e| e.file_name().to_string_lossy().to_string()).filter(|n| n.ends_with(".json")).collect())
+            .unwrap_or_default();
+        mods.sort();
+        for m in mods {
+            ui.horizontal(|ui| {
+                ui.label(&m);
+                if ui.button("Load").on_hover_text("Replaces the current game data (save it to disk to keep it)").clicked() {
+                    match load_json::<GameData>(&format!("{DATA_DIR}/mods/{m}")) {
+                        Some(d) => {
+                            *data = d;
+                            self.mod_status = format!("Loaded {m}. Use \"Save game data to disk\" to keep it.");
+                        }
+                        None => self.mod_status = format!("{m} isn't valid game data."),
+                    }
+                }
+            });
+        }
+        if !self.mod_status.is_empty() {
+            ui.label(RichText::new(&self.mod_status).color(ACCENT));
+        }
 
         section(ui, "Records");
         ui.label(RichText::new(RECORDS_FILE).monospace());
@@ -1036,6 +1169,11 @@ impl AdminApp {
                 crate::sprite::draw_enemy(&mut EguiCanvas(&painter), en, macroquad::math::vec2(c.x, c.y), t, s, false);
             }
         }
+        if self.snap_meta.run.room == self.room_sel {
+            let pos = o + egui::vec2(self.snap_meta.run.x / 32.0 * cell, self.snap_meta.run.y / 32.0 * cell);
+            painter.circle_filled(pos, cell * 0.35, Color32::from_rgb(90, 220, 255));
+            painter.circle_stroke(pos, cell * 0.35, egui::Stroke::new(2.0, Color32::WHITE));
+        }
         for n in &r.npcs {
             let c = at(n.x as f32, n.y as f32).center();
             painter.circle_filled(c, cell * 0.38, c32([n.color[0], n.color[1], n.color[2], 1.0]));
@@ -1073,6 +1211,8 @@ impl AdminApp {
                         lines: vec!["Hello there.".into()],
                         gives_item: -1,
                         shop: vec![],
+                        quest: None,
+                        note: false,
                     });
                 }
             }
@@ -1116,7 +1256,15 @@ fn items_tab(ui: &mut egui::Ui, data: &mut GameData) {
             match it.kind {
                 1 => num(ui, "ATK bonus when equipped", &mut it.atk, 0.0..=200.0),
                 2 => num(ui, "DEF bonus when equipped", &mut it.def, 0.0..=200.0),
+                3 => {}
                 _ => num(ui, "Heals", &mut it.heal, 0.0..=999.0),
+            }
+            if it.kind == 0 || it.kind == 3 {
+                let effects: Vec<String> = EFFECTS.iter().map(|s| s.to_string()).collect();
+                combo(ui, ("ite", i), "Effect", &effects, &mut it.effect);
+                if it.effect != 0 && it.effect != 7 {
+                    num(ui, "Effect power", &mut it.power, 0.0..=100.0);
+                }
             }
             num(ui, "Shop price", &mut it.price, 0.0..=9999.0);
         });
@@ -1156,4 +1304,217 @@ fn battle_tab(ui: &mut egui::Ui, data: &mut GameData) {
     num(ui, "Attack bar speed", &mut b.bar_speed, 100.0..=2000.0);
     num(ui, "Enemy turn length (s)", &mut b.enemy_turn_secs, 1.0..=30.0);
     num(ui, "Global difficulty x", &mut b.difficulty, 0.1..=4.0);
+}
+
+// ------------------------------------------------- live map, patterns, quests ---
+
+impl AdminApp {
+    /// All rooms as a grid (10 per row; hidden rooms on the last row).
+    /// Returns a room if one was clicked.
+    fn live_map(&mut self, ui: &mut egui::Ui, data: &GameData) -> Option<usize> {
+        let n = data.rooms.len();
+        let rows = n.div_ceil(10).max(1);
+        let cell = (ui.available_width().min(ui.clip_rect().right() - ui.cursor().left() - 4.0) / 10.0).clamp(14.0, 40.0);
+        let (resp, painter) = ui.allocate_painter(egui::vec2(cell * 10.0, cell * 0.7 * rows as f32), egui::Sense::click());
+        let o = resp.rect.min;
+        let run = &self.snap_meta.run;
+        let t = ui.input(|i| i.time);
+        for i in 0..n {
+            let (cx, cy) = ((i % 10) as f32, (i / 10) as f32);
+            let r = egui::Rect::from_min_size(o + egui::vec2(cx * cell, cy * cell * 0.7), egui::vec2(cell - 2.0, cell * 0.7 - 2.0));
+            let fc = data.rooms[i].floor_color;
+            let visited = run.visited.contains(&i);
+            let fill = if visited {
+                Color32::from_rgb((fc[0] * 400.0).min(255.0) as u8, (fc[1] * 400.0).min(255.0) as u8, (fc[2] * 400.0).min(255.0) as u8)
+            } else {
+                Color32::from_rgb(40, 40, 48)
+            };
+            painter.rect_filled(r, 2.0, fill);
+            if i == run.room && (t * 3.0) as i64 % 2 == 0 {
+                painter.rect_stroke(r, 2.0, egui::Stroke::new(2.5, ACCENT), egui::StrokeKind::Inside);
+            }
+            if i >= 100 {
+                painter.text(r.center(), egui::Align2::CENTER_CENTER, "?", egui::FontId::proportional(cell * 0.4), Color32::WHITE);
+            }
+        }
+        if let Some(pos) = resp.hover_pos() {
+            let (cx, cy) = (((pos.x - o.x) / cell) as usize, ((pos.y - o.y) / (cell * 0.7)) as usize);
+            let i = cy * 10 + cx;
+            if i < n {
+                resp.clone().on_hover_text(format!("{i}: {}", data.rooms[i].name));
+            }
+        }
+        ui.ctx().request_repaint();
+        if resp.clicked() {
+            let pos = resp.interact_pointer_pos()?;
+            let i = ((pos.y - o.y) / (cell * 0.7)) as usize * 10 + ((pos.x - o.x) / cell) as usize;
+            return (i < n).then_some(i);
+        }
+        None
+    }
+
+    fn patterns_tab(&mut self, ui: &mut egui::Ui, data: &mut GameData, reqs: &mut Vec<Req>) {
+        use crate::patterns::{EmitterCfg, PatternCfg, EMITTER_KINDS};
+        section(ui, "Bullet pattern editor");
+        ui.label(RichText::new("A pattern is a set of emitters that fire together. Give it to an enemy below, then fight it.").weak());
+        let list = names(&data.custom_patterns, |p| &p.name);
+        ui.horizontal_wrapped(|ui| {
+            combo(ui, "pat_sel", "Pattern", &list, &mut self.pat_sel);
+            if ui.button("+ New pattern").clicked() {
+                data.custom_patterns.push(PatternCfg::default());
+                self.pat_sel = data.custom_patterns.len() - 1;
+            }
+            if !data.custom_patterns.is_empty() && ui.button("Delete").clicked() {
+                data.custom_patterns.remove(self.pat_sel.min(data.custom_patterns.len() - 1));
+                self.pat_sel = 0;
+            }
+        });
+        let Some(p) = data.custom_patterns.get_mut(self.pat_sel) else {
+            ui.label("No custom patterns yet. Click \"+ New pattern\".");
+            return;
+        };
+        text(ui, "Name", &mut p.name);
+        let kinds: Vec<String> = EMITTER_KINDS.iter().map(|s| s.to_string()).collect();
+        let mut remove = None;
+        for (i, em) in p.emitters.iter_mut().enumerate() {
+            ui.group(|ui| {
+                ui.horizontal(|ui| {
+                    combo(ui, ("emk", i), &format!("Emitter {}", i + 1), &kinds, &mut em.kind);
+                    if ui.button("✖").clicked() {
+                        remove = Some(i);
+                    }
+                });
+                let mut count = em.count as i32;
+                ui.add(Slider::new(&mut count, 1..=48).text("Bullets per shot"));
+                em.count = count as u32;
+                num(ui, "Speed", &mut em.speed, 20.0..=400.0);
+                num(ui, "Seconds between shots", &mut em.interval, 0.05..=3.0);
+                num(ui, "Spin (degrees/second)", &mut em.spin, -360.0..=360.0);
+                num(ui, "Bullet size", &mut em.size, 2.0..=16.0);
+            });
+        }
+        if let Some(i) = remove {
+            p.emitters.remove(i);
+        }
+        if p.emitters.len() < 8 && ui.button("+ Add emitter").clicked() {
+            p.emitters.push(EmitterCfg::default());
+        }
+
+        section(ui, "Preview");
+        let pattern = p.clone();
+        self.pattern_preview(ui, &pattern);
+
+        section(ui, "Use it");
+        let enemies = names(&data.enemies, |e| &e.name);
+        let pat_index = PATTERNS.len() + self.pat_sel;
+        ui.horizontal_wrapped(|ui| {
+            combo(ui, "assign", "Enemy", &enemies, &mut self.assign_enemy);
+            if ui.button("Give this pattern to the enemy").clicked() {
+                if let Some(e) = data.enemies.get_mut(self.assign_enemy) {
+                    e.pattern = pat_index;
+                    e.patterns.clear();
+                }
+            }
+            if ui.button("Fight it now").clicked() && !enemies.is_empty() {
+                reqs.push(Req::StartBattle(self.assign_enemy));
+            }
+        });
+    }
+
+    /// Runs the pattern in a small box, the same way battles do.
+    fn pattern_preview(&mut self, ui: &mut egui::Ui, p: &crate::patterns::PatternCfg) {
+        let now = ui.input(|i| i.time);
+        let dt = ((now - self.pv_last) as f32).clamp(0.0, 0.05);
+        self.pv_last = now;
+        let bx = macroquad::math::Rect::new(0.0, 0.0, 220.0, 150.0);
+        let soul = macroquad::math::vec2(110.0, 115.0);
+        if self.pv_timers.len() != p.emitters.len() {
+            self.pv_timers = vec![0.2; p.emitters.len()];
+            self.pv.clear();
+        }
+        self.pv_t += dt;
+        // restart every 6 seconds, like an enemy turn
+        if self.pv_t > 6.0 {
+            self.pv_t = 0.0;
+            self.pv.clear();
+        }
+        for (i, em) in p.emitters.iter().enumerate() {
+            self.pv_timers[i] -= dt;
+            while self.pv_timers[i] <= 0.0 {
+                self.pv_timers[i] += em.interval.max(0.05);
+                for s in crate::patterns::fire(em, self.pv_t, bx, soul) {
+                    self.pv.push((egui::vec2(s.pos.x, s.pos.y), egui::vec2(s.vel.x, s.vel.y), egui::vec2(s.size.x, s.size.y), s.round));
+                }
+            }
+        }
+        for b in &mut self.pv {
+            b.0 += b.1 * dt;
+        }
+        self.pv.retain(|b| b.0.x > -300.0 && b.0.x < 520.0 && b.0.y > -300.0 && b.0.y < 450.0);
+        let scale = 1.5;
+        let (rect, _) = ui.allocate_exact_size(egui::vec2(220.0 * scale + 20.0, 150.0 * scale + 20.0), egui::Sense::hover());
+        let painter = ui.painter_at(rect);
+        painter.rect_filled(rect, 4.0, Color32::BLACK);
+        let o = rect.min + egui::vec2(10.0, 10.0);
+        let bxr = egui::Rect::from_min_size(o, egui::vec2(220.0 * scale, 150.0 * scale));
+        painter.rect_stroke(bxr, 0.0, egui::Stroke::new(3.0, Color32::WHITE), egui::StrokeKind::Outside);
+        let clip = painter.with_clip_rect(bxr);
+        for b in &self.pv {
+            let pos = o + b.0 * scale;
+            if b.3 {
+                clip.circle_filled(pos, b.2.x * scale, Color32::from_rgb(230, 200, 255));
+            } else {
+                clip.rect_filled(egui::Rect::from_min_size(pos, b.2 * scale), 0.0, Color32::from_rgb(230, 200, 255));
+            }
+        }
+        let sp = o + egui::vec2(soul.x, soul.y) * scale;
+        clip.circle_filled(sp, 6.0, Color32::from_rgb(120, 200, 255));
+        ui.label(RichText::new(format!("{} bullets on screen", self.pv.len())).weak());
+        ui.ctx().request_repaint();
+    }
+
+    fn quests_tab(&mut self, ui: &mut egui::Ui, data: &mut GameData) {
+        section(ui, "Side quests");
+        ui.label(RichText::new("Give a quest to an NPC in the World tab (\"Gives quest\").").weak());
+        let list = names(&data.quests, |q| &q.name);
+        let items = names(&data.items, |i| &i.name);
+        let enemies = names(&data.enemies, |e| &e.name);
+        let rooms = names(&data.rooms, |r| &r.name);
+        ui.horizontal_wrapped(|ui| {
+            combo(ui, "quest_sel", "Quest", &list, &mut self.quest_sel);
+            if ui.button("+ New quest").clicked() {
+                data.quests.push(QuestCfg { name: "New quest".into(), offer: vec!["Could you help me?".into()], reminder: "Any luck?".into(), done: vec!["Thank you!".into()], reward_gold: 50.0, reward_item: -1, ..Default::default() });
+                self.quest_sel = data.quests.len() - 1;
+            }
+            if !data.quests.is_empty() && ui.button("Delete").clicked() {
+                data.quests.remove(self.quest_sel.min(data.quests.len() - 1));
+                self.quest_sel = 0;
+            }
+        });
+        let Some(q) = data.quests.get_mut(self.quest_sel) else { return };
+        text(ui, "Name", &mut q.name);
+        let kinds: Vec<String> = QUEST_KINDS.iter().map(|s| s.to_string()).collect();
+        combo(ui, "qkind", "Goal", &kinds, &mut q.kind);
+        match q.kind {
+            0 => combo(ui, "qitem", "Item to bring", &items, &mut q.target),
+            1 => combo(ui, "qenemy", "Boss to spare", &enemies, &mut q.target),
+            2 => combo(ui, "qroom", "Room to visit", &rooms, &mut q.target),
+            _ => {
+                let mut c = q.count as i32;
+                ui.add(Slider::new(&mut c, 1..=30).text("How many"));
+                q.count = c.max(1) as u32;
+            }
+        }
+        ui.label("When offering the quest:");
+        string_list(ui, "qoffer", &mut q.offer, "+ Add line");
+        text(ui, "Reminder", &mut q.reminder);
+        ui.label("When it's done:");
+        string_list(ui, "qdone", &mut q.done, "+ Add line");
+        num(ui, "Reward gold", &mut q.reward_gold, 0.0..=9999.0);
+        let mut give = vec!["(nothing)".to_string()];
+        give.extend(items.iter().cloned());
+        let mut gi = (q.reward_item + 1).max(0) as usize;
+        combo(ui, "qreward", "Reward item", &give, &mut gi);
+        q.reward_item = gi as i32 - 1;
+    }
 }

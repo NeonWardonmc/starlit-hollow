@@ -48,6 +48,20 @@ pub enum ToGame {
     Req(Req),
     /// New admin password, already hashed.
     SetPassword(String),
+    /// Scripted events from the admin panel's Live tab.
+    Event(GameEvent),
+}
+
+#[derive(Clone, Serialize, Deserialize)]
+pub enum GameEvent {
+    /// play these lines as a cutscene ("[Name] text" sets the speaker)
+    Dialogue(Vec<String>),
+    Toast(String),
+    /// put this enemy on the map next to the player
+    SpawnHere(usize),
+    /// play this music track (-1 = back to normal)
+    Music(i32),
+    Flash,
 }
 
 /// Game -> admin window, sent ~10 times a second.
