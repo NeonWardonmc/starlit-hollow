@@ -277,7 +277,9 @@ pub struct GameData {
     /// 0 pacifist, 1 neutral, 2 violent
     pub endings: Vec<EndingCfg>,
     pub audio: AudioCfg,
-    /// See CONTENT_VERSION.
+    /// See CONTENT_VERSION. Files from before versioning have none, which
+    /// must read as 0 (out of date), not as the current version.
+    #[serde(default)]
     pub content_version: u32,
     pub quests: Vec<QuestCfg>,
     /// Bullet patterns made in the admin panel (pattern numbers start after the built-in ones).

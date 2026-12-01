@@ -1057,6 +1057,15 @@ mod tests {
     use super::*;
 
     #[test]
+    fn old_game_data_counts_as_out_of_date() {
+        // game.json files from before content versioning have no version
+        let old: GameData = serde_json::from_str(r#"{"title": "STARLIT HOLLOW"}"#).unwrap();
+        assert_eq!(old.content_version, 0);
+        assert!(old.content_version < CONTENT_VERSION);
+        assert_eq!(GameData::default().content_version, CONTENT_VERSION);
+    }
+
+    #[test]
     fn world_is_big_and_walkable() {
         let d = GameData::default();
         assert_eq!(d.rooms.len(), 115, "100 rooms + 10 hidden rooms + 5 Underworld rooms");

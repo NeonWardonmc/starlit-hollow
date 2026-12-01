@@ -1231,6 +1231,12 @@ impl Game {
         let done = self.dialogue.as_mut().is_none_or(|d| d.update(dt, self.data.battle.text_speed));
         if done {
             self.dialogue = None;
+            // older game data might not have the Underworld yet: bring it in
+            if !self.data.rooms.iter().any(|r| r.underworld) {
+                self.data.refresh_content();
+                let _ = self.data.save();
+                self.link.send_data = true;
+            }
             let first = self.data.rooms.iter().position(|r| r.underworld).unwrap_or(0);
             self.spawn_in_room(first, 'P');
             self.scene = Scene::World;
