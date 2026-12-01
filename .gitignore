@@ -1,0 +1,8 @@
+/target
+/dist
+# private: code seeds and admin password hash
+secret.txt
+# per-player files
+/data/save.json
+/data/records.json
+/data/admin.json

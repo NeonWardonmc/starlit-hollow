@@ -1,0 +1,725 @@
+//! All game content and tuning lives here. It is loaded from `data/game.json`
+//! (created from these defaults on first run) and can be edited live in the
+//! admin panel (F1).
+
+use serde::{de::DeserializeOwned, Deserialize, Serialize};
+use std::fs;
+use std::path::Path;
+
+pub const DATA_DIR: &str = "data";
+pub const GAME_FILE: &str = "data/game.json";
+pub const SAVE_FILE: &str = "data/save.json";
+pub const RECORDS_FILE: &str = "data/records.json";
+
+pub const PATTERNS: [&str; 10] = ["rain", "aimed", "ring", "spiral", "walls", "mixed", "zigzag", "bounce", "lasers", "vortex"];
+pub const ITEM_KINDS: [&str; 3] = ["food", "weapon", "armor"];
+pub const SHAPES: [&str; 4] = ["blob", "block", "wisp", "shell"];
+
+// ---------------------------------------------------------------- config ---
+
+#[derive(Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct PlayerCfg {
+    pub name: String,
+    pub max_hp: f32,
+    pub atk: f32,
+    pub def: f32,
+    pub walk_speed: f32,
+    pub soul_speed: f32,
+    pub invuln_time: f32,
+    pub hp_per_lv: f32,
+    pub atk_per_lv: f32,
+    pub xp_per_lv: f32,
+}
+
+impl Default for PlayerCfg {
+    fn default() -> Self {
+        Self {
+            name: "Wren".into(),
+            max_hp: 20.0,
+            atk: 10.0,
+            def: 1.0,
+            walk_speed: 140.0,
+            soul_speed: 150.0,
+            invuln_time: 0.8,
+            hp_per_lv: 4.0,
+            atk_per_lv: 2.0,
+            xp_per_lv: 30.0,
+        }
+    }
+}
+
+#[derive(Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct BattleCfg {
+    pub box_w: f32,
+    pub box_h: f32,
+    pub text_speed: f32,
+    pub bar_speed: f32,
+    pub enemy_turn_secs: f32,
+    pub difficulty: f32,
+}
+
+impl Default for BattleCfg {
+    fn default() -> Self {
+        Self {
+            box_w: 220.0,
+            box_h: 150.0,
+            text_speed: 40.0,
+            bar_speed: 520.0,
+            enemy_turn_secs: 6.0,
+            difficulty: 1.0,
+        }
+    }
+}
+
+#[derive(Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ItemCfg {
+    pub name: String,
+    pub desc: String,
+    pub heal: f32,
+    /// 0 food, 1 weapon, 2 armor (see ITEM_KINDS)
+    pub kind: usize,
+    pub atk: f32,
+    pub def: f32,
+    pub price: f32,
+}
+
+#[derive(Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ActCfg {
+    pub name: String,
+    pub text: String,
+    pub mercy: f32,
+}
+
+#[derive(Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct EnemyCfg {
+    pub name: String,
+    pub flavor: String,
+    pub spare_text: String,
+    pub max_hp: f32,
+    pub atk: f32,
+    pub def: f32,
+    pub mercy_needed: f32,
+    pub color: [f32; 3],
+    pub size: f32,
+    pub shape: usize,
+    pub pattern: usize,
+    pub bullet_speed: f32,
+    pub bullet_rate: f32,
+    pub xp: f32,
+    pub gold: f32,
+    /// Bosses are bigger, fight longer and guard an area's exit.
+    pub is_boss: bool,
+    /// Beating or sparing this one ends the game.
+    pub ends_game: bool,
+    /// If set, the enemy cycles through these patterns turn by turn.
+    pub patterns: Vec<usize>,
+    pub acts: Vec<ActCfg>,
+    /// Lines shown before the battle (use "[Name] text" to set who speaks).
+    pub intro: Vec<String>,
+    pub after_spare: Vec<String>,
+    pub after_kill: Vec<String>,
+}
+
+impl Default for EnemyCfg {
+    fn default() -> Self {
+        Self {
+            name: "Blob".into(),
+            flavor: "A blob wobbles at you.".into(),
+            spare_text: "It wobbles away.".into(),
+            max_hp: 30.0,
+            atk: 4.0,
+            def: 0.0,
+            mercy_needed: 100.0,
+            color: [0.6, 0.6, 0.9],
+            size: 50.0,
+            shape: 0,
+            pattern: 0,
+            bullet_speed: 1.0,
+            bullet_rate: 1.0,
+            xp: 10.0,
+            gold: 5.0,
+            is_boss: false,
+            ends_game: false,
+            patterns: vec![],
+            acts: vec![act("Poke", "You poke {name}. It giggles.", 50.0)],
+            intro: vec![],
+            after_spare: vec![],
+            after_kill: vec![],
+        }
+    }
+}
+
+#[derive(Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct NpcCfg {
+    pub name: String,
+    pub x: i32,
+    pub y: i32,
+    pub color: [f32; 3],
+    pub lines: Vec<String>,
+    /// index into `items`, or -1 for nothing
+    pub gives_item: i32,
+    /// Item indices this NPC sells. Non-empty makes them a shopkeeper.
+    pub shop: Vec<usize>,
+}
+
+#[derive(Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct EncounterCfg {
+    pub x: i32,
+    pub y: i32,
+    pub enemy: usize,
+}
+
+#[derive(Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct RoomCfg {
+    pub name: String,
+    pub floor_color: [f32; 3],
+    /// '#' wall, '.' floor, ',' grass, '~' water, 'T' tree, 'S' save lantern,
+    /// 'P' spawn, '>' door to next room, '<' door to previous room
+    pub map: Vec<String>,
+    pub npcs: Vec<NpcCfg>,
+    pub encounters: Vec<EncounterCfg>,
+}
+
+impl RoomCfg {
+    pub fn tile(&self, x: i32, y: i32) -> char {
+        if x < 0 || y < 0 {
+            return '#';
+        }
+        self.map
+            .get(y as usize)
+            .and_then(|r| r.chars().nth(x as usize))
+            .unwrap_or('#')
+    }
+    pub fn find(&self, ch: char) -> Option<(i32, i32)> {
+        for (y, row) in self.map.iter().enumerate() {
+            if let Some(x) = row.chars().position(|c| c == ch) {
+                return Some((x as i32, y as i32));
+            }
+        }
+        None
+    }
+}
+
+#[derive(Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct GameData {
+    pub title: String,
+    /// Application ID from discord.com/developers. Empty = Rich Presence off.
+    pub discord_app_id: String,
+    pub intro_lines: Vec<String>,
+    pub player: PlayerCfg,
+    pub battle: BattleCfg,
+    pub items: Vec<ItemCfg>,
+    pub start_items: Vec<usize>,
+    pub enemies: Vec<EnemyCfg>,
+    pub rooms: Vec<RoomCfg>,
+    /// Scenes that play the first time you enter a room.
+    pub story: Vec<BeatCfg>,
+    /// 0 pacifist, 1 neutral, 2 violent
+    pub endings: Vec<EndingCfg>,
+    pub audio: AudioCfg,
+}
+
+#[derive(Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct BeatCfg {
+    pub room: usize,
+    pub lines: Vec<String>,
+}
+
+#[derive(Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct EndingCfg {
+    pub title: String,
+    pub lines: Vec<String>,
+}
+
+#[derive(Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct AudioCfg {
+    pub music_volume: f32,
+    pub sfx_volume: f32,
+}
+
+impl Default for AudioCfg {
+    fn default() -> Self {
+        Self { music_volume: 0.45, sfx_volume: 0.7 }
+    }
+}
+
+pub const ENDING_NAMES: [&str; 3] = ["Pacifist", "Neutral", "Violent"];
+
+fn act(name: &str, text: &str, mercy: f32) -> ActCfg {
+    ActCfg { name: name.into(), text: text.into(), mercy }
+}
+pub fn food(name: &str, desc: &str, heal: f32) -> ItemCfg {
+    let price = (heal.min(150.0) * 0.6 + 2.0).round();
+    ItemCfg { name: name.into(), desc: desc.into(), heal, price, ..Default::default() }
+}
+fn rows(r: &[&str]) -> Vec<String> {
+    r.iter().map(|s| s.to_string()).collect()
+}
+pub fn lines(r: &[&str]) -> Vec<String> {
+    rows(r)
+}
+
+impl Default for GameData {
+    fn default() -> Self {
+        let enemies = vec![
+            EnemyCfg {
+                name: "Mossling".into(),
+                flavor: "Mossling rustles nervously.".into(),
+                spare_text: "It scurries back into the moss, happy.".into(),
+                max_hp: 30.0,
+                atk: 4.0,
+                def: 0.0,
+                mercy_needed: 100.0,
+                color: [0.45, 0.8, 0.45],
+                size: 46.0,
+                shape: 0,
+                pattern: 0,
+                bullet_speed: 1.0,
+                bullet_rate: 1.0,
+                xp: 10.0,
+                gold: 6.0,
+                is_boss: false,
+                acts: vec![
+                    act("Water", "You sprinkle some water on {name}. It perks up!", 60.0),
+                    act("Compliment", "You tell {name} its fuzz is very nice. It blushes green.", 45.0),
+                ],
+                ..EnemyCfg::default()
+            },
+            EnemyCfg {
+                name: "Driftmoth".into(),
+                flavor: "Driftmoth flutters toward the brightest thing: you.".into(),
+                spare_text: "It drifts off toward a distant glow.".into(),
+                max_hp: 42.0,
+                atk: 5.0,
+                def: 1.0,
+                mercy_needed: 100.0,
+                color: [0.85, 0.8, 0.55],
+                size: 44.0,
+                shape: 0,
+                pattern: 1,
+                bullet_speed: 1.0,
+                bullet_rate: 1.0,
+                xp: 14.0,
+                gold: 8.0,
+                is_boss: false,
+                acts: vec![
+                    act("Dim", "You cup your hands over your light. {name} calms down.", 50.0),
+                    act("Hum", "You hum softly. {name} sways along.", 50.0),
+                ],
+                ..EnemyCfg::default()
+            },
+            EnemyCfg {
+                name: "Shardcrab".into(),
+                shape: 3,
+                flavor: "Shardcrab clacks its glassy claws. It's trying very hard.".into(),
+                spare_text: "It scuttles away, shell gleaming.".into(),
+                max_hp: 65.0,
+                atk: 6.0,
+                def: 3.0,
+                mercy_needed: 100.0,
+                color: [0.5, 0.75, 0.95],
+                size: 52.0,
+                pattern: 4,
+                bullet_speed: 1.0,
+                bullet_rate: 1.0,
+                xp: 20.0,
+                gold: 12.0,
+                is_boss: false,
+                acts: vec![
+                    act("Polish", "You polish {name}'s shell. It sparkles proudly.", 35.0),
+                    act("Wave", "You wave. {name} waves a claw back, cautiously.", 35.0),
+                    act("Dance", "You do a little sidestep. {name} copies you!", 35.0),
+                ],
+                ..EnemyCfg::default()
+            },
+            EnemyCfg {
+                name: "Bellwisp".into(),
+                shape: 2,
+                flavor: "Bellwisp chimes a sad little note.".into(),
+                spare_text: "It rings once, warmly, and fades.".into(),
+                max_hp: 55.0,
+                atk: 6.0,
+                def: 1.0,
+                mercy_needed: 100.0,
+                color: [0.75, 0.6, 0.95],
+                size: 46.0,
+                pattern: 2,
+                bullet_speed: 1.0,
+                bullet_rate: 1.0,
+                xp: 18.0,
+                gold: 10.0,
+                is_boss: false,
+                acts: vec![
+                    act("Listen", "You listen closely. {name}'s chime grows brighter.", 50.0),
+                    act("Ring", "You tap {name} gently. It plays a happy chord!", 50.0),
+                ],
+                ..EnemyCfg::default()
+            },
+            EnemyCfg {
+                name: "Lantern Warden".into(),
+                flavor: "The Lantern Warden stands guard over the last light.".into(),
+                spare_text: "The Warden lowers the lantern. \"...Go on, then. Carry it up.\"".into(),
+                max_hp: 160.0,
+                atk: 8.0,
+                def: 3.0,
+                mercy_needed: 150.0,
+                color: [0.95, 0.55, 0.3],
+                size: 66.0,
+                shape: 0,
+                pattern: 5,
+                bullet_speed: 1.05,
+                bullet_rate: 1.1,
+                xp: 60.0,
+                gold: 50.0,
+                is_boss: true,
+                ends_game: true,
+                patterns: vec![8, 3, 9, 2, 7, 1, 6, 4],
+                intro: lines(&[
+                    "[Lantern Warden] So. You are the newest one.",
+                    "[Lantern Warden] Every star that fell, I caught. Every light, I kept, here, in this lantern.",
+                    "[Lantern Warden] If I let it go, the Hollow goes dark. Everyone you met down there goes dark.",
+                    "[Lantern Warden] Your going home costs them their light. Do you understand?",
+                    "[Mote] ...There has to be another way. There has to.",
+                ]),
+                acts: vec![
+                    act("Plead", "You say you only want to see the sky. The Warden hesitates.", 30.0),
+                    act("Remember", "You ask about the stars. The Warden's flame flickers, remembering.", 40.0),
+                    act("Rest", "You sit down beside the lantern. The Warden... sits too.", 35.0),
+                ],
+                ..EnemyCfg::default()
+            },
+        ];
+
+        let rooms = vec![
+            RoomCfg {
+                name: "Mossfall Cave".into(),
+                floor_color: [0.16, 0.12, 0.22],
+                map: rows(&[
+                    "####################",
+                    "#,,,....TT....,,,,,#",
+                    "#,P.............,,.#",
+                    "#...........S......#",
+                    "#..,,.............T#",
+                    "#.,,,,...~~~.......#",
+                    "#..,,...~~~~~......#",
+                    "#.......~~~~~......#",
+                    "#........~~~.......#",
+                    "#T.................#",
+                    "#..,,,........,,,..>",
+                    "#..,,,,......,,,,..#",
+                    "#,,..........,,....#",
+                    "####################",
+                ]),
+                npcs: vec![NpcCfg {
+                    name: "Pell".into(),
+                    x: 5,
+                    y: 2,
+                    color: [0.9, 0.7, 0.3],
+                    lines: lines(&[
+                        "Oh! A traveler. Haven't seen one of those since the stars went quiet.",
+                        "Monsters down here aren't cruel. Mostly they're just... nervous.",
+                        "In a scuffle you can ACT to calm them. When a name glows yellow, you can SPARE it.",
+                        "Or you can FIGHT. Your choice. Nobody's keeping score. Well. Almost nobody.",
+                        "Here, take this. Glowberries taste like static.",
+                    ]),
+                    gives_item: 0,
+                    shop: vec![],
+                }],
+                encounters: vec![
+                    EncounterCfg { x: 11, y: 10, enemy: 0 },
+                    EncounterCfg { x: 16, y: 5, enemy: 1 },
+                ],
+            },
+            RoomCfg {
+                name: "Glasswater Bridge".into(),
+                floor_color: [0.10, 0.16, 0.24],
+                map: rows(&[
+                    "####################",
+                    "#~~~~~~~~~~~~~~~~~~#",
+                    "#~~~~~~~~~~~~~~~~~~#",
+                    "#..S...........~~~~#",
+                    "<P.................#",
+                    "#..............~~~~#",
+                    "#~~~~~~......~~~~~~#",
+                    "#~~~~~~......~~~~~~#",
+                    "#~~~~~~......~~~~~~#",
+                    "#~~~~~~......~~~~~~#",
+                    "#~~~~~~............>",
+                    "#~~~~~~......~~~~~~#",
+                    "#~~~~~~~~~~~~~~~~~~#",
+                    "####################",
+                ]),
+                npcs: vec![NpcCfg {
+                    name: "Quill".into(),
+                    x: 8,
+                    y: 3,
+                    color: [0.4, 0.85, 0.8],
+                    lines: lines(&[
+                        "The bridge hums when the wisps sing.",
+                        "Shardcrabs pretend to be scary. Try being nice to their shells.",
+                        "You look tired. Here.",
+                    ]),
+                    gives_item: 2,
+                    shop: vec![],
+                }],
+                encounters: vec![
+                    EncounterCfg { x: 9, y: 7, enemy: 2 },
+                    EncounterCfg { x: 16, y: 4, enemy: 3 },
+                ],
+            },
+            RoomCfg {
+                name: "The Hollow Throne".into(),
+                floor_color: [0.09, 0.06, 0.11],
+                map: rows(&[
+                    "####################",
+                    "#TT......##......TT#",
+                    "#T................T#",
+                    "#...#..........#...#",
+                    "#..................#",
+                    "#...#..........#...#",
+                    "#..................#",
+                    "#...#..........#...#",
+                    "#..................#",
+                    "#.S................#",
+                    "<P.................#",
+                    "#..................#",
+                    "#TT..............TT#",
+                    "####################",
+                ]),
+                npcs: vec![NpcCfg {
+                    name: "Ember".into(),
+                    x: 4,
+                    y: 11,
+                    color: [0.95, 0.4, 0.35],
+                    lines: lines(&[
+                        "Past here is the Warden. Keeps the last lantern lit.",
+                        "It's lonely work. Maybe it just wants someone to remember the stars with.",
+                        "...Hard to say. Good luck.",
+                    ]),
+                    gives_item: -1,
+                    shop: vec![],
+                }],
+                encounters: vec![EncounterCfg { x: 10, y: 3, enemy: 4 }],
+            },
+        ];
+
+        let mut d = Self {
+            title: "STARLIT HOLLOW".into(),
+            discord_app_id: "1430887891587829840".into(),
+            intro_lines: lines(&[
+                "Long ago, the stars fell into the Hollow and went quiet.",
+                "Tonight, one more fell.",
+                "You.",
+                "You wake beneath a ceiling of glowing moss. Your light flickers. The sky is very, very far away.",
+            ]),
+            player: PlayerCfg::default(),
+            battle: BattleCfg::default(),
+            items: vec![
+                food("Glowberry", "Fizzy and bright.", 12.0),
+                food("Moss Bun", "Soft. Slightly green.", 20.0),
+                food("Star Tea", "Warm all the way down.", 40.0),
+                food("Ember Candy", "Hot! Heals everything.", 999.0),
+            ],
+            start_items: vec![1],
+            enemies,
+            rooms: vec![],
+            story: vec![],
+            endings: vec![],
+            audio: AudioCfg::default(),
+        };
+        // Expands the handmade rooms above into the full generated world.
+        crate::content::generate(&mut d, rooms);
+        d
+    }
+}
+
+impl GameData {
+    /// Loads `data/game.json`, writing the defaults there first if it is missing.
+    /// Returns an error message alongside defaults if the file can't be parsed.
+    pub fn load_or_create() -> (Self, Option<String>) {
+        if !Path::new(GAME_FILE).exists() {
+            let d = Self::default();
+            let _ = d.save();
+            return (d, None);
+        }
+        match fs::read_to_string(GAME_FILE).map_err(|e| e.to_string()).and_then(|s| {
+            serde_json::from_str::<GameData>(&s).map_err(|e| e.to_string())
+        }) {
+            Ok(d) => (d, None),
+            Err(e) => (Self::default(), Some(format!("game.json invalid, using defaults: {e}"))),
+        }
+    }
+
+    pub fn save(&self) -> Result<(), String> {
+        save_json(GAME_FILE, self)
+    }
+
+    /// Replaces rooms, enemies and items with the built-in world, keeping
+    /// every other setting (player, battle tuning, Discord ID, text...).
+    pub fn refresh_content(&mut self) {
+        let d = Self::default();
+        self.rooms = d.rooms;
+        self.enemies = d.enemies;
+        self.items = d.items;
+        self.start_items = d.start_items;
+        self.story = d.story;
+        self.endings = d.endings;
+        self.intro_lines = d.intro_lines;
+    }
+}
+
+// ------------------------------------------------------------- run state ---
+
+#[derive(Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct RunState {
+    pub room: usize,
+    pub x: f32,
+    pub y: f32,
+    pub hp: f32,
+    pub xp: f32,
+    pub gold: f32,
+    pub inventory: Vec<usize>,
+    pub cleared: Vec<(usize, usize)>,
+    pub given: Vec<(usize, usize)>,
+    pub play_time: f32,
+    pub spared: u32,
+    pub killed: u32,
+    pub weapon: Option<usize>,
+    pub armor: Option<usize>,
+    /// Rooms entered at least once (for the map).
+    pub visited: Vec<usize>,
+    /// Rooms whose save lantern you've rested at (fast-travel targets).
+    pub lanterns: Vec<usize>,
+    /// Story beats already shown (indices into `story`).
+    pub beats: Vec<usize>,
+    /// Star shards recovered from area bosses.
+    pub shards: u32,
+    pub bosses_spared: u32,
+    pub bosses_killed: u32,
+    /// Mote, your companion, leaves if you're cruel enough.
+    pub mote_left: bool,
+    /// Secret codes already used this run (indices into `codes::all()`).
+    pub codes_used: Vec<usize>,
+    pub bonus_hp: f32,
+    pub bonus_atk: f32,
+    pub bonus_def: f32,
+    /// Mercy every battle starts with.
+    pub mercy_bonus: f32,
+    /// Extra walking speed (0.1 = 10% faster).
+    pub speed_bonus: f32,
+}
+
+impl RunState {
+    pub fn new(d: &GameData) -> Self {
+        let mut r = Self {
+            inventory: d.start_items.clone(),
+            ..Default::default()
+        };
+        r.hp = r.max_hp(d);
+        r
+    }
+    pub fn lv(&self, d: &GameData) -> u32 {
+        (1 + (self.xp / d.player.xp_per_lv.max(1.0)) as u32).min(99)
+    }
+    pub fn max_hp(&self, d: &GameData) -> f32 {
+        d.player.max_hp + (self.lv(d) - 1) as f32 * d.player.hp_per_lv + self.bonus_hp
+    }
+    pub fn atk(&self, d: &GameData) -> f32 {
+        let w = self.weapon.and_then(|i| d.items.get(i)).map_or(0.0, |it| it.atk);
+        d.player.atk + (self.lv(d) - 1) as f32 * d.player.atk_per_lv + w + self.bonus_atk
+    }
+    pub fn def(&self, d: &GameData) -> f32 {
+        let a = self.armor.and_then(|i| d.items.get(i)).map_or(0.0, |it| it.def);
+        d.player.def + a + self.bonus_def
+    }
+    /// Eats or equips the item in inventory slot `slot`; returns what happened.
+    pub fn use_item(&mut self, slot: usize, d: &GameData) -> String {
+        if slot >= self.inventory.len() {
+            return String::new();
+        }
+        let id = self.inventory.remove(slot);
+        let it = d.items.get(id).cloned().unwrap_or_default();
+        match it.kind {
+            1 | 2 => {
+                let slot_ref = if it.kind == 1 { &mut self.weapon } else { &mut self.armor };
+                if let Some(old) = slot_ref.replace(id) {
+                    self.inventory.insert(slot.min(self.inventory.len()), old);
+                }
+                crate::audio::sfx(crate::audio::Sfx::Equip);
+                let stat = if it.kind == 1 { format!("ATK +{:.0}", it.atk) } else { format!("DEF +{:.0}", it.def) };
+                format!("You equipped the {}. ({stat})", it.name)
+            }
+            _ => {
+                let max = self.max_hp(d);
+                let before = self.hp;
+                self.hp = (self.hp + it.heal).min(max);
+                crate::audio::sfx(crate::audio::Sfx::Heal);
+                let tail = if self.hp >= max {
+                    "Your HP was maxed out.".to_string()
+                } else {
+                    format!("You recovered {} HP.", (self.hp - before).round())
+                };
+                format!("You ate the {}. {} {tail}", it.name, it.desc)
+            }
+        }
+    }
+    /// Returns true if this caused a level up.
+    pub fn add_xp(&mut self, xp: f32, d: &GameData) -> bool {
+        let before = self.lv(d);
+        self.xp += xp;
+        let after = self.lv(d);
+        if after > before {
+            self.hp += (after - before) as f32 * d.player.hp_per_lv;
+            true
+        } else {
+            false
+        }
+    }
+}
+
+#[derive(Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Records {
+    pub runs_won: u32,
+    pub best_time: Option<f32>,
+    pub best_spared: u32,
+    pub peaceful_wins: u32,
+    /// Which endings (0 pacifist, 1 neutral, 2 violent) have been seen.
+    pub endings: Vec<usize>,
+}
+
+// ------------------------------------------------------------------- io ---
+
+pub fn save_json<T: Serialize>(path: &str, v: &T) -> Result<(), String> {
+    fs::create_dir_all(DATA_DIR).map_err(|e| e.to_string())?;
+    let s = serde_json::to_string_pretty(v).map_err(|e| e.to_string())?;
+    fs::write(path, s).map_err(|e| e.to_string())
+}
+
+pub fn load_json<T: DeserializeOwned>(path: &str) -> Option<T> {
+    let s = fs::read_to_string(path).ok()?;
+    serde_json::from_str(&s).ok()
+}
+
+#[derive(Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Cheats {
+    pub god: bool,
+    pub noclip: bool,
+    pub one_hit: bool,
+    pub no_encounters: bool,
+    pub show_hitbox: bool,
+}

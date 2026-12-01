@@ -1,0 +1,16 @@
+[package]
+name = "starlit-hollow"
+version = "0.2.0"
+edition = "2024"
+
+[dependencies]
+discord-rich-presence = "1.1.0"
+eframe = { version = "0.35", default-features = false, features = ["default_fonts", "glow"] }
+macroquad = { version = "0.4", features = ["audio"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+sha2 = "0.10"
+
+# Music is synthesized at startup; keep debug builds quick enough for that.
+[profile.dev]
+opt-level = 1

@@ -1,0 +1,1057 @@
+mod admin;
+mod audio;
+mod battle;
+mod codes;
+mod content;
+mod data;
+mod discord;
+mod link;
+mod security;
+mod sprite;
+mod story;
+mod text;
+mod world;
+
+use battle::{Battle, Outcome};
+use data::*;
+use macroquad::prelude::*;
+use std::collections::VecDeque;
+use std::path::Path;
+use text::*;
+
+fn conf() -> Conf {
+    Conf {
+        window_title: format!("Starlit Hollow {}", discord::BETA_TAG),
+        window_width: 800,
+        window_height: 600,
+        window_resizable: false,
+        ..Default::default()
+    }
+}
+
+pub enum Scene {
+    Title,
+    World,
+    Battle(Box<Battle>),
+    GameOver,
+    Ending,
+}
+
+/// Something that happens after a short screen transition.
+pub enum Pending {
+    Room(usize, char),
+    Travel(usize),
+    Battle(usize, Option<(usize, usize)>),
+}
+
+/// Something that happens once the current dialogue closes.
+pub enum AfterDlg {
+    Shop(String, Vec<usize>),
+    Battle(usize, Option<(usize, usize)>),
+}
+
+pub struct Game {
+    pub data: GameData,
+    pub run: RunState,
+    pub records: Records,
+    pub scene: Scene,
+    pub dialogue: Option<Dialogue>,
+    pub cheats: Cheats,
+    pub link: link::AdminHost,
+    pub toast: Option<(String, f32)>,
+    pub title_sel: usize,
+    pub inv_open: bool,
+    pub inv_sel: usize,
+    pub door_lock: bool,
+    pub facing: Vec2,
+    pub walk_t: f32,
+    pub time: f32,
+    pub quit: bool,
+    pub presence: discord::Presence,
+    pub after_dialogue: Option<AfterDlg>,
+    pub shop: Option<world::ShopUi>,
+    pub map_open: bool,
+    pub map_sel: usize,
+    pub mote_trail: VecDeque<Vec2>,
+    pub banner: Option<(String, f32)>,
+    /// (elapsed, duration, what happens at the end)
+    pub trans: Option<(f32, f32, Pending)>,
+    pub fade: f32,
+    /// ending number, current line, characters shown
+    pub ending: (usize, usize, f32),
+    /// An open text box: secret code or admin password.
+    pub entry: Option<(EntryKind, String)>,
+    pub admin_unlocked: bool,
+    pub pw_fails: u32,
+    pub pw_locked_until: f32,
+}
+
+#[derive(Clone, Copy, PartialEq)]
+pub enum EntryKind {
+    Code,
+    Password,
+}
+
+impl Game {
+    fn new() -> Self {
+        let (data, err) = GameData::load_or_create();
+        let run = RunState::new(&data);
+        let mut g = Self {
+            records: load_json(RECORDS_FILE).unwrap_or_default(),
+            run,
+            data,
+            scene: Scene::Title,
+            dialogue: None,
+            cheats: Cheats::default(),
+            link: link::AdminHost::new(),
+            toast: None,
+            title_sel: 0,
+            inv_open: false,
+            inv_sel: 0,
+            door_lock: false,
+            facing: vec2(0.0, 1.0),
+            walk_t: 0.0,
+            time: 0.0,
+            quit: false,
+            presence: discord::Presence::start(),
+            after_dialogue: None,
+            shop: None,
+            map_open: false,
+            map_sel: 0,
+            mote_trail: VecDeque::new(),
+            banner: None,
+            trans: None,
+            fade: 1.0,
+            ending: (0, 0, 0.0),
+            entry: None,
+            admin_unlocked: false,
+            pw_fails: 0,
+            pw_locked_until: 0.0,
+        };
+        if let Some(e) = err {
+            g.toast(e);
+        }
+        g
+    }
+
+    pub fn toast(&mut self, s: impl Into<String>) {
+        self.toast = Some((s.into(), 3.0));
+    }
+
+    fn close_menus(&mut self) {
+        self.inv_open = false;
+        self.map_open = false;
+        self.shop = None;
+        self.after_dialogue = None;
+        self.trans = None;
+    }
+
+    pub fn new_game(&mut self) {
+        self.run = RunState::new(&self.data);
+        self.close_menus();
+        self.spawn_in_room(0, 'P');
+        self.scene = Scene::World;
+        self.fade = 1.0;
+        self.dialogue = if self.data.intro_lines.is_empty() {
+            None
+        } else {
+            Some(Dialogue::scene(self.data.intro_lines.clone()))
+        };
+    }
+
+    /// Starts a short transition; `p` happens when the screen is dark.
+    pub fn begin(&mut self, p: Pending) {
+        let dur = match p {
+            Pending::Battle(..) => {
+                audio::sfx(audio::Sfx::Encounter);
+                0.55
+            }
+            Pending::Travel(_) => 0.6,
+            Pending::Room(..) => {
+                audio::sfx(audio::Sfx::Door);
+                0.22
+            }
+        };
+        self.trans = Some((0.0, dur, p));
+    }
+
+    fn run_pending(&mut self, p: Pending) {
+        match p {
+            Pending::Room(r, ch) => self.spawn_in_room(r, ch),
+            Pending::Travel(r) => {
+                self.spawn_in_room(r, 'S');
+                audio::sfx(audio::Sfx::Save);
+            }
+            Pending::Battle(e, src) => self.start_battle(e, src),
+        }
+        self.fade = 1.0;
+    }
+
+    pub fn load_game(&mut self) -> bool {
+        match load_json::<RunState>(SAVE_FILE) {
+            Some(r) => {
+                self.run = r;
+                if self.run.room >= self.data.rooms.len() {
+                    self.spawn_in_room(0, 'P');
+                }
+                self.scene = Scene::World;
+                self.dialogue = None;
+                self.close_menus();
+                self.door_lock = true;
+                self.mote_trail.clear();
+                self.fade = 1.0;
+                true
+            }
+            None => false,
+        }
+    }
+
+    pub fn save_game(&mut self) {
+        match save_json(SAVE_FILE, &self.run) {
+            Ok(()) => self.toast("Game saved."),
+            Err(e) => self.toast(format!("Save failed: {e}")),
+        }
+    }
+
+    pub fn start_battle(&mut self, enemy: usize, source: Option<(usize, usize)>) {
+        self.dialogue = None;
+        self.close_menus();
+        let mut b = Battle::new(enemy, source, &self.data);
+        b.mercy = self.run.mercy_bonus;
+        self.scene = Scene::Battle(Box::new(b));
+    }
+
+    fn finish_battle(&mut self, o: Outcome) {
+        let (source, e) = match &self.scene {
+            Scene::Battle(b) => (b.source, self.data.enemies.get(b.enemy).cloned().unwrap_or_default()),
+            _ => (None, EnemyCfg::default()),
+        };
+        let killed = match o {
+            Outcome::Died => {
+                self.scene = Scene::GameOver;
+                return;
+            }
+            Outcome::Won { xp, gold } => {
+                self.run.killed += 1;
+                self.run.gold += gold;
+                if self.run.add_xp(xp, &self.data) {
+                    self.toast(format!("Your LV increased to {}!", self.run.lv(&self.data)));
+                    audio::sfx(audio::Sfx::LevelUp);
+                }
+                true
+            }
+            Outcome::Spared { gold } => {
+                self.run.spared += 1;
+                self.run.gold += gold;
+                false
+            }
+        };
+        if let Some(s) = source {
+            if !self.run.cleared.contains(&s) {
+                self.run.cleared.push(s);
+            }
+        }
+        if e.ends_game && source.is_some() {
+            self.finish_run(None);
+            return;
+        }
+        self.scene = Scene::World;
+        self.fade = 1.0;
+        if e.is_boss && source.is_some() {
+            self.run.shards += 1;
+            if killed {
+                self.run.bosses_killed += 1;
+            } else {
+                self.run.bosses_spared += 1;
+            }
+            let mut lines = if killed { e.after_kill.clone() } else { e.after_spare.clone() };
+            if self.run.mote_left {
+                lines.retain(|l| !l.starts_with("[Mote]"));
+            } else if killed && self.run.spared == 0 && self.run.killed >= 15 {
+                // Cruelty drives Mote away.
+                lines.extend(story::MOTE_LEAVES.iter().map(|s| s.to_string()));
+                self.run.mote_left = true;
+            }
+            if !lines.is_empty() {
+                self.dialogue = Some(Dialogue::scene(lines));
+            }
+        }
+    }
+
+    /// `forced` picks the ending (secret codes); otherwise the run decides.
+    fn finish_run(&mut self, forced: Option<usize>) {
+        let which = forced.unwrap_or_else(|| story::ending_for(&self.run)).min(self.data.endings.len().saturating_sub(1));
+        let r = &mut self.records;
+        r.runs_won += 1;
+        r.best_time = Some(r.best_time.map_or(self.run.play_time, |t| t.min(self.run.play_time)));
+        r.best_spared = r.best_spared.max(self.run.spared);
+        if self.run.killed == 0 {
+            r.peaceful_wins += 1;
+        }
+        if !r.endings.contains(&which) {
+            r.endings.push(which);
+        }
+        let _ = save_json(RECORDS_FILE, &self.records);
+        self.ending = (which, 0, 0.0);
+        self.fade = 1.0;
+        self.scene = Scene::Ending;
+    }
+
+    fn update(&mut self, dt: f32) {
+        self.time += dt;
+        self.fade = (self.fade - dt * 3.0).max(0.0);
+        if let Some((_, t)) = &mut self.banner {
+            *t -= dt;
+            if *t <= 0.0 {
+                self.banner = None;
+            }
+        }
+        if let Some((t, dur, _)) = &mut self.trans {
+            *t += dt;
+            if *t >= *dur {
+                if let Some((_, _, p)) = self.trans.take() {
+                    self.run_pending(p);
+                }
+            }
+            return;
+        }
+        let mut outcome = None;
+        if let Scene::Battle(b) = &mut self.scene {
+            self.run.play_time += dt;
+            outcome = b.update(dt, &self.data, &mut self.run, &self.cheats);
+        }
+        if let Some(o) = outcome {
+            self.finish_battle(o);
+            return;
+        }
+        match self.scene {
+            Scene::Title => self.update_title(),
+            Scene::World => self.update_world(dt),
+            Scene::GameOver => {
+                if confirm() {
+                    if !self.load_game() {
+                        self.new_game();
+                    }
+                } else if cancel() {
+                    self.scene = Scene::Title;
+                }
+            }
+            Scene::Ending => self.update_ending(dt),
+            Scene::Battle(_) => {}
+        }
+    }
+
+    fn update_presence(&mut self) {
+        let lv = self.run.lv(&self.data);
+        let details = if self.link.paused() {
+            "Tinkering in the admin panel".to_string()
+        } else {
+            match &self.scene {
+                Scene::Title => "On the title screen".to_string(),
+                Scene::World => match self.room() {
+                    Some(r) => format!("Exploring {}", r.name),
+                    None => "Lost in the void".to_string(),
+                },
+                Scene::Battle(b) => {
+                    let name = self.data.enemies.get(b.enemy).map_or("something", |e| e.name.as_str());
+                    if b.is_boss(&self.data) {
+                        format!("Facing {name}")
+                    } else {
+                        format!("In a battle with {name}")
+                    }
+                }
+                Scene::GameOver => "Light flickered out...".to_string(),
+                Scene::Ending => "Carried the last lantern".to_string(),
+            }
+        };
+        let state = match self.scene {
+            Scene::Title => discord::BETA_TAG.to_string(),
+            _ => format!("LV {lv} Â· {}", discord::BETA_TAG),
+        };
+        let app_id = std::env::var("STARLIT_DISCORD_ID").unwrap_or_else(|_| self.data.discord_app_id.clone());
+        self.presence.set(discord::Status { app_id, details, state });
+    }
+
+    fn title_options(&self) -> Vec<&'static str> {
+        let mut v = vec![];
+        if Path::new(SAVE_FILE).exists() {
+            v.push("Continue");
+        }
+        v.extend(["New Game", "Quit"]);
+        v
+    }
+
+    fn update_title(&mut self) {
+        // Windows can deliver a stray key event as the window opens; ignore it.
+        if self.time < 0.5 {
+            return;
+        }
+        let opts = self.title_options();
+        let n = opts.len();
+        self.title_sel = self.title_sel.min(n - 1);
+        if pressed_up() {
+            self.title_sel = (self.title_sel + n - 1) % n;
+            audio::sfx(audio::Sfx::Move);
+        }
+        if pressed_down() {
+            self.title_sel = (self.title_sel + 1) % n;
+            audio::sfx(audio::Sfx::Move);
+        }
+        if confirm() {
+            audio::sfx(audio::Sfx::Select);
+            match opts[self.title_sel] {
+                "Continue" => {
+                    if !self.load_game() {
+                        self.toast("Save file is unreadable.");
+                    }
+                }
+                "New Game" => self.new_game(),
+                _ => self.quit = true,
+            }
+        }
+    }
+
+    fn draw(&self) {
+        clear_background(BLACK);
+        match &self.scene {
+            Scene::Title => self.draw_title(),
+            Scene::World => self.draw_world(),
+            Scene::Battle(b) => b.draw(&self.data, &self.run, &self.cheats),
+            Scene::GameOver => {
+                center_text("YOUR LIGHT FLICKERED OUT", 220.0, 44, RED);
+                center_text("...but it isn't gone yet.", 280.0, 26, WHITE);
+                center_text("Z: try again from your last save      X: title", 360.0, 22, GRAY);
+            }
+            Scene::Ending => self.draw_ending(),
+        }
+        if let Some(d) = &self.dialogue {
+            if matches!(self.scene, Scene::World) {
+                d.draw(self.time);
+            }
+        }
+        self.draw_transition();
+    }
+
+    fn draw_transition(&self) {
+        if let Some((t, dur, p)) = &self.trans {
+            let k = (t / dur).clamp(0.0, 1.0);
+            match p {
+                Pending::Battle(..) => {
+                    // flash, then bars sweep shut over the screen
+                    if k < 0.35 && (k * 20.0) as i32 % 2 == 0 {
+                        draw_rectangle(0.0, 0.0, 800.0, 600.0, Color::new(1.0, 1.0, 1.0, 0.5));
+                    }
+                    let c = ((k - 0.3) / 0.7).clamp(0.0, 1.0);
+                    for i in 0..12 {
+                        let y = i as f32 * 50.0;
+                        let w = 800.0 * c;
+                        let x = if i % 2 == 0 { 0.0 } else { 800.0 - w };
+                        draw_rectangle(x, y, w, 50.0, BLACK);
+                    }
+                    let p = vec2(self.run.x + world::OX, self.run.y + world::OY);
+                    draw_spark(p, 8.0 + k * 20.0, Color::new(1.0, 0.95, 0.6, 1.0 - c * 0.5));
+                }
+                Pending::Travel(_) => {
+                    draw_rectangle(0.0, 0.0, 800.0, 600.0, Color::new(1.0, 0.95, 0.8, k * 0.3));
+                    draw_rectangle(0.0, 0.0, 800.0, 600.0, Color::new(0.0, 0.0, 0.0, k));
+                }
+                Pending::Room(..) => draw_rectangle(0.0, 0.0, 800.0, 600.0, Color::new(0.0, 0.0, 0.0, k)),
+            }
+        } else if self.fade > 0.0 {
+            draw_rectangle(0.0, 0.0, 800.0, 600.0, Color::new(0.0, 0.0, 0.0, self.fade));
+        }
+    }
+
+    fn music_track(&self) -> Option<audio::Track> {
+        Some(match &self.scene {
+            Scene::Title => audio::Track::Title,
+            Scene::World => audio::Track::Area(self.run.room / 10),
+            Scene::Battle(b) => match self.data.enemies.get(b.enemy) {
+                Some(e) if e.ends_game => audio::Track::Final,
+                Some(e) if e.is_boss => audio::Track::Boss,
+                _ => audio::Track::Battle,
+            },
+            Scene::GameOver => audio::Track::GameOver,
+            Scene::Ending => audio::Track::Ending,
+        })
+    }
+
+    fn draw_title(&self) {
+        for i in 0..80 {
+            let x = (i as f32 * 131.7) % 800.0;
+            let y = (i as f32 * 71.3 + self.time * 10.0) % 600.0;
+            let a = 0.3 + 0.4 * ((self.time * 1.5 + i as f32).sin()).abs();
+            draw_circle(x, y, 1.4, Color::new(0.8, 0.85, 1.0, a));
+        }
+        center_text(&self.data.title, 170.0, 64, Color::new(1.0, 0.9, 0.55, 1.0));
+        center_text("a tiny lantern-lit adventure", 210.0, 22, GRAY);
+        center_text(discord::BETA_TAG, 240.0, 20, ORANGE);
+        for (i, o) in self.title_options().iter().enumerate() {
+            let y = 300.0 + i as f32 * 44.0;
+            let c = if i == self.title_sel { YELLOW } else { WHITE };
+            center_text(o, y, 32, c);
+            if i == self.title_sel {
+                let w = measure_text(o, None, 32, 1.0).width;
+                draw_spark(vec2(400.0 - w / 2.0 - 24.0, y - 10.0), 8.0, SKYBLUE);
+            }
+        }
+        let r = &self.records;
+        let best = r.best_time.map_or("--".to_string(), fmt_time);
+        center_text(
+            &format!(
+                "Runs won: {}   Best time: {}   Most spared: {}   Peaceful wins: {}",
+                r.runs_won, best, r.best_spared, r.peaceful_wins
+            ),
+            500.0,
+            20,
+            LIGHTGRAY,
+        );
+        center_text("Arrows/WASD move   Z confirm   X back   C items   M map   I code   F1 admin", 560.0, 18, GRAY);
+    }
+
+    fn update_ending(&mut self, dt: f32) {
+        let Some(end) = self.data.endings.get(self.ending.0) else {
+            if confirm() {
+                self.scene = Scene::Title;
+            }
+            return;
+        };
+        let (_, line, shown) = &mut self.ending;
+        let Some(l) = end.lines.get(*line) else {
+            if confirm() {
+                self.scene = Scene::Title;
+                self.fade = 1.0;
+            }
+            return;
+        };
+        let total = text::split_speaker(l).1.chars().count() as f32;
+        let before = *shown as usize;
+        *shown = (*shown + dt * self.data.battle.text_speed * 0.8).min(total);
+        if *shown as usize > before {
+            audio::sfx(audio::Sfx::Blip);
+        }
+        if confirm() {
+            if *shown < total {
+                *shown = total;
+            } else {
+                *line += 1;
+                *shown = 0.0;
+            }
+        }
+    }
+
+    fn draw_ending(&self) {
+        let (which, line, shown) = self.ending;
+        let t = self.time;
+        // the sky: stars rising (pacifist: the whole Hollow lights up below)
+        let warm = which == 0;
+        let dark = which == 2;
+        for i in 0..120 {
+            let x = (i as f32 * 131.7) % 800.0;
+            let y = 600.0 - ((i as f32 * 53.3 + t * (12.0 + (i % 7) as f32 * 4.0)) % 640.0);
+            let a = if dark { 0.15 } else { 0.4 + 0.4 * ((t * 2.0 + i as f32).sin()).abs() };
+            let c = if warm && i % 3 == 0 { Color::new(1.0, 0.85, 0.45, a) } else { Color::new(0.8, 0.85, 1.0, a) };
+            draw_circle(x, y, 1.6, c);
+        }
+        if warm {
+            for i in 0..30 {
+                let x = 20.0 + i as f32 * 26.0;
+                let g = 0.3 + 0.3 * (t * 2.0 + i as f32).sin().abs();
+                draw_circle(x, 590.0 - (i % 3) as f32 * 8.0, 6.0, Color::new(1.0, 0.85, 0.4, g));
+            }
+        } else if which == 1 {
+            let g = 0.4 + 0.3 * (t * 3.0).sin().abs();
+            draw_circle(400.0, 585.0, 5.0, Color::new(1.0, 0.85, 0.4, g));
+        }
+        // you, rising
+        let rise = (t * 6.0).min(160.0);
+        draw_spark(vec2(400.0, 330.0 - rise * 0.5), 10.0 + (t * 3.0).sin() * 2.0, Color::new(1.0, 0.95, 0.6, 1.0));
+        let Some(end) = self.data.endings.get(which) else {
+            center_text("THE END", 200.0, 48, WHITE);
+            center_text("Z: return to title", 560.0, 22, GRAY);
+            return;
+        };
+        center_text(&end.title, 80.0, 44, Color::new(1.0, 0.85, 0.4, 1.0));
+        center_text(&format!("{} ending", ENDING_NAMES.get(which).copied().unwrap_or("?")), 112.0, 20, GRAY);
+        if let Some(l) = end.lines.get(line) {
+            let (speaker, txt) = text::split_speaker(l);
+            let r = Rect::new(60.0, 380.0, 680.0, 150.0);
+            draw_box(r);
+            let mut y = r.y + 36.0;
+            if let Some(sp) = speaker {
+                draw_text(sp, r.x + 20.0, y, 24.0, YELLOW);
+                y += 30.0;
+            }
+            draw_wrapped(txt, r.x + 20.0, y, r.w - 40.0, 24, WHITE, shown as usize);
+        } else {
+            let r = &self.run;
+            let stats = format!(
+                "Time {}    LV {}    Spared {}    Defeated {}    Shards {}/9",
+                fmt_time(r.play_time),
+                r.lv(&self.data),
+                r.spared,
+                r.killed,
+                r.shards
+            );
+            center_text("THE END", 420.0, 40, WHITE);
+            center_text(&stats, 470.0, 22, LIGHTGRAY);
+            let seen: Vec<&str> = self.records.endings.iter().filter_map(|&i| ENDING_NAMES.get(i).copied()).collect();
+            center_text(&format!("Endings found: {} / 3", seen.join(", ")), 505.0, 20, SKYBLUE);
+            center_text("Z: return to title", 560.0, 22, GRAY);
+        }
+    }
+
+    fn draw_toast(&mut self, dt: f32) {
+        if let Some((msg, t)) = &mut self.toast {
+            *t -= dt;
+            let w = measure_text(msg.as_str(), None, 22, 1.0).width + 30.0;
+            draw_rectangle(400.0 - w / 2.0, 8.0, w, 34.0, Color::new(0.0, 0.0, 0.0, 0.8));
+            draw_rectangle_lines(400.0 - w / 2.0, 8.0, w, 34.0, 2.0, YELLOW);
+            center_text(msg, 32.0, 22, YELLOW);
+            if *t <= 0.0 {
+                self.toast = None;
+            }
+        }
+    }
+}
+
+pub fn fmt_time(t: f32) -> String {
+    let s = t as u32;
+    format!("{}:{:02}", s / 60, s % 60)
+}
+
+impl Game {
+    fn handle_admin(&mut self, msg: link::ToGame) {
+        use link::ToGame::*;
+        match msg {
+            Hello(_) => {}
+            Data(d) => self.data = d,
+            Run(r) => {
+                // Position/room/time stay game-owned so the player doesn't jump.
+                let cur = &mut self.run;
+                cur.hp = r.hp;
+                cur.xp = r.xp;
+                cur.gold = r.gold;
+                cur.inventory = r.inventory;
+                cur.cleared = r.cleared;
+                cur.given = r.given;
+                cur.spared = r.spared;
+                cur.killed = r.killed;
+                cur.weapon = r.weapon;
+                cur.armor = r.armor;
+                cur.lanterns = r.lanterns;
+                cur.visited = r.visited;
+                cur.shards = r.shards;
+                cur.mote_left = r.mote_left;
+            }
+            Cheats(c) => self.cheats = c,
+            Battle(bi) => {
+                if let Scene::Battle(b) = &mut self.scene {
+                    b.hp = bi.hp;
+                    b.mercy = bi.mercy;
+                }
+            }
+            Pause(p) => self.link.pause = p,
+            SetPassword(h) => {
+                self.link.status = match security::set_hash(&h) {
+                    Ok(()) => "Admin password changed.".into(),
+                    Err(e) => format!("Couldn't change password: {e}"),
+                };
+            }
+            Req(r) => self.apply_req(r),
+        }
+    }
+
+    fn apply_req(&mut self, r: link::Req) {
+        use link::Req::*;
+        let status = match r {
+            StartBattle(i) => {
+                self.start_battle(i, None);
+                self.link.pause = false;
+                "Battle started (game unpaused).".to_string()
+            }
+            Teleport(i) => {
+                self.close_menus();
+                self.spawn_in_room(i, 'P');
+                self.scene = Scene::World;
+                self.dialogue = None;
+                format!("Teleported to room {i}.")
+            }
+            SaveData => match self.data.save() {
+                Ok(()) => format!("Saved {GAME_FILE}"),
+                Err(e) => format!("Save failed: {e}"),
+            },
+            ReloadData => {
+                let (d, err) = GameData::load_or_create();
+                self.data = d;
+                self.link.send_data = true;
+                err.unwrap_or_else(|| "Reloaded game data from disk.".into())
+            }
+            ResetData => {
+                self.data = GameData::default();
+                self.link.send_data = true;
+                "Defaults restored (not written to disk until you Save).".into()
+            }
+            RefreshContent => {
+                self.data.refresh_content();
+                self.link.send_data = true;
+                format!(
+                    "Loaded {} rooms and {} enemies (not written to disk until you Save).",
+                    self.data.rooms.len(),
+                    self.data.enemies.len()
+                )
+            }
+            SaveGame => match save_json(SAVE_FILE, &self.run) {
+                Ok(()) => "Progress saved.".into(),
+                Err(e) => format!("Save failed: {e}"),
+            },
+            LoadGame => {
+                if self.load_game() { "Progress loaded.".into() } else { "No readable save file.".into() }
+            }
+            DeleteSave => match std::fs::remove_file(SAVE_FILE) {
+                Ok(()) => "Save file deleted.".into(),
+                Err(e) => format!("Could not delete: {e}"),
+            },
+            ResetRecords => {
+                self.records = Records::default();
+                let _ = save_json(RECORDS_FILE, &self.records);
+                "Records reset.".into()
+            }
+            NewGame => {
+                self.new_game();
+                self.link.pause = false;
+                "New game started (game unpaused).".into()
+            }
+            EndBattle(spare) => {
+                if let Scene::Battle(b) = &mut self.scene {
+                    b.force_end(&self.data, spare);
+                }
+                self.link.pause = false;
+                "Battle resolved - press Z in the game.".into()
+            }
+            FullHeal => {
+                self.run.hp = self.run.max_hp(&self.data);
+                "Healed.".into()
+            }
+        };
+        self.link.status = status;
+    }
+
+    fn snapshot(&mut self) -> link::Snapshot {
+        let data = if self.link.send_data {
+            self.link.send_data = false;
+            Some(self.data.clone())
+        } else {
+            None
+        };
+        let battle = match &self.scene {
+            Scene::Battle(b) => Some(link::BattleInfo { enemy: b.enemy, hp: b.hp, mercy: b.mercy }),
+            _ => None,
+        };
+        let scene = match &self.scene {
+            Scene::Title => "Title screen".to_string(),
+            Scene::World => format!("Exploring {}", self.room().map_or("?", |r| r.name.as_str())),
+            Scene::Battle(_) => "In battle".to_string(),
+            Scene::GameOver => "Game over".to_string(),
+            Scene::Ending => "Ending".to_string(),
+        };
+        let presence = if self.data.discord_app_id.trim().is_empty() {
+            "off (no app ID)"
+        } else if self.presence.connected {
+            "connected"
+        } else {
+            "waiting for Discord..."
+        };
+        link::Snapshot {
+            data,
+            run: self.run.clone(),
+            cheats: self.cheats.clone(),
+            battle,
+            scene,
+            presence: presence.into(),
+            status: self.link.status.clone(),
+            paused: self.link.pause,
+            max_hp: self.run.max_hp(&self.data),
+            lv: self.run.lv(&self.data),
+        }
+    }
+}
+
+// ------------------------------------------------- codes & admin password ---
+
+impl Game {
+    pub fn open_entry(&mut self, kind: EntryKind) {
+        // drop keys typed before the box opened (like the I itself)
+        while get_char_pressed().is_some() {}
+        self.entry = Some((kind, String::new()));
+        audio::sfx(audio::Sfx::Select);
+    }
+
+    fn open_admin(&mut self) {
+        match self.link.open_window() {
+            Ok(true) => self.toast("Opening the admin panel window..."),
+            Ok(false) => self.toast("The admin panel is already open."),
+            Err(e) => self.toast(format!("Couldn't open admin panel: {e}")),
+        }
+    }
+
+    fn update_entry(&mut self) {
+        let Some((kind, text)) = &mut self.entry else { return };
+        let kind = *kind;
+        while let Some(c) = get_char_pressed() {
+            let ok = match kind {
+                EntryKind::Code => c.is_ascii_alphanumeric() || c == '-' || c == ' ',
+                EntryKind::Password => !c.is_control(),
+            };
+            if ok && text.chars().count() < 40 {
+                text.push(if kind == EntryKind::Code { c.to_ascii_uppercase() } else { c });
+                audio::sfx(audio::Sfx::Blip);
+            }
+        }
+        if is_key_pressed(KeyCode::Backspace) {
+            text.pop();
+        }
+        if is_key_pressed(KeyCode::Escape) {
+            self.entry = None;
+            audio::sfx(audio::Sfx::Back);
+            return;
+        }
+        if !(is_key_pressed(KeyCode::Enter) || is_key_pressed(KeyCode::KpEnter)) {
+            return;
+        }
+        let typed = std::mem::take(text);
+        self.entry = None;
+        match kind {
+            EntryKind::Password => {
+                if security::check(&typed) {
+                    self.admin_unlocked = true;
+                    self.pw_fails = 0;
+                    audio::sfx(audio::Sfx::Save);
+                    self.open_admin();
+                } else {
+                    self.pw_fails += 1;
+                    audio::sfx(audio::Sfx::Deny);
+                    if self.pw_fails >= 5 {
+                        self.pw_fails = 0;
+                        self.pw_locked_until = self.time + 30.0;
+                        self.toast("Wrong password. Locked for 30 seconds.");
+                    } else {
+                        self.toast("Wrong password.");
+                    }
+                }
+            }
+            EntryKind::Code => self.redeem(&typed),
+        }
+    }
+
+    fn redeem(&mut self, typed: &str) {
+        let Some(i) = codes::find(typed) else {
+            audio::sfx(audio::Sfx::Deny);
+            self.toast("Nothing happens. That isn't a code.");
+            return;
+        };
+        let perk = codes::all()[i].perk;
+        if !perk.repeatable() {
+            if self.run.codes_used.contains(&i) {
+                audio::sfx(audio::Sfx::Deny);
+                self.toast("You've already used that code this run.");
+                return;
+            }
+            self.run.codes_used.push(i);
+        }
+        use codes::Perk;
+        match perk {
+            Perk::Win | Perk::Ending(_) => {
+                audio::sfx(audio::Sfx::LevelUp);
+                self.dialogue = None;
+                self.close_menus();
+                self.finish_run(if let Perk::Ending(e) = perk { Some(e) } else { None });
+                return;
+            }
+            Perk::Warp(a) => {
+                if a * 10 < self.data.rooms.len() {
+                    self.begin(Pending::Travel(a * 10));
+                }
+                return;
+            }
+            Perk::Fight(n) => {
+                match codes::boss_index(n, &self.data) {
+                    Some(e) => self.begin(Pending::Battle(e, None)),
+                    None => self.toast("That boss doesn't exist any more."),
+                }
+                return;
+            }
+            Perk::Cheat(c) => {
+                let flag = match c {
+                    0 => &mut self.cheats.god,
+                    1 => &mut self.cheats.one_hit,
+                    2 => &mut self.cheats.no_encounters,
+                    3 => &mut self.cheats.noclip,
+                    _ => &mut self.cheats.show_hitbox,
+                };
+                *flag = !*flag;
+                let on = *flag;
+                audio::sfx(if on { audio::Sfx::Spare } else { audio::Sfx::Back });
+                let name = codes::CHEATS.get(c).copied().unwrap_or("cheat");
+                self.toast(format!("{name}: {}", if on { "ON" } else { "OFF" }));
+                return;
+            }
+            _ => {}
+        }
+        codes::apply(perk, &mut self.run, &self.data);
+        audio::sfx(audio::Sfx::Spare);
+        let what = codes::describe(perk, &self.data);
+        self.dialogue = Some(Dialogue::new("", vec![format!("The code glows... {what}!")]));
+    }
+
+    fn draw_entry(&self) {
+        let Some((kind, text)) = &self.entry else { return };
+        draw_rectangle(0.0, 0.0, 800.0, 600.0, Color::new(0.0, 0.0, 0.0, 0.6));
+        let r = Rect::new(150.0, 200.0, 500.0, 190.0);
+        draw_box(r);
+        let (title, hint) = match kind {
+            EntryKind::Code => ("ENTER A SECRET CODE", "Enter to use   Esc to cancel"),
+            EntryKind::Password => ("ADMIN PASSWORD", "Enter to unlock   Esc to cancel"),
+        };
+        center_text(title, r.y + 42.0, 30, YELLOW);
+        let shown = match kind {
+            EntryKind::Code => text.clone(),
+            EntryKind::Password => "*".repeat(text.chars().count()),
+        };
+        let field = Rect::new(r.x + 40.0, r.y + 70.0, r.w - 80.0, 50.0);
+        draw_rectangle(field.x, field.y, field.w, field.h, Color::new(0.08, 0.08, 0.14, 1.0));
+        draw_rectangle_lines(field.x, field.y, field.w, field.h, 2.0, GRAY);
+        let caret = if (self.time * 2.0) as i32 % 2 == 0 { "_" } else { " " };
+        center_text(&format!("{shown}{caret}"), field.y + 34.0, 30, WHITE);
+        center_text(hint, r.y + r.h - 24.0, 18, GRAY);
+    }
+}
+
+/// When installed (not run from the project folder), keep saves and settings
+/// in %APPDATA%\StarlitHollow, since Program Files isn't writable.
+fn use_user_data_dir() {
+    if Path::new("Cargo.toml").exists() {
+        return;
+    }
+    if let Ok(appdata) = std::env::var("APPDATA") {
+        let dir = Path::new(&appdata).join("StarlitHollow");
+        if std::fs::create_dir_all(&dir).is_ok() {
+            let _ = std::env::set_current_dir(&dir);
+        }
+    }
+}
+
+/// Launched from a shortcut, Windows gives the game its own console window.
+/// Close it (but keep it when started from a terminal, which shares it).
+#[cfg(windows)]
+fn hide_own_console() {
+    use std::ffi::c_void;
+    unsafe extern "system" {
+        fn GetConsoleProcessList(list: *mut u32, count: u32) -> u32;
+        fn GetConsoleWindow() -> *mut c_void;
+        fn FreeConsole() -> i32;
+    }
+    #[link(name = "user32")]
+    unsafe extern "system" {
+        fn ShowWindow(hwnd: *mut c_void, cmd: i32) -> i32;
+    }
+    let mut ids = [0u32; 4];
+    // SAFETY: plain Win32 calls with a valid buffer and its length.
+    unsafe {
+        if GetConsoleProcessList(ids.as_mut_ptr(), ids.len() as u32) == 1 {
+            let w = GetConsoleWindow();
+            if !w.is_null() {
+                ShowWindow(w, 0);
+            }
+            FreeConsole();
+        }
+    }
+}
+
+fn main() {
+    use_user_data_dir();
+    // The admin panel is this same program started in a second window.
+    let args: Vec<String> = std::env::args().collect();
+    // Prints the hash of a password read from stdin (for setting the default).
+    if args.iter().any(|a| a == "--hash-password") {
+        let mut s = String::new();
+        let _ = std::io::stdin().read_line(&mut s);
+        println!("{}", security::hash(s.trim_end_matches(['\r', '\n'])));
+        return;
+    }
+    if let Some(i) = args.iter().position(|a| a == "--admin") {
+        let port = args.get(i + 1).and_then(|s| s.parse().ok()).unwrap_or(0);
+        let token = args.get(i + 2).cloned().unwrap_or_default();
+        admin::run(port, token);
+        return;
+    }
+    // Swap the built-in world into data/game.json, keeping other settings.
+    if args.iter().any(|a| a == "--refresh-content") {
+        let (mut d, err) = GameData::load_or_create();
+        if let Some(e) = err {
+            eprintln!("{e}");
+            return;
+        }
+        d.refresh_content();
+        match d.save() {
+            Ok(()) => println!("Wrote {} rooms and {} enemies to {GAME_FILE}", d.rooms.len(), d.enemies.len()),
+            Err(e) => eprintln!("Save failed: {e}"),
+        }
+        return;
+    }
+    #[cfg(windows)]
+    hide_own_console();
+    macroquad::Window::from_config(conf(), game_main());
+}
+
+async fn game_main() {
+    audio::init();
+    let mut g = Game::new();
+    // `cargo run -- --battle 2` jumps straight into a fight with enemy #2.
+    let args: Vec<String> = std::env::args().collect();
+    if let Some(i) = args.iter().position(|a| a == "--battle") {
+        let n = args.get(i + 1).and_then(|s| s.parse().ok()).unwrap_or(0);
+        g.new_game();
+        g.start_battle(n, None);
+    }
+    loop {
+        let dt = get_frame_time().min(1.0 / 20.0);
+        if is_key_pressed(KeyCode::F1) && g.entry.is_none() {
+            if g.admin_unlocked {
+                g.open_admin();
+            } else if g.time < g.pw_locked_until {
+                g.toast(format!("Too many wrong passwords. Wait {:.0}s.", g.pw_locked_until - g.time));
+            } else {
+                g.open_entry(EntryKind::Password);
+            }
+        }
+        for msg in g.link.poll() {
+            g.handle_admin(msg);
+        }
+        if g.entry.is_some() {
+            g.time += dt;
+            g.update_entry();
+        } else if !g.link.paused() {
+            g.update(dt);
+        }
+        g.draw();
+        g.draw_entry();
+        if g.link.paused() {
+            draw_rectangle(0.0, 0.0, 800.0, 600.0, Color::new(0.0, 0.0, 0.0, 0.3));
+            draw_rectangle(0.0, 0.0, 800.0, 30.0, Color::new(0.1, 0.08, 0.0, 0.95));
+            center_text("PAUSED by admin panel - untick \"Pause game\" there to play live", 21.0, 20, YELLOW);
+        }
+        g.draw_toast(dt);
+        if g.link.due(get_time()) {
+            let snap = g.snapshot();
+            g.link.send(&snap);
+        }
+        g.update_presence();
+        audio::music(g.music_track());
+        audio::update(g.data.audio.music_volume, g.data.audio.sfx_volume);
+        if g.quit {
+            break;
+        }
+        next_frame().await;
+    }
+}
