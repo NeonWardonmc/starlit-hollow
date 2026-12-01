@@ -185,6 +185,54 @@ pub fn draw_enemy(cv: &mut impl Canvas, e: &EnemyCfg, c: Vec2, t: f32, scale: f3
             cv.circle(skull + vec2(r * 0.17, -r * 0.04), r * 0.06, [0.85, 0.6, 1.0, glow]);
             return;
         }
+        // demon: a winged, horned king wreathed in fire
+        5 => {
+            let dark = [0.25, 0.03, 0.03, 1.0];
+            let crimson = if flash { WHITE } else { [base[0], base[1], base[2], 1.0] };
+            let ember = [1.0, 0.55, 0.1, 1.0];
+            // flames licking up all around him
+            for k in 0..9 {
+                let x = c.x - r * 1.6 + k as f32 * r * 0.4;
+                let h = r * (0.8 + 0.5 * ((t * 7.0 + k as f32 * 1.7).sin() * 0.5 + 0.5));
+                cv.tri(vec2(x - r * 0.22, c.y + r * 1.4), vec2(x + r * 0.22, c.y + r * 1.4), vec2(x + (t * 5.0 + k as f32).sin() * r * 0.1, c.y + r * 1.4 - h), [1.0, 0.3 + 0.2 * (k % 2) as f32, 0.05, 0.55]);
+            }
+            // great ragged wings, slowly beating
+            let beat = (t * 1.8).sin() * r * 0.15;
+            for s in [-1.0f32, 1.0] {
+                let root = c + vec2(s * r * 0.3, -r * 0.4);
+                let tip = c + vec2(s * r * 1.9, -r * 1.3 - beat);
+                let low = c + vec2(s * r * 1.6, r * 0.6 + beat * 0.5);
+                cv.tri(root, tip, low, dark);
+                for k in 1..4 {
+                    let f = k as f32 / 4.0;
+                    cv.line(root, tip + (low - tip) * f, th(2.0), [0.5, 0.08, 0.05, 1.0]);
+                }
+            }
+            // robed body
+            cv.tri(c + vec2(0.0, -r * 0.7), c + vec2(-r * 0.95, r * 1.45), c + vec2(r * 0.95, r * 1.45), crimson);
+            cv.tri(c + vec2(0.0, -r * 0.2), c + vec2(-r * 0.45, r * 1.45), c + vec2(r * 0.45, r * 1.45), dark);
+            // head and horns
+            let head = c + vec2(0.0, -r * 0.85);
+            for s in [-1.0f32, 1.0] {
+                cv.tri(head + vec2(s * r * 0.25, -r * 0.2), head + vec2(s * r * 0.45, -r * 0.05), head + vec2(s * r * 0.75, -r * 0.95), [0.15, 0.1, 0.1, 1.0]);
+            }
+            cv.circle(head, r * 0.42, [0.35, 0.05, 0.04, 1.0]);
+            // burning eyes
+            let glow = 0.7 + 0.3 * (t * 6.0).sin().abs();
+            for s in [-1.0f32, 1.0] {
+                let e = head + vec2(s * r * 0.16, -r * 0.02);
+                cv.circle(e, r * 0.12, [1.0, 0.6, 0.1, 0.4 * glow]);
+                cv.ellipse(e, r * 0.08, r * 0.045, [1.0, 0.9, 0.3, glow]);
+            }
+            cv.line(head + vec2(-r * 0.15, r * 0.22), head + vec2(r * 0.15, r * 0.22), th(2.5), [0.1, 0.0, 0.0, 1.0]);
+            // a crown of fire
+            for k in 0..5 {
+                let x = head.x - r * 0.36 + k as f32 * r * 0.18;
+                let h = r * (0.35 + 0.15 * (t * 9.0 + k as f32 * 2.1).sin().abs());
+                cv.tri(vec2(x - r * 0.09, head.y - r * 0.35), vec2(x + r * 0.09, head.y - r * 0.35), vec2(x, head.y - r * 0.35 - h), ember);
+            }
+            return;
+        }
         // blob: round body ringed with bobbles
         _ => {
             for i in 0..spikes * 2 {

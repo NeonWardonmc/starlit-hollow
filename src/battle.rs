@@ -61,8 +61,7 @@ impl Bullet {
 /// Patterns "mixed" cycles through.
 const MIXABLE: [usize; 9] = [0, 1, 2, 3, 4, 6, 7, 8, 9];
 
-/// Surviving this many of Marrow's attacks also wins the abyss fight.
-pub const ABYSS_TURNS: u32 = 100;
+
 
 const TEXT_BOX: Rect = Rect { x: 40.0, y: 250.0, w: 720.0, h: 165.0 };
 const SOUL_R: f32 = 5.0;
@@ -105,6 +104,8 @@ pub struct Battle {
     perks: [f32; 5],
     /// timers for custom pattern emitters
     emit_t: Vec<f32>,
+    /// the Demon King's fire pillars
+    fire_t: f32,
 }
 
 fn enemy_of(data: &GameData, i: usize) -> EnemyCfg {
@@ -153,6 +154,7 @@ impl Battle {
             hurt_flash: 0.0,
             perks: [0.0; 5],
             emit_t: vec![],
+            fire_t: 1.0,
         }
     }
 
@@ -241,7 +243,9 @@ impl Battle {
                     Phase::Hit { dmg, t }
                 } else if self.hp <= 0.0 {
                     self.pending = Some(Outcome::Won { xp: e.xp, gold: e.gold });
-                    let text = if e.abyss {
+                    let text = if e.demon {
+                        "Abaddon staggers. For the first time in an age, his fire goes out.\n\"...A million. You broke the unbreakable. Go, star, before I remember how to burn.\"".to_string()
+                    } else if e.abyss {
                         "Marrow's bones crack apart... and slowly knit back together.\n\"A hundred thousand. ...You broke me, star.\"".to_string()
                     } else {
                         format!("{} scattered into stardust.\nYou got {} XP and {} gold.", e.name, e.xp, e.gold)
@@ -316,16 +320,16 @@ impl Battle {
                     if self.perks[3] > 0.0 {
                         run.hp = (run.hp + self.perks[3]).min(run.max_hp(data));
                     }
-                    if e.abyss && self.turn >= ABYSS_TURNS {
+                    // surviving enough attacks wins a watched fight
+                    if e.survive_turns > 0 && self.turn >= e.survive_turns {
                         self.pending = Some(Outcome::Won { xp: 0.0, gold: 0.0 });
-                        return {
-                            self.phase = msg(
-                                "Marrow lowers his hands.
-\"One hundred. ...Enough. No one has ever lasted this long.\"",
-                                After::End,
-                            );
-                            None
+                        let text = if e.demon {
+                            "The fire around Abaddon gutters and sinks.\n\"...A thousand. You endured a thousand. Go. Take your light out of my pit.\""
+                        } else {
+                            "Marrow lowers his hands.\n\"One hundred. ...Enough. No one has ever lasted this long.\""
                         };
+                        self.phase = msg(text, After::End);
+                        return None;
                     }
                     Phase::Menu
                 } else {
@@ -628,7 +632,24 @@ impl Battle {
     /// sweeping walls once he gets serious.
     fn abyss_extra(&mut self, dt: f32, e: &EnemyCfg) {
         let b = self.box_rect;
-        let heat = 1.0 + (self.turn as f32 / 25.0).min(2.0);
+        // the Demon King starts where Marrow ends, and keeps getting hotter
+        let heat = if e.demon { 3.0 + (self.turn as f32 / 150.0).min(3.0) } else { 1.0 + (self.turn as f32 / 25.0).min(2.0) };
+        if e.demon {
+            // pillars of fire that lock onto the spark
+            self.fire_t -= dt;
+            while self.fire_t <= 0.0 {
+                self.fire_t += 1.6 / (heat / 3.0);
+                let th = 18.0;
+                let mut bl = if gen_range(0, 2) == 0 {
+                    Bullet::new(vec2(self.soul.x - th / 2.0, b.y - 4.0), Vec2::ZERO, vec2(th, b.h + 8.0), false)
+                } else {
+                    Bullet::new(vec2(b.x - 4.0, self.soul.y - th / 2.0), Vec2::ZERO, vec2(b.w + 8.0, th), false)
+                };
+                bl.delay = 0.55;
+                bl.life = 0.55 + 0.3;
+                self.bullets.push(bl);
+            }
+        }
         self.extra_t -= dt;
         while self.extra_t <= 0.0 {
             self.extra_t += 0.28 / heat;
@@ -636,7 +657,7 @@ impl Battle {
             let pos = b.center() + Vec2::from_angle(a) * b.w.max(b.h) * 0.8;
             let vel = (self.soul - pos).normalize_or_zero() * 210.0 * e.bullet_speed.min(2.5) * (0.9 + heat * 0.1);
             self.push_round(pos, vel, 4.0);
-            if self.turn >= 30 && gen_range(0, 4) == 0 {
+            if (self.turn >= 30 || e.demon) && gen_range(0, 4) == 0 {
                 // a bone wall with one gap, from a random side
                 let gap = 46.0;
                 let th = 10.0;
@@ -849,7 +870,7 @@ impl Battle {
             let dealt = (e.max_hp - self.hp).max(0.0);
             let line = format!(
                 "Damage {:.0} / {:.0}    Attacks survived {} / {}",
-                dealt, e.max_hp, self.turn, ABYSS_TURNS
+                dealt, e.max_hp, self.turn, e.survive_turns
             );
             draw_rectangle(0.0, 0.0, 800.0, 28.0, Color::new(0.1, 0.0, 0.15, 0.85));
             center_text(&line, 20.0, 20, Color::new(0.85, 0.65, 1.0, 1.0));

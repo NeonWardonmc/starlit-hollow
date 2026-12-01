@@ -44,6 +44,8 @@ pub enum Scene {
     Ending,
     /// The secret code's black-screen scene: (time, stage)
     Abyss(f32, u8),
+    /// Falling into the Underworld after Marrow drops the key
+    Descent(f32),
 }
 
 /// Something that happens after a short screen transition.
@@ -242,6 +244,8 @@ impl Game {
                 self.spawn_in_room(r, 'S');
                 audio::sfx(audio::Sfx::Save);
             }
+            // the Demon King's fight is watched, like Marrow's
+            Pending::Battle(e, src) if self.data.enemies.get(e).is_some_and(|x| x.abyss) => self.begin_watched_fight(e, src, false),
             Pending::Battle(e, src) => self.start_battle(e, src),
         }
         self.fade = 1.0;
@@ -327,8 +331,24 @@ impl Game {
                 self.run.cleared.push(s);
             }
         }
+        if e.demon {
+            self.abyss_base = None;
+            self.records.underworld_done = true;
+            let _ = save_json(RECORDS_FILE, &self.records);
+            self.unlock("end_underworld");
+            self.finish_run(Some(8));
+            return;
+        }
         if e.abyss {
             self.abyss_base = None;
+            // a one in a million chance that Marrow drops the key to the Underworld
+            if self.run.key_guaranteed || one_in_a_million() {
+                self.run.key_guaranteed = false;
+                self.unlock("keybearer");
+                self.scene = Scene::Descent(0.0);
+                self.dialogue = Some(Dialogue::scene(story::DESCENT.iter().map(|s| s.to_string()).collect()));
+                return;
+            }
             self.finish_run(Some(3));
             return;
         }
@@ -467,7 +487,10 @@ impl Game {
             let caught = self.link.connected() || self.abyss_tamper || self.cheats.god || self.cheats.one_hit;
             if caught {
                 if !self.marrow_holding || self.abyss_tamper {
-                    self.begin_abyss_fight(true);
+                    if let Scene::Battle(b) = &self.scene {
+                        let (enemy, source) = (b.enemy, b.source);
+                        self.begin_watched_fight(enemy, source, true);
+                    }
                 }
                 self.marrow_holding = true;
                 if self.link.connected() {
@@ -501,6 +524,7 @@ impl Game {
             }
             Scene::Ending => self.update_ending(dt),
             Scene::Abyss(..) => self.update_abyss(dt),
+            Scene::Descent(..) => self.update_descent(dt),
             Scene::Battle(_) => {}
         }
     }
@@ -512,6 +536,7 @@ impl Game {
         } else {
             match &self.scene {
                 Scene::Abyss(..) => "Somewhere in the dark...".to_string(),
+                Scene::Descent(..) => "Falling...".to_string(),
                 Scene::Title => "On the title screen".to_string(),
                 Scene::World => match self.room() {
                     Some(r) => format!("Exploring {}", r.name),
@@ -612,9 +637,10 @@ impl Game {
             }
             Scene::Ending => self.draw_ending(),
             Scene::Abyss(t, stage) => self.draw_abyss(*t, *stage),
+            Scene::Descent(t) => self.draw_descent(*t),
         }
         if let Some(d) = &self.dialogue {
-            if matches!(self.scene, Scene::World | Scene::Abyss(..)) {
+            if matches!(self.scene, Scene::World | Scene::Abyss(..) | Scene::Descent(..)) {
                 d.draw(self.time);
             }
         }
@@ -709,8 +735,10 @@ impl Game {
         }
         Some(match &self.scene {
             Scene::Title => audio::Track::Title,
+            Scene::World if self.room().is_some_and(|r| r.underworld) => audio::Track::Underworld,
             Scene::World => audio::Track::Area(self.run.room / 10),
             Scene::Battle(b) => match self.data.enemies.get(b.enemy) {
+                Some(e) if e.demon => audio::Track::DemonKing,
                 Some(e) if e.abyss => audio::Track::Marrow,
                 Some(e) if e.ends_game => audio::Track::Final,
                 Some(e) if e.superboss => audio::Track::Superboss,
@@ -721,19 +749,37 @@ impl Game {
             Scene::GameOver => audio::Track::GameOver,
             Scene::Ending => audio::Track::Ending,
             Scene::Abyss(_, st) if *st < 2 => return None,
+            Scene::Descent(..) => audio::Track::Underworld,
             Scene::Abyss(..) => audio::Track::Marrow,
         })
     }
 
     fn draw_title(&self) {
-        for i in 0..80 {
-            let x = (i as f32 * 131.7) % 800.0;
-            let y = (i as f32 * 71.3 + self.time * 10.0) % 600.0;
-            let a = 0.3 + 0.4 * ((self.time * 1.5 + i as f32).sin()).abs();
-            draw_circle(x, y, 1.4, Color::new(0.8, 0.85, 1.0, a));
+        // after escaping the Underworld, the title screen burns forever
+        let fire = self.records.underworld_done;
+        if fire {
+            for k in 0..12 {
+                let y = 600.0 - k as f32 * 50.0;
+                draw_rectangle(0.0, y - 50.0, 800.0, 50.0, Color::new(0.35 - k as f32 * 0.028, 0.04, 0.0, 1.0));
+            }
+            for i in 0..120 {
+                let x = (i as f32 * 61.3 + (self.time * 0.7 + i as f32).sin() * 8.0) % 800.0;
+                let y = 600.0 - ((i as f32 * 47.9 + self.time * (40.0 + (i % 5) as f32 * 15.0)) % 620.0);
+                let c = if i % 3 == 0 { Color::new(1.0, 0.85, 0.3, 0.9) } else { Color::new(1.0, 0.35, 0.05, 0.8) };
+                draw_rectangle(x, y, 2.0, 5.0, c);
+            }
+        } else {
+            for i in 0..80 {
+                let x = (i as f32 * 131.7) % 800.0;
+                let y = (i as f32 * 71.3 + self.time * 10.0) % 600.0;
+                let a = 0.3 + 0.4 * ((self.time * 1.5 + i as f32).sin()).abs();
+                draw_circle(x, y, 1.4, Color::new(0.8, 0.85, 1.0, a));
+            }
         }
-        center_text(&self.data.title, 170.0, 64, Color::new(1.0, 0.9, 0.55, 1.0));
-        center_text("a tiny lantern-lit adventure", 210.0, 22, GRAY);
+        let flicker = 0.85 + 0.15 * (self.time * 9.0).sin().abs();
+        let title_col = if fire { Color::new(1.0, 0.45 * flicker, 0.1, 1.0) } else { Color::new(1.0, 0.9, 0.55, 1.0) };
+        center_text(&self.data.title, 170.0, 64, title_col);
+        center_text(if fire { "the fire remembers you" } else { "a tiny lantern-lit adventure" }, 210.0, 22, if fire { ORANGE } else { GRAY });
         center_text(discord::BETA_TAG, 240.0, 20, ORANGE);
         for (i, o) in self.title_options().iter().enumerate() {
             let y = 290.0 + i as f32 * 36.0;
@@ -1030,6 +1076,7 @@ impl Game {
             Scene::GameOver => "Game over".to_string(),
             Scene::Ending => "Ending".to_string(),
             Scene::Abyss(..) => "The abyss (secret)".to_string(),
+            Scene::Descent(..) => "Falling into the Underworld".to_string(),
         };
         let presence = if self.data.discord_app_id.trim().is_empty() {
             "off (no app ID)"
@@ -1051,6 +1098,14 @@ impl Game {
             lv: self.run.lv(&self.data),
         }
     }
+}
+
+/// True randomness for the abyss key: 1 in 1,000,000.
+fn one_in_a_million() -> bool {
+    use std::hash::{BuildHasher, Hasher};
+    let mut h = std::collections::hash_map::RandomState::new().build_hasher();
+    h.write_u128(std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_nanos()));
+    h.finish() % 1_000_000 == 0
 }
 
 /// Old-TV scanlines and a soft dark edge (a setting).
@@ -1112,7 +1167,8 @@ impl Game {
             // ENDLESS ABYSS: lend the player Marrow's power, then fight
             _ => {
                 if *t > 3.2 {
-                    self.begin_abyss_fight(false);
+                    let idx = story::abyss_index(&mut self.data);
+                    self.begin_watched_fight(idx, None, false);
                     self.fade = 1.0;
                 }
             }
@@ -1127,12 +1183,15 @@ impl Game {
         matches!(self.scene, Scene::Abyss(..)) || self.in_abyss_fight()
     }
 
-    /// Starts Marrow's fight. With `caught`, it starts over: Marrow, your
-    /// stats and the cheats all go back to how they were at the start.
-    fn begin_abyss_fight(&mut self, caught: bool) {
-        let idx = story::abyss_index(&mut self.data);
-        self.data.enemies[idx] = story::abyss_boss(); // undo any edits to Marrow
+    /// Starts a watched fight (Marrow, or the Demon King, who lends ten
+    /// times as much). With `caught`, it starts over: the enemy, your stats
+    /// and the cheats all go back to how they were at the start.
+    fn begin_watched_fight(&mut self, idx: usize, source: Option<(usize, usize)>, caught: bool) {
+        let demon = self.data.enemies.get(idx).is_some_and(|e| e.demon);
+        // undo any edits to the enemy
+        self.data.enemies[idx] = if demon { story::demon_king() } else { story::abyss_boss() };
         self.link.send_data = true;
+        let (hp, atk) = if demon { (100_000.0, 1_000.0) } else { (10_000.0, 100.0) };
         self.cheats = Cheats::default();
         self.abyss_tamper = false;
         match &self.abyss_base {
@@ -1143,31 +1202,60 @@ impl Game {
             }
             _ => {
                 let max = self.run.max_hp(&self.data);
-                self.run.bonus_hp += 10_000.0 - max;
-                self.run.hp = 10_000.0;
-                let atk = self.run.atk(&self.data);
-                self.run.bonus_atk += 100.0 - atk;
+                self.run.bonus_hp += hp - max;
+                self.run.hp = hp;
+                let cur = self.run.atk(&self.data);
+                self.run.bonus_atk += atk - cur;
                 self.abyss_base = Some(self.run.clone());
             }
         }
-        self.start_battle(idx, None);
+        self.start_battle(idx, source);
         if caught {
             self.unlock("caught");
             audio::sfx(audio::Sfx::Deny);
             if let Scene::Battle(b) = &mut self.scene {
-                b.caught(
-                    "Marrow's eye flares.
-\"I see the hand behind the curtain. Your little window changes nothing here.\"
-The fight begins again. Your power is reset.",
-                );
+                b.caught(if demon {
+                    "Abaddon's eyes burn straight through your little window.\n\"You think a window can save you from ME?\"\nThe fight begins again. Your power is reset."
+                } else {
+                    "Marrow's eye flares.\n\"I see the hand behind the curtain. Your little window changes nothing here.\"\nThe fight begins again. Your power is reset."
+                });
             }
         }
+    }
+
+    /// Falling into the Underworld: the dialogue plays over rising embers,
+    /// then you land in its first room (and the game saves there).
+    fn update_descent(&mut self, dt: f32) {
+        let Scene::Descent(t) = &mut self.scene else { return };
+        *t += dt;
+        let done = self.dialogue.as_mut().is_none_or(|d| d.update(dt, self.data.battle.text_speed));
+        if done {
+            self.dialogue = None;
+            let first = self.data.rooms.iter().position(|r| r.underworld).unwrap_or(0);
+            self.spawn_in_room(first, 'P');
+            self.scene = Scene::World;
+            self.fade = 1.0;
+            self.save_game();
+        }
+    }
+
+    fn draw_descent(&self, t: f32) {
+        clear_background(Color::from_hex(0x000000));
+        let heat = (t / 6.0).min(1.0);
+        draw_rectangle(0.0, 0.0, 800.0, 600.0, Color::new(0.35 * heat, 0.03 * heat, 0.0, 1.0));
+        for i in 0..160 {
+            let x = (i as f32 * 53.7) % 800.0;
+            let y = 600.0 - ((i as f32 * 37.1 + t * (160.0 + (i % 7) as f32 * 40.0)) % 640.0);
+            let c = if i % 3 == 0 { Color::new(1.0, 0.8, 0.2, 0.9) } else { Color::new(1.0, 0.3, 0.05, 0.8) };
+            draw_rectangle(x, y, 2.0, 6.0, c);
+        }
+        draw_spark(vec2(400.0, 200.0 + (t * 2.0).sin() * 6.0), 10.0, Color::new(1.0, 0.95, 0.6, 1.0));
     }
 
     fn draw_abyss(&self, t: f32, stage: u8) {
         clear_background(Color::from_hex(0x000000));
         let fig = |alpha: f32| {
-            if let Some(e) = self.data.enemies.iter().find(|e| e.abyss).cloned().or_else(|| Some(story::abyss_boss())) {
+            if let Some(e) = self.data.enemies.iter().find(|e| e.abyss && !e.demon).cloned().or_else(|| Some(story::abyss_boss())) {
                 crate::sprite::draw_enemy_mq(&e, vec2(400.0, 210.0), t, 1.3, false);
                 // fade in by covering with black
                 draw_rectangle(0.0, 0.0, 800.0, 600.0, Color::new(0.0, 0.0, 0.0, 1.0 - alpha));
@@ -1357,6 +1445,12 @@ impl Game {
                 audio::sfx(audio::Sfx::Back);
                 self.toast("Marrow's eye clears. He's watching again.");
             }
+            return;
+        }
+        if codes::is_key_code(typed) {
+            self.run.key_guaranteed = true;
+            audio::sfx(audio::Sfx::Encounter);
+            self.toast("Something stirs far below the abyss...");
             return;
         }
         if codes::is_secret(typed) {
@@ -1578,6 +1672,18 @@ async fn game_main() {
     }
     // `--abyss` jumps to the secret code's black-screen scene. Development
     // builds only, so released copies still need the real code.
+    // `--test-key-drop` starts Marrow's fight with the key guaranteed and
+    // one-hit kills on (development builds only), to test the Underworld path.
+    #[cfg(debug_assertions)]
+    if args.iter().any(|a| a == "--test-key-drop") {
+        g.new_game();
+        g.dialogue = None;
+        g.run.key_guaranteed = true;
+        g.marrow_blind = true;
+        let idx = story::abyss_index(&mut g.data);
+        g.begin_watched_fight(idx, None, false);
+        g.cheats.one_hit = true;
+    }
     #[cfg(debug_assertions)]
     if args.iter().any(|a| a == "--abyss") {
         g.new_game();

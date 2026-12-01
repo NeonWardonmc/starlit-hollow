@@ -17,7 +17,7 @@ const fn s(id: &'static str, name: &'static str, desc: &'static str) -> Ach {
     Ach { id, name, desc, secret: true }
 }
 
-pub const ALL: [Ach; 32] = [
+pub const ALL: [Ach; 34] = [
     a("first_steps", "First Steps", "Leave Mossfall Cave."),
     a("shard1", "Glimmer", "Recover your first Star Shard."),
     a("all_shards", "Whole Again", "Recover all 9 Star Shards."),
@@ -50,6 +50,8 @@ pub const ALL: [Ach; 32] = [
     s("end_secret", "The Sky Comes Down", "Find the hidden fourth ending."),
     s("caught", "I See You", "Get caught by the watcher."),
     s("blind", "Blindfold", "Blind the watcher."),
+    s("keybearer", "One in a Million", "Find the key beneath the abyss."),
+    s("end_underworld", "Out of the Fire", "Escape the Underworld."),
 ];
 
 impl Game {
@@ -101,7 +103,7 @@ impl Game {
         if r.visited.iter().filter(|&&v| v < main_rooms).count() >= main_rooms && main_rooms == 100 {
             ids.push("explorer");
         }
-        let hidden = r.visited.iter().filter(|&&v| v >= 100).count();
+        let hidden = r.visited.iter().filter(|&&v| (100..110).contains(&v)).count();
         if hidden >= 1 {
             ids.push("hidden");
         }

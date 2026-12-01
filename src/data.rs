@@ -29,11 +29,11 @@ pub const EFFECTS: [&str; 9] = [
 
 /// Lingering effects some enemies' bullets cause.
 pub const STATUSES: [&str; 3] = ["none", "poison", "slow"];
-pub const SHAPES: [&str; 5] = ["blob", "block", "wisp", "shell", "skeleton"];
+pub const SHAPES: [&str; 6] = ["blob", "block", "wisp", "shell", "skeleton", "demon"];
 
 /// Bump when the built-in world changes; older game.json files then get the
 /// new rooms, enemies, items and story automatically (other settings kept).
-pub const CONTENT_VERSION: u32 = 3;
+pub const CONTENT_VERSION: u32 = 4;
 
 // ---------------------------------------------------------------- config ---
 
@@ -147,6 +147,10 @@ pub struct EnemyCfg {
     pub music: i32,
     /// What its bullets do to you (see STATUSES).
     pub status: usize,
+    /// Surviving this many attacks wins the fight (0 = no such rule).
+    pub survive_turns: u32,
+    /// The Demon King of the Underworld.
+    pub demon: bool,
     /// If set, the enemy cycles through these patterns turn by turn.
     pub patterns: Vec<usize>,
     pub acts: Vec<ActCfg>,
@@ -180,6 +184,8 @@ impl Default for EnemyCfg {
             superboss: false,
             music: -1,
             status: 0,
+            survive_turns: 0,
+            demon: false,
             patterns: vec![],
             acts: vec![act("Poke", "You poke {name}. It giggles.", 50.0)],
             intro: vec![],
@@ -229,6 +235,8 @@ pub struct RoomCfg {
     pub secret_to: Option<usize>,
     /// For hidden rooms: the room an 'R' (return) tile leads back to.
     pub hidden_from: Option<usize>,
+    /// Part of the Underworld: lava instead of water, embers, deep shadow.
+    pub underworld: bool,
 }
 
 impl RoomCfg {
@@ -324,8 +332,8 @@ impl Default for AudioCfg {
     }
 }
 
-pub const ENDING_NAMES: [&str; 8] =
-    ["Pacifist", "Neutral", "Violent", "Secret", "True Pacifist", "Two Lights", "Mote Stays", "Ten Trials"];
+pub const ENDING_NAMES: [&str; 9] =
+    ["Pacifist", "Neutral", "Violent", "Secret", "True Pacifist", "Two Lights", "Mote Stays", "Ten Trials", "Underworld"];
 
 fn act(name: &str, text: &str, mercy: f32) -> ActCfg {
     ActCfg { name: name.into(), text: text.into(), mercy }
@@ -515,6 +523,7 @@ impl Default for GameData {
                 ],
                 secret_to: None,
                 hidden_from: None,
+                underworld: false,
             },
             RoomCfg {
                 name: "Glasswater Bridge".into(),
@@ -556,6 +565,7 @@ impl Default for GameData {
                 ],
                 secret_to: None,
                 hidden_from: None,
+                underworld: false,
             },
             RoomCfg {
                 name: "The Hollow Throne".into(),
@@ -594,6 +604,7 @@ impl Default for GameData {
                 encounters: vec![EncounterCfg { x: 10, y: 3, enemy: 4 }],
                 secret_to: None,
                 hidden_from: None,
+                underworld: false,
             },
         ];
 
@@ -732,6 +743,8 @@ pub struct RunState {
     pub boss_fate: Vec<(usize, bool)>,
     /// (area name, play time) when each area was first reached
     pub splits: Vec<(String, f32)>,
+    /// A private code makes the next win against Marrow drop the abyss key.
+    pub key_guaranteed: bool,
 }
 
 impl RunState {
@@ -826,6 +839,8 @@ pub struct Records {
     /// Which endings (0 pacifist, 1 neutral, 2 violent) have been seen.
     pub endings: Vec<usize>,
     pub achievements: Vec<String>,
+    /// Escaped the Underworld at least once (the title screen remembers).
+    pub underworld_done: bool,
 }
 
 // ------------------------------------------------------------------- io ---

@@ -240,9 +240,20 @@ pub fn is_marrow_blind(typed: &str) -> bool {
     h.iter().map(|b| format!("{b:02x}")).collect::<String>() == BLIND_HASH
 }
 
+/// The private code that makes the next win against Marrow drop the abyss
+/// key (normally a 1 in 1,000,000 chance). Hash only.
+const KEY_HASH: &str = "0d30dcceaa7f121fa3cb6522e829c970d9783c15fd64b891d0c7196cdabbabf5";
+
+pub fn is_key_code(typed: &str) -> bool {
+    use sha2::{Digest, Sha256};
+    let n: String = typed.split_whitespace().collect::<String>().to_uppercase();
+    let h = Sha256::digest(format!("starlit-hollow/abyss-key/v1:{n}"));
+    h.iter().map(|b| format!("{b:02x}")).collect::<String>() == KEY_HASH
+}
+
 /// Enemy index of the n-th boss: area bosses in order, then the final boss.
 pub fn boss_index(n: usize, d: &GameData) -> Option<usize> {
-    let bosses = |last: bool| d.enemies.iter().enumerate().filter(move |(_, e)| e.is_boss && !e.superboss && e.ends_game == last);
+    let bosses = |last: bool| d.enemies.iter().enumerate().filter(move |(_, e)| e.is_boss && !e.superboss && !e.abyss && e.ends_game == last);
     bosses(false).chain(bosses(true)).map(|(i, _)| i).nth(n)
 }
 

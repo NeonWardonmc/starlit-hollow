@@ -686,6 +686,7 @@ impl AdminApp {
                     encounters: vec![],
                     secret_to: None,
                     hidden_from: None,
+                    underworld: false,
                 });
                 self.room_sel = data.rooms.len() - 1;
             }

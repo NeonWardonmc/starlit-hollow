@@ -205,6 +205,25 @@ const AREAS: [Area; 10] = [
     },
 ];
 
+/// The Underworld, below the abyss. Not one of the ten main areas.
+const UNDERWORLD: Area = Area {
+    name: "The Underworld",
+    floor: [0.17, 0.05, 0.04],
+    tint: [1.0, 0.35, 0.1],
+    water: 6,
+    trees: 0,
+    pillars: 4,
+    grass: 0,
+    prefixes: ["Brim", "Sulfur", "Pyre", "Char", "Wail", "Scorch", "Gnash", "Smoke", "Cinder", "Ruin"],
+    lore: ["The fire here never goes out.", "Nothing that falls this far climbs back up."],
+    item: 9,
+};
+
+/// Area `a`: 0-9 are the main areas, 10 is the Underworld.
+fn area(a: usize) -> &'static Area {
+    if a < AREAS.len() { &AREAS[a] } else { &UNDERWORLD }
+}
+
 const SUFFIXES: [&str; 20] = [
     "ling", "moth", "crab", "wisp", "pup", "snail", "toad", "bat", "golem", "sprite", "beetle", "slug", "fox", "owl",
     "jelly", "imp", "mite", "ray", "newt", "cub",
@@ -284,7 +303,7 @@ fn jitter(rng: &mut Rng, c: [f32; 3], amt: f32) -> [f32; 3] {
 // -------------------------------------------------------------- enemies ---
 
 fn gen_enemy(a: usize, j: usize, rng: &mut Rng, used: &mut HashSet<String>) -> EnemyCfg {
-    let area = &AREAS[a];
+    let area = area(a);
     let t = a as f32 + j as f32 / 10.0;
     let name = loop {
         let n = format!("{}{}", rng.pick(&area.prefixes), rng.pick(&SUFFIXES));
@@ -392,10 +411,12 @@ struct Special {
     note: Option<usize>,
     /// a hidden room: no lantern, and a return passage instead of doors
     hidden: bool,
+    /// words burned into an Underworld wall
+    inscription: Option<usize>,
 }
 
 fn gen_room(idx: usize, a: usize, enemies: &[usize], sp: &Special, rng: &mut Rng) -> RoomCfg {
-    let area = &AREAS[a];
+    let area = area(a);
     let name = if sp.hidden { format!("Hidden {}", area.name) } else { format!("{} {}", area.name, idx % 10 + 1) };
     let floor_color = jitter(rng, area.floor, 0.02);
 
@@ -487,7 +508,7 @@ fn gen_room(idx: usize, a: usize, enemies: &[usize], sp: &Special, rng: &mut Rng
             None
         };
 
-        if idx % 5 == 0 && !sp.hidden {
+        if idx % 5 == 0 && !sp.hidden && a < AREAS.len() {
             place_solid(&mut g, &mut taken, rng, 'S');
         }
         let mut npcs = vec![];
@@ -511,6 +532,20 @@ fn gen_room(idx: usize, a: usize, enemies: &[usize], sp: &Special, rng: &mut Rng
                 shop: stock.clone(),
                 quest: None,
                 note: false,
+            });
+        } else if let Some(n) = sp.inscription {
+            let Some(p) = place_solid(&mut g, &mut taken, rng, '#') else { continue };
+            g[p.1][p.0] = '.';
+            npcs.push(NpcCfg {
+                name: "Burnt inscription".into(),
+                x: p.0 as i32,
+                y: p.1 as i32,
+                color: [0.9, 0.4, 0.2],
+                lines: vec![crate::story::INSCRIPTIONS[n].to_string()],
+                gives_item: -1,
+                shop: vec![],
+                quest: None,
+                note: true,
             });
         } else if let Some(n) = sp.note {
             let Some(p) = place_solid(&mut g, &mut taken, rng, '#') else { continue };
@@ -593,6 +628,7 @@ fn gen_room(idx: usize, a: usize, enemies: &[usize], sp: &Special, rng: &mut Rng
             encounters,
             secret_to: None,
             hidden_from: None,
+            underworld: false,
         };
     }
 
@@ -603,7 +639,7 @@ fn gen_room(idx: usize, a: usize, enemies: &[usize], sp: &Special, rng: &mut Rng
         map.push(format!("#{}#", ".".repeat(W - 2)));
     }
     map.push("#".repeat(W));
-    RoomCfg { name, floor_color, map, npcs: vec![], encounters: vec![], secret_to: None, hidden_from: None }
+    RoomCfg { name, floor_color, map, npcs: vec![], encounters: vec![], secret_to: None, hidden_from: None, underworld: false }
 }
 
 // ----------------------------------------------------------------- build ---
@@ -770,9 +806,62 @@ pub fn generate(d: &mut GameData, handmade: Vec<RoomCfg>) {
         }
     }
 
+    // The Underworld (rooms 110-114): four burning rooms, then the throne.
+    // Only reachable with the abyss key that Marrow almost never drops.
+    let mut uw = vec![];
+    for j in 0..5 {
+        uw.push(d.enemies.len());
+        let mut e = gen_enemy(10, j, &mut rng, &mut used);
+        e.status = 1;
+        d.enemies.push(e);
+    }
+    let demon = d.enemies.len();
+    d.enemies.push(crate::story::demon_king());
+    for k in 0..4 {
+        let sp = Special { inscription: Some(k), ..Default::default() };
+        let mut r = gen_room(110 + k, 10, &uw, &sp, &mut rng);
+        r.name = format!("The Underworld {}", k + 1);
+        r.underworld = true;
+        if k == 0 {
+            // no way back up
+            for row in r.map.iter_mut() {
+                *row = row.replace('<', "#");
+            }
+        }
+        d.rooms.push(r);
+    }
+    d.rooms.push(RoomCfg {
+        name: "The Burning Throne".into(),
+        floor_color: [0.2, 0.04, 0.03],
+        map: THRONE.iter().map(|s| s.to_string()).collect(),
+        npcs: vec![],
+        encounters: vec![EncounterCfg { x: 12, y: 6, enemy: demon }],
+        secret_to: None,
+        hidden_from: None,
+        underworld: true,
+    });
+
     d.story = crate::story::beats();
     d.endings = crate::story::endings();
 }
+
+/// The Demon King's room.
+const THRONE: [&str; 14] = [
+    "####################",
+    "#~~~~~~~....~~~~~~~#",
+    "#~~~~~..........~~~#",
+    "#~~~..#......#...~~#",
+    "#~~..............~~#",
+    "#~...#........#...~#",
+    "<P.................#",
+    "#~...#........#...~#",
+    "#~~..............~~#",
+    "#~~~..#......#...~~#",
+    "#~~~~~..........~~~#",
+    "#~~~~~~~....~~~~~~~#",
+    "#~~~~~~~~~~~~~~~~~~#",
+    "####################",
+];
 
 /// Number of star fragments placed in the world.
 pub fn fragment_count(d: &GameData) -> usize {
@@ -894,6 +983,8 @@ fn make_super(a: usize) -> EnemyCfg {
         superboss: true,
         music: -1,
         status: 0,
+        survive_turns: 0,
+        demon: false,
     }
 }
 
@@ -956,6 +1047,8 @@ fn make_boss(a: usize) -> EnemyCfg {
         superboss: false,
         music: a as i32,
         status: 0,
+        survive_turns: 0,
+        demon: false,
     }
 }
 
@@ -966,15 +1059,19 @@ mod tests {
     #[test]
     fn world_is_big_and_walkable() {
         let d = GameData::default();
-        assert_eq!(d.rooms.len(), 110, "100 rooms + 10 hidden rooms");
-        assert_eq!(d.enemies.iter().filter(|e| !e.is_boss).count(), 99);
+        assert_eq!(d.rooms.len(), 115, "100 rooms + 10 hidden rooms + 5 Underworld rooms");
+        assert_eq!(d.enemies.iter().filter(|e| !e.is_boss).count(), 104);
+        assert_eq!(d.enemies.iter().filter(|e| e.demon).count(), 1);
+        assert!(d.rooms[110..].iter().all(|r| r.underworld));
+        assert!(d.rooms[114].encounters.iter().any(|e| d.enemies[e.enemy].demon));
+        assert!(!d.rooms[110].map.iter().any(|l| l.contains('<')), "no way back up");
         let names: HashSet<_> = d.enemies.iter().map(|e| &e.name).collect();
         assert_eq!(names.len(), d.enemies.len(), "enemy names must be unique");
-        assert_eq!(d.enemies.iter().filter(|e| e.is_boss && !e.superboss).count(), 10);
+        assert_eq!(d.enemies.iter().filter(|e| e.is_boss && !e.superboss && !e.demon).count(), 10);
         assert_eq!(d.enemies.iter().filter(|e| e.superboss).count(), 10);
         assert_eq!(d.enemies.iter().filter(|e| e.ends_game).count(), 1);
         assert_eq!(d.items.len(), 47);
-        assert_eq!(d.endings.len(), 8);
+        assert_eq!(d.endings.len(), 9);
         assert_eq!(d.quests.len(), 10);
         assert_eq!(fragment_count(&d), 30);
         assert!(d.rooms[98].npcs.iter().any(|n| n.name == "Old Whisper"), "hint npc");
@@ -1018,7 +1115,7 @@ mod tests {
                     nx >= 0 && ny >= 0 && (nx as usize) < W && (ny as usize) < H && reach[ny as usize][nx as usize]
                 })
             };
-            if i + 1 < 100 {
+            if i + 1 < 100 || (110..114).contains(&i) {
                 let (ex, ey) = r.find('>').unwrap_or_else(|| panic!("room {i} has no exit"));
                 assert!(reach[ey as usize][ex as usize], "room {i} exit unreachable");
             }

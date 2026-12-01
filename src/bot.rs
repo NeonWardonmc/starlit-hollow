@@ -51,6 +51,7 @@ fn scene_name(s: &Scene) -> &'static str {
         Scene::GameOver => "gameover",
         Scene::Ending => "ending",
         Scene::Abyss(..) => "abyss",
+        Scene::Descent(..) => "descent",
     }
 }
 
@@ -116,10 +117,12 @@ impl Bot {
                     return BotInput::default();
                 }
                 let opts = g.title_options();
-                let want = opts.iter().position(|o| *o == "New Game").unwrap_or(0);
+                // STARLIT_BOT_CONTINUE makes the bot continue the saved game instead
+                let pick = if std::env::var("STARLIT_BOT_CONTINUE").is_ok() { "Continue" } else { "New Game" };
+                let want = opts.iter().position(|o| *o == pick).unwrap_or(0);
                 if g.title_sel != want { self.tap(P::Down) } else { self.confirm() }
             }
-            Scene::GameOver | Scene::Abyss(..) => self.confirm(),
+            Scene::GameOver | Scene::Abyss(..) | Scene::Descent(..) => self.confirm(),
             Scene::Ending => self.confirm(),
             Scene::Battle(b) => {
                 let v = b.bot_view(&g.data);

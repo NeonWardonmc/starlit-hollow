@@ -24,14 +24,17 @@ pub enum Track {
     BossTheme(usize),
     Marrow,
     Superboss,
+    Underworld,
+    DemonKing,
 }
 
 /// Names for the admin panel's music picker, by track number.
-pub const TRACK_NAMES: [&str; 27] = [
+pub const TRACK_NAMES: [&str; 29] = [
     "Title", "Mossfall Cave", "Glasswater Bridge", "Emberroot Tunnels", "Whispering Archives", "Frostlight Grotto",
     "Lumen Gardens", "Clockwork Depths", "Duskmire Marsh", "Starfall Crater", "The Hollow Spire", "Battle", "Boss",
     "Final boss", "Ending", "Game over", "Old Mother Moss", "The Tidecaller", "Cinder King Kol", "The Archivist",
     "Rimeheart", "Queen Thistle", "Grand Mainspring", "Bogfather Grum", "Nova", "Marrow", "Superboss",
+    "The Underworld", "The Demon King",
 ];
 
 impl Track {
@@ -46,7 +49,9 @@ impl Track {
             15 => Track::GameOver,
             16..=24 => Track::BossTheme(i - 16),
             25 => Track::Marrow,
-            _ => Track::Superboss,
+            26 => Track::Superboss,
+            27 => Track::Underworld,
+            _ => Track::DemonKing,
         }
     }
 
@@ -62,11 +67,13 @@ impl Track {
             Track::BossTheme(a) => 16 + a.min(8),
             Track::Marrow => 25,
             Track::Superboss => 26,
+            Track::Underworld => 27,
+            Track::DemonKing => 28,
         }
     }
 }
 
-const TRACK_COUNT: usize = 27;
+const TRACK_COUNT: usize = 29;
 
 #[derive(Clone, Copy)]
 pub enum Sfx {
@@ -395,7 +402,10 @@ fn style(i: usize) -> Style {
         24 => s(156.0, 54, LYDIAN, [0, 4, 5, 3], 3, true, Wave::Square(0.25), 0.65),
         // Marrow, and the superbosses
         25 => s(172.0, 46, PHRYGIAN, [0, 1, 5, 1], 3, true, Wave::Square(0.5), 0.7),
-        _ => s(166.0, 49, MINOR, [0, 6, 3, 1], 3, true, Wave::Square(0.25), 0.7),
+        26 => s(166.0, 49, MINOR, [0, 6, 3, 1], 3, true, Wave::Square(0.25), 0.7),
+        // the Underworld: slow and low; the Demon King: as fast and harsh as it gets
+        27 => s(64.0, 40, PHRYGIAN, [0, 1, 0, 6], 1, true, Wave::Square(0.5), 0.3),
+        _ => s(188.0, 38, PHRYGIAN, [0, 1, 4, 1], 3, true, Wave::Square(0.5), 0.75),
     }
 }
 
@@ -449,7 +459,7 @@ fn phrase(rng: &mut Rng, st: &Style, bar0: usize) -> Vec<(usize, usize, i32)> {
 
 fn compose(i: usize) -> Vec<f32> {
     let st = style(i);
-    let mut rng = Rng(0xC0FFEE ^ ((i as u64 + 1) * 0x9E37_79B9_7F4A_7C15));
+    let mut rng = Rng(0xC0FFEE ^ (i as u64 + 1).wrapping_mul(0x9E37_79B9_7F4A_7C15));
     let step_t = 60.0 / st.bpm / 4.0;
     let bars = 8;
     let total = bars as f32 * 16.0 * step_t;

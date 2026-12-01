@@ -246,6 +246,7 @@ pub fn beats() -> Vec<BeatCfg> {
 pub fn endings() -> Vec<EndingCfg> {
     let mut v = base_endings();
     v.extend(more_endings());
+    v.push(underworld_ending());
     v
 }
 
@@ -340,12 +341,14 @@ pub fn abyss_boss() -> EnemyCfg {
         superboss: false,
         music: -1,
         status: 0,
+        survive_turns: 100,
+        demon: false,
     }
 }
 
 /// Index of the abyss boss, adding it to the enemy list if it's missing.
 pub fn abyss_index(d: &mut GameData) -> usize {
-    if let Some(i) = d.enemies.iter().position(|e| e.abyss) {
+    if let Some(i) = d.enemies.iter().position(|e| e.abyss && !e.demon) {
         return i;
     }
     d.enemies.push(abyss_boss());
@@ -605,5 +608,86 @@ pub fn ending_for_run(run: &RunState, d: &GameData) -> usize {
         6
     } else {
         1
+    }
+}
+
+// ------------------------------------------------------------- the underworld ---
+
+/// Played when Marrow drops the abyss key and the floor opens.
+pub const DESCENT: [&str; 7] = [
+    "Marrow's bones settle into the dust. Something small and black clatters out of them: an iron key, hot to the touch.",
+    "[Marrow] ...No. Not that key. Little star, put it down. That door was sealed for a reason.",
+    "The key burns in your hand. Beneath your feet, the floor of the abyss splits open like a mouth.",
+    "You fall. Past the dark. Past the deep. Into fire.",
+    "[Mote] It's so hot... where ARE we?",
+    "[Mote] I don't like this place. It feels like it's been burning forever.",
+    "(The way back burns shut behind you. Your progress has been saved here.)",
+];
+
+/// Words burned into the walls of the Underworld (one per room).
+pub const INSCRIPTIONS: [&str; 4] = [
+    "(Words burned into the stone:) HERE THE FIRE IS NEVER PUT OUT, AND THE SMOKE RISES FOREVER.",
+    "(Scratched by many hands:) We wept. We ground our teeth. We called for the sky. No one came.",
+    "(Carved deep:) Past the burning lake is the outer dark, where no light has ever been. Do not step into it.",
+    "(Glowing letters:) The King of this pit was cast down from the highest sky. He fell first, and furthest. He has never stopped burning.",
+];
+
+/// The Demon King: ten times Marrow, in every way.
+pub fn demon_king() -> EnemyCfg {
+    let act = |n: &str, t: &str| ActCfg { name: n.into(), text: t.into(), mercy: 0.0 };
+    let l = |v: &[&str]| v.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+    EnemyCfg {
+        name: "Abaddon".into(),
+        flavor: "Abaddon, the Demon King. The fire bends toward him like grass in the wind.".into(),
+        spare_text: "The Demon King turns away.".into(),
+        max_hp: 1_000_000.0,
+        atk: 420.0,
+        def: 0.0,
+        mercy_needed: f32::MAX,
+        color: [0.75, 0.08, 0.06],
+        size: 64.0,
+        shape: 5,
+        pattern: 5,
+        patterns: vec![8, 9, 3, 7, 6, 2, 1, 4, 0],
+        bullet_speed: 2.4,
+        bullet_rate: 3.4,
+        xp: 0.0,
+        gold: 0.0,
+        is_boss: true,
+        ends_game: false,
+        abyss: true,
+        acts: vec![
+            act("Defy", "You stand your ground. Abaddon laughs, and the whole pit shakes."),
+            act("Remember", "You remind him he was a light once. For a moment, the flames dim."),
+            act("Endure", "You grit your teeth and keep shining."),
+        ],
+        intro: l(&[
+            "[Abaddon] A star. In MY pit. How long since one of you fell this far?",
+            "[Abaddon] I was a light once, brighter than all of you. I fell first, and furthest.",
+            "[Abaddon] The bone-keeper lent you his strength? Then I will lend you mine. A hundred thousand. A thousand.",
+            "[Abaddon] It will not be enough.",
+            "[Mote] ...I'm right here. Whatever happens. I'm right here.",
+        ]),
+        after_spare: vec![],
+        after_kill: vec![],
+        superboss: false,
+        music: -1,
+        status: 1,
+        survive_turns: 1000,
+        demon: true,
+    }
+}
+
+/// The ninth ending (index 8): escaping the Underworld.
+pub fn underworld_ending() -> EndingCfg {
+    EndingCfg {
+        title: "OUT OF THE FIRE".into(),
+        lines: lines(&[
+            "You climb out of the Underworld, and the fire climbs with you... and turns gold.",
+            "Even the deepest pit has a little light in it now. Yours.",
+            "[Marrow] I have kept the abyss for ten thousand years. I never once saw anyone come back up.",
+            "[Mote] We did it. We actually did it. Can we go home now? Please?",
+            "The stars come down to meet you. Far below, a great fire is quietly burning down.",
+        ]),
     }
 }

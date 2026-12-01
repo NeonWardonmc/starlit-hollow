@@ -591,6 +591,18 @@ impl Game {
                             draw_rectangle(px, py + TILE, TILE, 5.0, Color::new(0.0, 0.0, 0.0, 0.3));
                         }
                     }
+                    // in the Underworld, water is a lake of fire
+                    '~' if room.underworld => {
+                        let w = 0.75 + 0.25 * (t * 2.2 + x as f32 * 0.9 + y as f32 * 0.6).sin();
+                        draw_rectangle(px, py, TILE, TILE, Color::new(0.85 * w, 0.22 * w, 0.02, 1.0));
+                        for k in 0..2 {
+                            let bx = px + 6.0 + hash(xi, yi, k) * 20.0;
+                            let ph = (t * 1.3 + hash(xi, yi, k + 5) * 6.0).fract();
+                            let r = 2.0 + ph * 4.0;
+                            draw_circle(bx, py + 22.0 - ph * 12.0, r, Color::new(1.0, 0.75, 0.2, 0.7 * (1.0 - ph)));
+                        }
+                        draw_line(px + 4.0, py + 10.0 + (t * 3.0 + x as f32).sin() * 2.0, px + 20.0, py + 10.0, 2.0, Color::new(1.0, 0.85, 0.3, 0.5));
+                    }
                     '~' => {
                         let w = 0.5 + 0.1 * ((t * 2.0 + x as f32 * 0.7 + y as f32 * 0.4).sin());
                         draw_rectangle(px, py, TILE, TILE, Color::new(0.08, 0.22 * w + 0.1, 0.5 * w + 0.2, 1.0));
@@ -699,6 +711,16 @@ impl Game {
             }
         }
 
+        // embers rising from the fire
+        if room.underworld {
+            for i in 0..60 {
+                let fi = i as f32;
+                let x = OX + (hash(i, 7, 1) * 640.0 + (t * 0.8 + fi).sin() * 10.0).rem_euclid(640.0);
+                let y = OY + (hash(i, 7, 2) * 448.0 - t * (30.0 + fi % 7.0 * 9.0)).rem_euclid(448.0);
+                let c = if i % 3 == 0 { Color::new(1.0, 0.85, 0.3, 0.9) } else { Color::new(1.0, 0.35, 0.05, 0.8) };
+                draw_rectangle(x, y, 2.0, 4.0, c);
+            }
+        }
         // ambient floating motes
         let tint = scale(floor, 3.0, 0.35);
         for i in 0..24 {
@@ -782,6 +804,15 @@ impl Game {
         }
 
         self.draw_player(p);
+
+        // the outer darkness presses in from every side, with a red glow
+        if room.underworld {
+            draw_rectangle(OX, OY, 640.0, 448.0, Color::new(0.4, 0.0, 0.0, 0.12 + 0.04 * (t * 1.5).sin()));
+            for k in 0..14 {
+                let i = k as f32 * 5.0;
+                draw_rectangle_lines(OX + i, OY + i, 640.0 - 2.0 * i, 448.0 - 2.0 * i, 6.0, Color::new(0.0, 0.0, 0.0, 0.5 - k as f32 * 0.035));
+            }
+        }
 
         self.draw_hud(room);
         if self.inv_open {

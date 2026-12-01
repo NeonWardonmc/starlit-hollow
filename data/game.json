@@ -576,6 +576,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -619,6 +621,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -662,6 +666,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -710,6 +716,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -753,6 +761,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [
         8,
         3,
@@ -816,6 +826,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -864,6 +876,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -907,6 +921,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -955,6 +971,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -998,6 +1016,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -1041,6 +1061,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -1084,6 +1106,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -1127,6 +1151,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -1175,6 +1201,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -1218,6 +1246,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -1266,6 +1296,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -1309,6 +1341,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -1352,6 +1386,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -1395,6 +1431,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -1443,6 +1481,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -1491,6 +1531,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -1539,6 +1581,8 @@
       "superboss": false,
       "music": -1,
       "status": 1,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -1587,6 +1631,8 @@
       "superboss": false,
       "music": -1,
       "status": 1,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -1635,6 +1681,8 @@
       "superboss": false,
       "music": -1,
       "status": 1,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -1683,6 +1731,8 @@
       "superboss": false,
       "music": -1,
       "status": 1,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -1731,6 +1781,8 @@
       "superboss": false,
       "music": -1,
       "status": 1,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -1774,6 +1826,8 @@
       "superboss": false,
       "music": -1,
       "status": 1,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -1822,6 +1876,8 @@
       "superboss": false,
       "music": -1,
       "status": 1,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -1865,6 +1921,8 @@
       "superboss": false,
       "music": -1,
       "status": 1,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -1913,6 +1971,8 @@
       "superboss": false,
       "music": -1,
       "status": 1,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -1961,6 +2021,8 @@
       "superboss": false,
       "music": -1,
       "status": 1,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -2009,6 +2071,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -2052,6 +2116,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -2100,6 +2166,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -2143,6 +2211,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -2191,6 +2261,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -2234,6 +2306,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -2282,6 +2356,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -2325,6 +2401,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -2368,6 +2446,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -2411,6 +2491,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -2454,6 +2536,8 @@
       "superboss": false,
       "music": -1,
       "status": 2,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -2502,6 +2586,8 @@
       "superboss": false,
       "music": -1,
       "status": 2,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -2550,6 +2636,8 @@
       "superboss": false,
       "music": -1,
       "status": 2,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -2598,6 +2686,8 @@
       "superboss": false,
       "music": -1,
       "status": 2,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -2641,6 +2731,8 @@
       "superboss": false,
       "music": -1,
       "status": 2,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -2689,6 +2781,8 @@
       "superboss": false,
       "music": -1,
       "status": 2,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -2737,6 +2831,8 @@
       "superboss": false,
       "music": -1,
       "status": 2,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -2780,6 +2876,8 @@
       "superboss": false,
       "music": -1,
       "status": 2,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -2823,6 +2921,8 @@
       "superboss": false,
       "music": -1,
       "status": 2,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -2866,6 +2966,8 @@
       "superboss": false,
       "music": -1,
       "status": 2,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -2914,6 +3016,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -2962,6 +3066,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -3005,6 +3111,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -3048,6 +3156,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -3096,6 +3206,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -3144,6 +3256,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -3187,6 +3301,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -3235,6 +3351,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -3278,6 +3396,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -3321,6 +3441,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -3369,6 +3491,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -3412,6 +3536,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -3460,6 +3586,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -3503,6 +3631,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -3546,6 +3676,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -3589,6 +3721,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -3632,6 +3766,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -3675,6 +3811,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -3723,6 +3861,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -3771,6 +3911,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -3819,6 +3961,8 @@
       "superboss": false,
       "music": -1,
       "status": 1,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -3867,6 +4011,8 @@
       "superboss": false,
       "music": -1,
       "status": 1,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -3915,6 +4061,8 @@
       "superboss": false,
       "music": -1,
       "status": 1,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -3958,6 +4106,8 @@
       "superboss": false,
       "music": -1,
       "status": 1,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -4006,6 +4156,8 @@
       "superboss": false,
       "music": -1,
       "status": 1,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -4054,6 +4206,8 @@
       "superboss": false,
       "music": -1,
       "status": 1,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -4102,6 +4256,8 @@
       "superboss": false,
       "music": -1,
       "status": 1,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -4150,6 +4306,8 @@
       "superboss": false,
       "music": -1,
       "status": 1,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -4193,6 +4351,8 @@
       "superboss": false,
       "music": -1,
       "status": 1,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -4236,6 +4396,8 @@
       "superboss": false,
       "music": -1,
       "status": 1,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -4279,6 +4441,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -4322,6 +4486,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -4365,6 +4531,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -4413,6 +4581,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -4461,6 +4631,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -4504,6 +4676,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -4552,6 +4726,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -4600,6 +4776,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -4643,6 +4821,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -4691,6 +4871,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -4739,6 +4921,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -4787,6 +4971,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -4830,6 +5016,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -4873,6 +5061,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -4921,6 +5111,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -4964,6 +5156,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -5007,6 +5201,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -5050,6 +5246,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -5093,6 +5291,8 @@
       "superboss": false,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [],
       "acts": [
         {
@@ -5136,6 +5336,8 @@
       "superboss": false,
       "music": 0,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [
         0,
         2,
@@ -5199,6 +5401,8 @@
       "superboss": false,
       "music": 1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [
         2,
         3,
@@ -5261,6 +5465,8 @@
       "superboss": false,
       "music": 2,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [
         4,
         1,
@@ -5323,6 +5529,8 @@
       "superboss": false,
       "music": 3,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [
         8,
         2,
@@ -5385,6 +5593,8 @@
       "superboss": false,
       "music": 4,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [
         9,
         0,
@@ -5447,6 +5657,8 @@
       "superboss": false,
       "music": 5,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [
         6,
         2,
@@ -5509,6 +5721,8 @@
       "superboss": false,
       "music": 6,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [
         4,
         8,
@@ -5571,6 +5785,8 @@
       "superboss": false,
       "music": 7,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [
         7,
         0,
@@ -5633,6 +5849,8 @@
       "superboss": false,
       "music": 8,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [
         5,
         3,
@@ -5697,6 +5915,8 @@
       "superboss": true,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [
         4,
         0,
@@ -5757,6 +5977,8 @@
       "superboss": true,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [
         9,
         3,
@@ -5817,6 +6039,8 @@
       "superboss": true,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [
         4,
         8,
@@ -5877,6 +6101,8 @@
       "superboss": true,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [
         8,
         1,
@@ -5937,6 +6163,8 @@
       "superboss": true,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [
         0,
         9,
@@ -5997,6 +6225,8 @@
       "superboss": true,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [
         6,
         2,
@@ -6057,6 +6287,8 @@
       "superboss": true,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [
         3,
         8,
@@ -6117,6 +6349,8 @@
       "superboss": true,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [
         7,
         6,
@@ -6177,6 +6411,8 @@
       "superboss": true,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [
         2,
         9,
@@ -6237,6 +6473,8 @@
       "superboss": true,
       "music": -1,
       "status": 0,
+      "survive_turns": 0,
+      "demon": false,
       "patterns": [
         5,
         8,
@@ -6271,6 +6509,317 @@
       "after_kill": [
         "(The Crown splits in two. A ring of echoes remains: the Crown of Echoes.)"
       ]
+    },
+    {
+      "name": "Smokefox",
+      "flavor": "Smokefox is pretending to be scary.",
+      "spare_text": "It does a little spin and vanishes.",
+      "max_hp": 164.0,
+      "atk": 10.0,
+      "def": 5.0,
+      "mercy_needed": 100.0,
+      "color": [
+        1.0,
+        0.42,
+        0.05
+      ],
+      "size": 47.0,
+      "shape": 0,
+      "pattern": 4,
+      "bullet_speed": 1.55,
+      "bullet_rate": 1.71,
+      "xp": 58.0,
+      "gold": 45.0,
+      "is_boss": false,
+      "ends_game": false,
+      "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 1,
+      "survive_turns": 0,
+      "demon": false,
+      "patterns": [],
+      "acts": [
+        {
+          "name": "Wave",
+          "text": "You wave. {name} waves back, shyly.",
+          "mercy": 51.0
+        },
+        {
+          "name": "Whistle",
+          "text": "You whistle a melody. {name} chirps along.",
+          "mercy": 60.0
+        }
+      ],
+      "intro": [],
+      "after_spare": [],
+      "after_kill": []
+    },
+    {
+      "name": "Brimpup",
+      "flavor": "Brimpup wiggles menacingly.",
+      "spare_text": "It curls up for a nap.",
+      "max_hp": 164.0,
+      "atk": 10.0,
+      "def": 5.0,
+      "mercy_needed": 100.0,
+      "color": [
+        0.96,
+        0.35,
+        0.13
+      ],
+      "size": 58.0,
+      "shape": 2,
+      "pattern": 4,
+      "bullet_speed": 1.55,
+      "bullet_rate": 1.64,
+      "xp": 59.0,
+      "gold": 45.0,
+      "is_boss": false,
+      "ends_game": false,
+      "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 1,
+      "survive_turns": 0,
+      "demon": false,
+      "patterns": [],
+      "acts": [
+        {
+          "name": "Polish",
+          "text": "You brush the dust off {name}. It sparkles.",
+          "mercy": 36.0
+        },
+        {
+          "name": "Compliment",
+          "text": "You tell {name} it looks great today. It glows a little.",
+          "mercy": 37.0
+        },
+        {
+          "name": "Shine",
+          "text": "You let your light glow brighter. {name} is mesmerized.",
+          "mercy": 45.0
+        }
+      ],
+      "intro": [],
+      "after_spare": [],
+      "after_kill": []
+    },
+    {
+      "name": "Scorchmite",
+      "flavor": "Scorchmite looks a bit lonely.",
+      "spare_text": "It waves goodbye.",
+      "max_hp": 165.0,
+      "atk": 10.0,
+      "def": 5.0,
+      "mercy_needed": 100.0,
+      "color": [
+        1.0,
+        0.26,
+        0.13
+      ],
+      "size": 41.0,
+      "shape": 0,
+      "pattern": 4,
+      "bullet_speed": 1.66,
+      "bullet_rate": 1.63,
+      "xp": 59.0,
+      "gold": 46.0,
+      "is_boss": false,
+      "ends_game": false,
+      "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 1,
+      "survive_turns": 0,
+      "demon": false,
+      "patterns": [],
+      "acts": [
+        {
+          "name": "Listen",
+          "text": "You listen to {name}'s worries. It seems lighter.",
+          "mercy": 35.0
+        },
+        {
+          "name": "Whistle",
+          "text": "You whistle a melody. {name} chirps along.",
+          "mercy": 46.0
+        },
+        {
+          "name": "Apologize",
+          "text": "You apologize for barging in. {name} forgives you.",
+          "mercy": 45.0
+        }
+      ],
+      "intro": [],
+      "after_spare": [],
+      "after_kill": []
+    },
+    {
+      "name": "Wailwisp",
+      "flavor": "Wailwisp stares at your light.",
+      "spare_text": "It follows a stray glimmer away.",
+      "max_hp": 173.0,
+      "atk": 10.0,
+      "def": 5.0,
+      "mercy_needed": 100.0,
+      "color": [
+        1.0,
+        0.23,
+        0.12
+      ],
+      "size": 46.0,
+      "shape": 0,
+      "pattern": 8,
+      "bullet_speed": 1.57,
+      "bullet_rate": 1.64,
+      "xp": 60.0,
+      "gold": 46.0,
+      "is_boss": false,
+      "ends_game": false,
+      "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 1,
+      "survive_turns": 0,
+      "demon": false,
+      "patterns": [],
+      "acts": [
+        {
+          "name": "Whistle",
+          "text": "You whistle a melody. {name} chirps along.",
+          "mercy": 36.0
+        },
+        {
+          "name": "Riddle",
+          "text": "You ask {name} a riddle. It thinks very hard, then giggles.",
+          "mercy": 41.0
+        },
+        {
+          "name": "Pet",
+          "text": "You gently pet {name}. It leans into your hand.",
+          "mercy": 42.0
+        }
+      ],
+      "intro": [],
+      "after_spare": [],
+      "after_kill": []
+    },
+    {
+      "name": "Charmoth",
+      "flavor": "Charmoth wiggles menacingly.",
+      "spare_text": "It does a little spin and vanishes.",
+      "max_hp": 169.0,
+      "atk": 10.0,
+      "def": 5.0,
+      "mercy_needed": 100.0,
+      "color": [
+        1.0,
+        0.35,
+        0.1
+      ],
+      "size": 50.0,
+      "shape": 1,
+      "pattern": 2,
+      "bullet_speed": 1.54,
+      "bullet_rate": 1.67,
+      "xp": 60.0,
+      "gold": 47.0,
+      "is_boss": false,
+      "ends_game": false,
+      "abyss": false,
+      "superboss": false,
+      "music": -1,
+      "status": 1,
+      "survive_turns": 0,
+      "demon": false,
+      "patterns": [],
+      "acts": [
+        {
+          "name": "Joke",
+          "text": "You tell a terrible joke. {name} laughs anyway.",
+          "mercy": 36.0
+        },
+        {
+          "name": "Shine",
+          "text": "You let your light glow brighter. {name} is mesmerized.",
+          "mercy": 45.0
+        },
+        {
+          "name": "Praise",
+          "text": "You praise {name}'s attacks. It puffs up proudly.",
+          "mercy": 46.0
+        }
+      ],
+      "intro": [],
+      "after_spare": [],
+      "after_kill": []
+    },
+    {
+      "name": "Abaddon",
+      "flavor": "Abaddon, the Demon King. The fire bends toward him like grass in the wind.",
+      "spare_text": "The Demon King turns away.",
+      "max_hp": 1000000.0,
+      "atk": 420.0,
+      "def": 0.0,
+      "mercy_needed": 3.4028235e+38,
+      "color": [
+        0.75,
+        0.08,
+        0.06
+      ],
+      "size": 64.0,
+      "shape": 5,
+      "pattern": 5,
+      "bullet_speed": 2.4,
+      "bullet_rate": 3.4,
+      "xp": 0.0,
+      "gold": 0.0,
+      "is_boss": true,
+      "ends_game": false,
+      "abyss": true,
+      "superboss": false,
+      "music": -1,
+      "status": 1,
+      "survive_turns": 1000,
+      "demon": true,
+      "patterns": [
+        8,
+        9,
+        3,
+        7,
+        6,
+        2,
+        1,
+        4,
+        0
+      ],
+      "acts": [
+        {
+          "name": "Defy",
+          "text": "You stand your ground. Abaddon laughs, and the whole pit shakes.",
+          "mercy": 0.0
+        },
+        {
+          "name": "Remember",
+          "text": "You remind him he was a light once. For a moment, the flames dim.",
+          "mercy": 0.0
+        },
+        {
+          "name": "Endure",
+          "text": "You grit your teeth and keep shining.",
+          "mercy": 0.0
+        }
+      ],
+      "intro": [
+        "[Abaddon] A star. In MY pit. How long since one of you fell this far?",
+        "[Abaddon] I was a light once, brighter than all of you. I fell first, and furthest.",
+        "[Abaddon] The bone-keeper lent you his strength? Then I will lend you mine. A hundred thousand. A thousand.",
+        "[Abaddon] It will not be enough.",
+        "[Mote] ...I'm right here. Whatever happens. I'm right here."
+      ],
+      "after_spare": [],
+      "after_kill": []
     }
   ],
   "rooms": [
@@ -6333,7 +6882,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Mossfall Cave 2",
@@ -6406,7 +6956,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Mossfall Cave 3",
@@ -6440,7 +6991,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Mossfall Cave 4",
@@ -6503,7 +7055,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Mossfall Cave 5",
@@ -6562,7 +7115,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Mossfall Cave 6",
@@ -6601,7 +7155,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Mossfall Cave 7",
@@ -6645,7 +7200,8 @@
         }
       ],
       "secret_to": 100,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Mossfall Cave 8",
@@ -6703,7 +7259,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Mossfall Cave 9",
@@ -6742,7 +7299,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Mossfall Cave 10",
@@ -6781,7 +7339,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Glasswater Bridge",
@@ -6840,7 +7399,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Glasswater Bridge 2",
@@ -6914,7 +7474,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Glasswater Bridge 3",
@@ -6958,7 +7519,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Glasswater Bridge 4",
@@ -7016,7 +7578,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Glasswater Bridge 5",
@@ -7055,7 +7618,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Glasswater Bridge 6",
@@ -7108,7 +7672,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Glasswater Bridge 7",
@@ -7152,7 +7717,8 @@
         }
       ],
       "secret_to": 101,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Glasswater Bridge 8",
@@ -7205,7 +7771,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Glasswater Bridge 9",
@@ -7249,7 +7816,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Glasswater Bridge 10",
@@ -7308,7 +7876,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Emberroot Tunnels 1",
@@ -7352,7 +7921,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Emberroot Tunnels 2",
@@ -7412,7 +7982,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Emberroot Tunnels 3",
@@ -7466,7 +8037,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Emberroot Tunnels 4",
@@ -7524,7 +8096,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Emberroot Tunnels 5",
@@ -7563,7 +8136,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Emberroot Tunnels 6",
@@ -7627,7 +8201,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Emberroot Tunnels 7",
@@ -7666,7 +8241,8 @@
         }
       ],
       "secret_to": 102,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Emberroot Tunnels 8",
@@ -7720,7 +8296,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Emberroot Tunnels 9",
@@ -7764,7 +8341,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Emberroot Tunnels 10",
@@ -7803,7 +8381,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Whispering Archives 1",
@@ -7837,7 +8416,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Whispering Archives 2",
@@ -7897,7 +8477,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Whispering Archives 3",
@@ -7961,7 +8542,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Whispering Archives 4",
@@ -8030,7 +8612,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Whispering Archives 5",
@@ -8064,7 +8647,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Whispering Archives 6",
@@ -8103,7 +8687,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Whispering Archives 7",
@@ -8167,7 +8752,8 @@
         }
       ],
       "secret_to": 103,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Whispering Archives 8",
@@ -8201,7 +8787,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Whispering Archives 9",
@@ -8240,7 +8827,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Whispering Archives 10",
@@ -8274,7 +8862,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Frostlight Grotto 1",
@@ -8313,7 +8902,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Frostlight Grotto 2",
@@ -8382,7 +8972,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Frostlight Grotto 3",
@@ -8416,7 +9007,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Frostlight Grotto 4",
@@ -8475,7 +9067,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Frostlight Grotto 5",
@@ -8519,7 +9112,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Frostlight Grotto 6",
@@ -8563,7 +9157,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Frostlight Grotto 7",
@@ -8616,7 +9211,8 @@
         }
       ],
       "secret_to": 104,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Frostlight Grotto 8",
@@ -8655,7 +9251,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Frostlight Grotto 9",
@@ -8689,7 +9286,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Frostlight Grotto 10",
@@ -8728,7 +9326,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Lumen Gardens 1",
@@ -8767,7 +9366,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Lumen Gardens 2",
@@ -8827,7 +9427,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Lumen Gardens 3",
@@ -8890,7 +9491,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Lumen Gardens 4",
@@ -8959,7 +9561,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Lumen Gardens 5",
@@ -9018,7 +9621,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Lumen Gardens 6",
@@ -9071,7 +9675,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Lumen Gardens 7",
@@ -9125,7 +9730,8 @@
         }
       ],
       "secret_to": 105,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Lumen Gardens 8",
@@ -9178,7 +9784,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Lumen Gardens 9",
@@ -9212,7 +9819,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Lumen Gardens 10",
@@ -9246,7 +9854,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Clockwork Depths 1",
@@ -9310,7 +9919,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Clockwork Depths 2",
@@ -9370,7 +9980,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Clockwork Depths 3",
@@ -9424,7 +10035,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Clockwork Depths 4",
@@ -9488,7 +10100,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Clockwork Depths 5",
@@ -9546,7 +10159,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Clockwork Depths 6",
@@ -9590,7 +10204,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Clockwork Depths 7",
@@ -9643,7 +10258,8 @@
         }
       ],
       "secret_to": 106,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Clockwork Depths 8",
@@ -9702,7 +10318,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Clockwork Depths 9",
@@ -9746,7 +10363,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Clockwork Depths 10",
@@ -9805,7 +10423,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Duskmire Marsh 1",
@@ -9863,7 +10482,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Duskmire Marsh 2",
@@ -9942,7 +10562,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Duskmire Marsh 3",
@@ -9986,7 +10607,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Duskmire Marsh 4",
@@ -10045,7 +10667,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Duskmire Marsh 5",
@@ -10089,7 +10712,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Duskmire Marsh 6",
@@ -10143,7 +10767,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Duskmire Marsh 7",
@@ -10196,7 +10821,8 @@
         }
       ],
       "secret_to": 107,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Duskmire Marsh 8",
@@ -10240,7 +10866,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Duskmire Marsh 9",
@@ -10299,7 +10926,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Duskmire Marsh 10",
@@ -10333,7 +10961,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Starfall Crater 1",
@@ -10367,7 +10996,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Starfall Crater 2",
@@ -10440,7 +11070,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Starfall Crater 3",
@@ -10498,7 +11129,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Starfall Crater 4",
@@ -10557,7 +11189,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Starfall Crater 5",
@@ -10620,7 +11253,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Starfall Crater 6",
@@ -10654,7 +11288,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Starfall Crater 7",
@@ -10708,7 +11343,8 @@
         }
       ],
       "secret_to": 108,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Starfall Crater 8",
@@ -10766,7 +11402,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Starfall Crater 9",
@@ -10820,7 +11457,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Starfall Crater 10",
@@ -10859,7 +11497,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "The Hollow Spire 1",
@@ -10898,7 +11537,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "The Hollow Spire 2",
@@ -10977,7 +11617,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "The Hollow Spire 3",
@@ -11030,7 +11671,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "The Hollow Spire 4",
@@ -11089,7 +11731,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "The Hollow Spire 5",
@@ -11142,7 +11785,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "The Hollow Spire 6",
@@ -11176,7 +11820,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "The Hollow Spire 7",
@@ -11230,7 +11875,8 @@
         }
       ],
       "secret_to": 109,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "The Hollow Spire 8",
@@ -11294,7 +11940,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "The Hollow Spire 9",
@@ -11354,7 +12001,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "The Hollow Throne",
@@ -11408,7 +12056,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": null
+      "hidden_from": null,
+      "underworld": false
     },
     {
       "name": "Hidden Mossfall Cave",
@@ -11460,7 +12109,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": 6
+      "hidden_from": 6,
+      "underworld": false
     },
     {
       "name": "Hidden Glasswater Bridge",
@@ -11512,7 +12162,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": 16
+      "hidden_from": 16,
+      "underworld": false
     },
     {
       "name": "Hidden Emberroot Tunnels",
@@ -11564,7 +12215,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": 26
+      "hidden_from": 26,
+      "underworld": false
     },
     {
       "name": "Hidden Whispering Archives",
@@ -11616,7 +12268,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": 36
+      "hidden_from": 36,
+      "underworld": false
     },
     {
       "name": "Hidden Frostlight Grotto",
@@ -11668,7 +12321,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": 46
+      "hidden_from": 46,
+      "underworld": false
     },
     {
       "name": "Hidden Lumen Gardens",
@@ -11720,7 +12374,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": 56
+      "hidden_from": 56,
+      "underworld": false
     },
     {
       "name": "Hidden Clockwork Depths",
@@ -11772,7 +12427,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": 66
+      "hidden_from": 66,
+      "underworld": false
     },
     {
       "name": "Hidden Duskmire Marsh",
@@ -11824,7 +12480,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": 76
+      "hidden_from": 76,
+      "underworld": false
     },
     {
       "name": "Hidden Starfall Crater",
@@ -11876,7 +12533,8 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": 86
+      "hidden_from": 86,
+      "underworld": false
     },
     {
       "name": "Hidden The Hollow Spire",
@@ -11928,7 +12586,280 @@
         }
       ],
       "secret_to": null,
-      "hidden_from": 96
+      "hidden_from": 96,
+      "underworld": false
+    },
+    {
+      "name": "The Underworld 1",
+      "floor_color": [
+        0.18,
+        0.05,
+        0.05
+      ],
+      "map": [
+        "####################",
+        "#..................#",
+        "#..##..............>",
+        "#P.##~~~~..........#",
+        "#..~~~~~~~.~~~~~...#",
+        "#...~##~~~~~~~~~~..#",
+        "#....##~~~.~~~~~...#",
+        "#....##.~~~........#",
+        "#.....~~~~~~~#.....#",
+        "#....~~~~~~~~~~....#",
+        "#.....~~~~~~~~~....#",
+        "#.......~~~~~~~....#",
+        "#..........~~~.....#",
+        "####################"
+      ],
+      "npcs": [
+        {
+          "name": "Burnt inscription",
+          "x": 3,
+          "y": 5,
+          "color": [
+            0.9,
+            0.4,
+            0.2
+          ],
+          "lines": [
+            "(Words burned into the stone:) HERE THE FIRE IS NEVER PUT OUT, AND THE SMOKE RISES FOREVER."
+          ],
+          "gives_item": -1,
+          "shop": [],
+          "quest": null,
+          "note": true
+        }
+      ],
+      "encounters": [
+        {
+          "x": 3,
+          "y": 11,
+          "enemy": 119
+        }
+      ],
+      "secret_to": null,
+      "hidden_from": null,
+      "underworld": true
+    },
+    {
+      "name": "The Underworld 2",
+      "floor_color": [
+        0.18,
+        0.06,
+        0.05
+      ],
+      "map": [
+        "####################",
+        "#..................#",
+        "#..................#",
+        "#....~~~#~.........#",
+        "#...##~~~~~........#",
+        "#..~##~~#~~........#",
+        "#.~~~~~~~~~........>",
+        "#.~~~~~~~~.........#",
+        "#.~~~~~............#",
+        "<P.~~~~~.~~~~~~....#",
+        "#.~~~~~..~~~#~~~...#",
+        "#........~~~~~~~...#",
+        "#..........~~~~~...#",
+        "####################"
+      ],
+      "npcs": [
+        {
+          "name": "Burnt inscription",
+          "x": 16,
+          "y": 4,
+          "color": [
+            0.9,
+            0.4,
+            0.2
+          ],
+          "lines": [
+            "(Scratched by many hands:) We wept. We ground our teeth. We called for the sky. No one came."
+          ],
+          "gives_item": -1,
+          "shop": [],
+          "quest": null,
+          "note": true
+        }
+      ],
+      "encounters": [
+        {
+          "x": 14,
+          "y": 8,
+          "enemy": 119
+        },
+        {
+          "x": 11,
+          "y": 6,
+          "enemy": 123
+        },
+        {
+          "x": 10,
+          "y": 12,
+          "enemy": 122
+        }
+      ],
+      "secret_to": null,
+      "hidden_from": null,
+      "underworld": true
+    },
+    {
+      "name": "The Underworld 3",
+      "floor_color": [
+        0.18,
+        0.05,
+        0.05
+      ],
+      "map": [
+        "####################",
+        "#......~~~~~~......#",
+        "#.....~~~~~~~~.....#",
+        "#....#~~~~~~~~~....#",
+        "#....~~~~~.~~~~~...#",
+        "#....~~~~~..~~~....#",
+        "#.....~~~..........#",
+        "#..#...............>",
+        "<P..~~~~~.....##...#",
+        "#..~~~~~~~....##...#",
+        "#...~~~~~~.........#",
+        "#....~~~~~.........#",
+        "#.....~~~..........#",
+        "####################"
+      ],
+      "npcs": [
+        {
+          "name": "Burnt inscription",
+          "x": 10,
+          "y": 11,
+          "color": [
+            0.9,
+            0.4,
+            0.2
+          ],
+          "lines": [
+            "(Carved deep:) Past the burning lake is the outer dark, where no light has ever been. Do not step into it."
+          ],
+          "gives_item": -1,
+          "shop": [],
+          "quest": null,
+          "note": true
+        }
+      ],
+      "encounters": [
+        {
+          "x": 15,
+          "y": 3,
+          "enemy": 122
+        },
+        {
+          "x": 5,
+          "y": 1,
+          "enemy": 121
+        },
+        {
+          "x": 3,
+          "y": 5,
+          "enemy": 120
+        }
+      ],
+      "secret_to": null,
+      "hidden_from": null,
+      "underworld": true
+    },
+    {
+      "name": "The Underworld 4",
+      "floor_color": [
+        0.19,
+        0.05,
+        0.06
+      ],
+      "map": [
+        "####################",
+        "#..................#",
+        "#..................#",
+        "#....#~~~~~~~~~#...#",
+        "#...~~~~~~~~~~~~~..#",
+        "#...~~~~~~~~~~~~~..#",
+        "#...~~~~~~~~~~~~~~.#",
+        "#....~~~~~~~~#~~~..#",
+        "#..................#",
+        "#.......~~~~~......#",
+        "<P.....~~~~#~~.....>",
+        "#.......~~~~~......#",
+        "#..................#",
+        "####################"
+      ],
+      "npcs": [
+        {
+          "name": "Burnt inscription",
+          "x": 12,
+          "y": 12,
+          "color": [
+            0.9,
+            0.4,
+            0.2
+          ],
+          "lines": [
+            "(Glowing letters:) The King of this pit was cast down from the highest sky. He fell first, and furthest. He has never stopped burning."
+          ],
+          "gives_item": -1,
+          "shop": [],
+          "quest": null,
+          "note": true
+        }
+      ],
+      "encounters": [
+        {
+          "x": 5,
+          "y": 11,
+          "enemy": 121
+        },
+        {
+          "x": 8,
+          "y": 2,
+          "enemy": 122
+        }
+      ],
+      "secret_to": null,
+      "hidden_from": null,
+      "underworld": true
+    },
+    {
+      "name": "The Burning Throne",
+      "floor_color": [
+        0.2,
+        0.04,
+        0.03
+      ],
+      "map": [
+        "####################",
+        "#~~~~~~~....~~~~~~~#",
+        "#~~~~~..........~~~#",
+        "#~~~..#......#...~~#",
+        "#~~..............~~#",
+        "#~...#........#...~#",
+        "<P.................#",
+        "#~...#........#...~#",
+        "#~~..............~~#",
+        "#~~~..#......#...~~#",
+        "#~~~~~..........~~~#",
+        "#~~~~~~~....~~~~~~~#",
+        "#~~~~~~~~~~~~~~~~~~#",
+        "####################"
+      ],
+      "npcs": [],
+      "encounters": [
+        {
+          "x": 12,
+          "y": 6,
+          "enemy": 124
+        }
+      ],
+      "secret_to": null,
+      "hidden_from": null,
+      "underworld": true
     }
   ],
   "story": [
@@ -12099,13 +13030,23 @@
         "The Warden bows. \"You are stronger than anything that ever fell. Go where you like.\"",
         "You rise, and the hidden places of the Hollow light up, one by one, to watch you go."
       ]
+    },
+    {
+      "title": "OUT OF THE FIRE",
+      "lines": [
+        "You climb out of the Underworld, and the fire climbs with you... and turns gold.",
+        "Even the deepest pit has a little light in it now. Yours.",
+        "[Marrow] I have kept the abyss for ten thousand years. I never once saw anyone come back up.",
+        "[Mote] We did it. We actually did it. Can we go home now? Please?",
+        "The stars come down to meet you. Far below, a great fire is quietly burning down."
+      ]
     }
   ],
   "audio": {
     "music_volume": 0.45,
     "sfx_volume": 0.7
   },
-  "content_version": 3,
+  "content_version": 4,
   "quests": [
     {
       "name": "A Hungry Friend",
