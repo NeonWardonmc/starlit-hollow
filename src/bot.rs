@@ -39,6 +39,8 @@ pub struct Bot {
     in_battle: bool,
     last_scene: &'static str,
     furthest: usize,
+    /// (turn, enemy hp) last seen in battle
+    seen: (u32, f32),
 }
 
 fn scene_name(s: &Scene) -> &'static str {
@@ -48,6 +50,7 @@ fn scene_name(s: &Scene) -> &'static str {
         Scene::Battle(_) => "battle",
         Scene::GameOver => "gameover",
         Scene::Ending => "ending",
+        Scene::Abyss(..) => "abyss",
     }
 }
 
@@ -77,6 +80,7 @@ impl Bot {
             in_battle: false,
             last_scene: "",
             furthest: 0,
+            seen: (0, 0.0),
         }
     }
 
@@ -115,10 +119,11 @@ impl Bot {
                 let want = opts.iter().position(|o| *o == "New Game").unwrap_or(0);
                 if g.title_sel != want { self.tap(P::Down) } else { self.confirm() }
             }
-            Scene::GameOver => self.confirm(),
+            Scene::GameOver | Scene::Abyss(..) => self.confirm(),
             Scene::Ending => self.confirm(),
             Scene::Battle(b) => {
                 let v = b.bot_view(&g.data);
+                self.seen = (v.turn, v.enemy_hp);
                 self.battle(g, &v)
             }
             Scene::World => self.world(g, dt),
@@ -149,6 +154,7 @@ impl Bot {
             }
             "gameover" => {
                 self.deaths += 1;
+                log(&format!("  last battle: {} enemy turns survived, enemy HP left {:.0}", self.seen.0, self.seen.1));
                 log(&format!("  DIED in room {} ({} deaths so far), reloading the last save", r.room, self.deaths));
                 self.room = usize::MAX;
             }
@@ -548,3 +554,4 @@ fn dodge(v: &BattleView) -> Vec2 {
     }
     best.1
 }
+

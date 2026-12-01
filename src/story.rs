@@ -265,7 +265,8 @@ pub fn endings() -> Vec<EndingCfg> {
         ]),
         // Only reachable with the secret code.
         e("THE SKY COMES DOWN", &[
-            "You speak the old words. Somewhere far above, something answers.",
+            "[Marrow] ...Enough. No one has ever lasted this long. The door is yours, little star.",
+            "Marrow's eye dims, and for the first time in ten thousand years, the abyss is quiet. Somewhere far above, something answers.",
             "The ceiling of the Hollow cracks open. Not into rock, but into stars. Thousands of them, every star that ever fell, looking down.",
             "[Nova] ...They came back. After all this time, they came back for us.",
             "[Mote] Is this what you looked like, before you fell? You're all so bright.",
@@ -285,4 +286,67 @@ pub fn ending_for(run: &RunState) -> usize {
     } else {
         1
     }
+}
+
+// ------------------------------------------------------- the secret ending ---
+
+/// Old Whisper, in the Spire, hints that the secret ending exists.
+pub const HINT: [&str; 4] = [
+    "...You hear them too? The old words. Longer than any name, older than the Warden.",
+    "Nobody remembers all of them. Symbols and numbers, a date, two letters, all strung together.",
+    "Speak them where the codes are spoken, and the sky itself is said to come down.",
+    "But something keeps the dark beneath those words. Something made of bone. It does not let anyone pass easily.",
+];
+
+/// Shown on the black screen before the abyss opens.
+pub const ABYSS_INTRO: [&str; 6] = [
+    "[???] ...So. Someone finally spoke the old words.",
+    "[???] Ten thousand years I have waited in the dark beneath this world. Listening.",
+    "[Marrow] I am Marrow. I keep the last door. The sky does not come down for just anyone.",
+    "[Marrow] Your little light will not be enough here. So I will lend you mine. All of it.",
+    "[Marrow] Ten thousand of your HP. A hundred of your strength. You will need every scrap.",
+    "[Marrow] Now. Let us see what a fallen star is truly made of.",
+];
+
+/// The secret boss: 100,000 HP, or survive 100 of his attacks.
+pub fn abyss_boss() -> EnemyCfg {
+    let act = |n: &str, t: &str| ActCfg { name: n.into(), text: t.into(), mercy: 0.0 };
+    EnemyCfg {
+        name: "Marrow".into(),
+        flavor: "Marrow, Keeper of the Abyss. The dark itself leans in to watch.".into(),
+        spare_text: "Marrow steps aside.".into(),
+        max_hp: 100_000.0,
+        atk: 45.0,
+        def: 0.0,
+        mercy_needed: f32::MAX,
+        color: [0.92, 0.9, 0.98],
+        size: 58.0,
+        shape: 4,
+        pattern: 5,
+        patterns: vec![8, 3, 9, 7, 6, 2, 1, 4, 0, 5],
+        bullet_speed: 1.9,
+        bullet_rate: 2.6,
+        xp: 0.0,
+        gold: 0.0,
+        is_boss: true,
+        ends_game: false,
+        abyss: true,
+        acts: vec![
+            act("Plead", "You ask Marrow for mercy. \"Mercy is not mine to give. Only the sky's.\""),
+            act("Stare", "You stare into Marrow's eye. Something very old stares back."),
+            act("Endure", "You steady yourself. Marrow nods, almost respectfully."),
+        ],
+        intro: vec![],
+        after_spare: vec![],
+        after_kill: vec![],
+    }
+}
+
+/// Index of the abyss boss, adding it to the enemy list if it's missing.
+pub fn abyss_index(d: &mut GameData) -> usize {
+    if let Some(i) = d.enemies.iter().position(|e| e.abyss) {
+        return i;
+    }
+    d.enemies.push(abyss_boss());
+    d.enemies.len() - 1
 }

@@ -37,6 +37,8 @@ pub enum Scene {
     Battle(Box<Battle>),
     GameOver,
     Ending,
+    /// The secret code's black-screen scene: (time, stage)
+    Abyss(f32, u8),
 }
 
 /// Something that happens after a short screen transition.
@@ -263,6 +265,10 @@ impl Game {
                 self.run.cleared.push(s);
             }
         }
+        if e.abyss {
+            self.finish_run(Some(3));
+            return;
+        }
         if e.ends_game && source.is_some() {
             self.finish_run(None);
             return;
@@ -350,6 +356,7 @@ impl Game {
                 }
             }
             Scene::Ending => self.update_ending(dt),
+            Scene::Abyss(..) => self.update_abyss(dt),
             Scene::Battle(_) => {}
         }
     }
@@ -360,6 +367,7 @@ impl Game {
             "Tinkering in the admin panel".to_string()
         } else {
             match &self.scene {
+                Scene::Abyss(..) => "Somewhere in the dark...".to_string(),
                 Scene::Title => "On the title screen".to_string(),
                 Scene::World => match self.room() {
                     Some(r) => format!("Exploring {}", r.name),
@@ -436,9 +444,10 @@ impl Game {
                 center_text("Z: try again from your last save      X: title", 360.0, 22, GRAY);
             }
             Scene::Ending => self.draw_ending(),
+            Scene::Abyss(t, stage) => self.draw_abyss(*t, *stage),
         }
         if let Some(d) = &self.dialogue {
-            if matches!(self.scene, Scene::World) {
+            if matches!(self.scene, Scene::World | Scene::Abyss(..)) {
                 d.draw(self.time);
             }
         }
@@ -480,12 +489,14 @@ impl Game {
             Scene::Title => audio::Track::Title,
             Scene::World => audio::Track::Area(self.run.room / 10),
             Scene::Battle(b) => match self.data.enemies.get(b.enemy) {
-                Some(e) if e.ends_game => audio::Track::Final,
+                Some(e) if e.ends_game || e.abyss => audio::Track::Final,
                 Some(e) if e.is_boss => audio::Track::Boss,
                 _ => audio::Track::Battle,
             },
             Scene::GameOver => audio::Track::GameOver,
             Scene::Ending => audio::Track::Ending,
+            Scene::Abyss(_, st) if *st < 2 => return None,
+            Scene::Abyss(..) => audio::Track::Final,
         })
     }
 
@@ -784,6 +795,7 @@ impl Game {
             Scene::Battle(_) => "In battle".to_string(),
             Scene::GameOver => "Game over".to_string(),
             Scene::Ending => "Ending".to_string(),
+            Scene::Abyss(..) => "The abyss (secret)".to_string(),
         };
         let presence = if self.data.discord_app_id.trim().is_empty() {
             "off (no app ID)"
@@ -803,6 +815,82 @@ impl Game {
             paused: self.link.pause,
             max_hp: self.run.max_hp(&self.data),
             lv: self.run.lv(&self.data),
+        }
+    }
+}
+
+// ------------------------------------------------------- the abyss (secret) ---
+
+impl Game {
+    fn update_abyss(&mut self, dt: f32) {
+        let Scene::Abyss(t, stage) = &mut self.scene else { return };
+        *t += dt;
+        match *stage {
+            // pure black, then the figure fades in and speaks
+            0 => {
+                if *t > 4.0 {
+                    *stage = 1;
+                    self.dialogue = Some(Dialogue::scene(story::ABYSS_INTRO.iter().map(|s| s.to_string()).collect()));
+                }
+            }
+            1 => {
+                let done = self.dialogue.as_mut().is_none_or(|d| d.update(dt, self.data.battle.text_speed));
+                if done {
+                    self.dialogue = None;
+                    if let Scene::Abyss(t, stage) = &mut self.scene {
+                        *t = 0.0;
+                        *stage = 2;
+                    }
+                    audio::sfx(audio::Sfx::Encounter);
+                }
+            }
+            // ENDLESS ABYSS: lend the player Marrow's power, then fight
+            _ => {
+                if *t > 3.2 {
+                    let idx = story::abyss_index(&mut self.data);
+                    self.link.send_data = true;
+                    let max = self.run.max_hp(&self.data);
+                    self.run.bonus_hp += 10_000.0 - max;
+                    self.run.hp = 10_000.0;
+                    let atk = self.run.atk(&self.data);
+                    self.run.bonus_atk += 100.0 - atk;
+                    self.start_battle(idx, None);
+                    self.fade = 1.0;
+                }
+            }
+        }
+    }
+
+    fn draw_abyss(&self, t: f32, stage: u8) {
+        clear_background(Color::from_hex(0x000000));
+        let fig = |alpha: f32| {
+            if let Some(e) = self.data.enemies.iter().find(|e| e.abyss).cloned().or_else(|| Some(story::abyss_boss())) {
+                crate::sprite::draw_enemy_mq(&e, vec2(400.0, 210.0), t, 1.3, false);
+                // fade in by covering with black
+                draw_rectangle(0.0, 0.0, 800.0, 600.0, Color::new(0.0, 0.0, 0.0, 1.0 - alpha));
+            }
+        };
+        match stage {
+            0 => fig(((t - 2.0) / 2.0).clamp(0.0, 1.0)),
+            1 => fig(1.0),
+            _ => {
+                // the abyss opens: rings of violet pour outward
+                for k in 0..14 {
+                    let r = ((t * 260.0) - k as f32 * 55.0).max(0.0);
+                    let a = (1.0 - r / 700.0).clamp(0.0, 1.0) * 0.6;
+                    draw_circle_lines(400.0, 300.0, r, 3.0 + k as f32 * 0.3, Color::new(0.55, 0.2, 0.9, a));
+                }
+                fig(1.0);
+                let a = ((t - 0.6) * 2.0).clamp(0.0, 1.0);
+                let shake = if t < 2.4 { (t * 50.0).sin() * 3.0 } else { 0.0 };
+                center_text("ENDLESS ABYSS", 430.0 + shake, 64, Color::new(0.8, 0.55, 1.0, a));
+                center_text("Marrow opens his realm. You feel his power flow into you.", 480.0, 22, Color::new(0.9, 0.9, 1.0, a));
+                center_text("HP 10000   ATK 100", 515.0, 24, Color::new(1.0, 0.9, 0.5, a));
+                if t > 2.6 {
+                    let w = ((t - 2.6) / 0.6).clamp(0.0, 1.0);
+                    draw_rectangle(0.0, 0.0, 800.0, 600.0, Color::new(0.0, 0.0, 0.0, w));
+                }
+            }
         }
     }
 }
@@ -875,10 +963,10 @@ impl Game {
 
     fn redeem(&mut self, typed: &str) {
         if codes::is_secret(typed) {
-            audio::sfx(audio::Sfx::LevelUp);
+            // the screen goes black, and something answers
             self.dialogue = None;
             self.close_menus();
-            self.finish_run(Some(3));
+            self.scene = Scene::Abyss(0.0, 0);
             return;
         }
         let Some(i) = codes::find(typed) else {
@@ -1065,6 +1153,14 @@ async fn game_main() {
         let n = args.get(i + 1).and_then(|s| s.parse().ok()).unwrap_or(0);
         g.new_game();
         g.start_battle(n, None);
+    }
+    // `--abyss` jumps to the secret code's black-screen scene. Development
+    // builds only, so released copies still need the real code.
+    #[cfg(debug_assertions)]
+    if args.iter().any(|a| a == "--abyss") {
+        g.new_game();
+        g.dialogue = None;
+        g.scene = Scene::Abyss(0.0, 0);
     }
     // `--autoplay spare|fight [--turbo N]`: the bot plays the whole game.
     let mut bot = args.iter().position(|a| a == "--autoplay").map(|i| {

@@ -325,6 +325,7 @@
       "gold": 6.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -364,6 +365,7 @@
       "gold": 8.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -403,6 +405,7 @@
       "gold": 12.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -447,6 +450,7 @@
       "gold": 10.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -486,6 +490,7 @@
       "gold": 50.0,
       "is_boss": true,
       "ends_game": true,
+      "abyss": false,
       "patterns": [
         8,
         3,
@@ -537,7 +542,7 @@
         0.35
       ],
       "size": 38.0,
-      "shape": 3,
+      "shape": 1,
       "pattern": 3,
       "bullet_speed": 0.99,
       "bullet_rate": 0.99,
@@ -545,6 +550,7 @@
       "gold": 6.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -581,7 +587,7 @@
         0.43
       ],
       "size": 46.0,
-      "shape": 3,
+      "shape": 4,
       "pattern": 3,
       "bullet_speed": 1.02,
       "bullet_rate": 1.05,
@@ -589,6 +595,7 @@
       "gold": 6.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -620,7 +627,7 @@
         0.53
       ],
       "size": 40.0,
-      "shape": 1,
+      "shape": 0,
       "pattern": 3,
       "bullet_speed": 1.0,
       "bullet_rate": 1.04,
@@ -628,6 +635,7 @@
       "gold": 7.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -672,6 +680,7 @@
       "gold": 7.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -703,7 +712,7 @@
         0.33
       ],
       "size": 52.0,
-      "shape": 1,
+      "shape": 4,
       "pattern": 0,
       "bullet_speed": 1.0,
       "bullet_rate": 1.04,
@@ -711,6 +720,7 @@
       "gold": 7.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -742,7 +752,7 @@
         0.44
       ],
       "size": 44.0,
-      "shape": 2,
+      "shape": 4,
       "pattern": 1,
       "bullet_speed": 0.99,
       "bullet_rate": 0.98,
@@ -750,6 +760,7 @@
       "gold": 8.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -781,7 +792,7 @@
         0.33
       ],
       "size": 42.0,
-      "shape": 0,
+      "shape": 2,
       "pattern": 0,
       "bullet_speed": 0.97,
       "bullet_rate": 1.02,
@@ -789,6 +800,7 @@
       "gold": 8.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -820,7 +832,7 @@
         0.3
       ],
       "size": 49.0,
-      "shape": 2,
+      "shape": 4,
       "pattern": 3,
       "bullet_speed": 0.97,
       "bullet_rate": 1.05,
@@ -828,6 +840,7 @@
       "gold": 9.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -864,7 +877,7 @@
         1.0
       ],
       "size": 43.0,
-      "shape": 3,
+      "shape": 4,
       "pattern": 1,
       "bullet_speed": 1.09,
       "bullet_rate": 1.01,
@@ -872,6 +885,7 @@
       "gold": 10.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -903,7 +917,7 @@
         1.0
       ],
       "size": 39.0,
-      "shape": 0,
+      "shape": 3,
       "pattern": 2,
       "bullet_speed": 0.98,
       "bullet_rate": 1.11,
@@ -911,6 +925,7 @@
       "gold": 10.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -947,7 +962,7 @@
         0.95
       ],
       "size": 41.0,
-      "shape": 1,
+      "shape": 3,
       "pattern": 2,
       "bullet_speed": 1.09,
       "bullet_rate": 1.12,
@@ -955,6 +970,7 @@
       "gold": 11.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -994,6 +1010,7 @@
       "gold": 11.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -1025,7 +1042,7 @@
         0.93
       ],
       "size": 39.0,
-      "shape": 3,
+      "shape": 4,
       "pattern": 3,
       "bullet_speed": 1.1,
       "bullet_rate": 1.01,
@@ -1033,6 +1050,7 @@
       "gold": 11.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -1064,7 +1082,7 @@
         0.9
       ],
       "size": 42.0,
-      "shape": 0,
+      "shape": 2,
       "pattern": 4,
       "bullet_speed": 1.1,
       "bullet_rate": 1.04,
@@ -1072,6 +1090,7 @@
       "gold": 12.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -1108,7 +1127,7 @@
         0.99
       ],
       "size": 42.0,
-      "shape": 2,
+      "shape": 1,
       "pattern": 2,
       "bullet_speed": 1.01,
       "bullet_rate": 1.1,
@@ -1116,6 +1135,7 @@
       "gold": 12.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -1152,7 +1172,7 @@
         1.0
       ],
       "size": 57.0,
-      "shape": 2,
+      "shape": 3,
       "pattern": 3,
       "bullet_speed": 1.08,
       "bullet_rate": 1.1,
@@ -1160,6 +1180,7 @@
       "gold": 13.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -1196,7 +1217,7 @@
         0.37
       ],
       "size": 49.0,
-      "shape": 3,
+      "shape": 4,
       "pattern": 2,
       "bullet_speed": 1.07,
       "bullet_rate": 1.15,
@@ -1204,6 +1225,7 @@
       "gold": 13.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -1248,6 +1270,7 @@
       "gold": 13.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -1284,7 +1307,7 @@
         0.18
       ],
       "size": 54.0,
-      "shape": 3,
+      "shape": 1,
       "pattern": 2,
       "bullet_speed": 1.14,
       "bullet_rate": 1.19,
@@ -1292,6 +1315,7 @@
       "gold": 14.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -1336,6 +1360,7 @@
       "gold": 14.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -1372,7 +1397,7 @@
         0.32
       ],
       "size": 42.0,
-      "shape": 0,
+      "shape": 3,
       "pattern": 4,
       "bullet_speed": 1.07,
       "bullet_rate": 1.1,
@@ -1380,6 +1405,7 @@
       "gold": 15.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -1411,7 +1437,7 @@
         0.43
       ],
       "size": 49.0,
-      "shape": 2,
+      "shape": 1,
       "pattern": 2,
       "bullet_speed": 1.14,
       "bullet_rate": 1.09,
@@ -1419,6 +1445,7 @@
       "gold": 15.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -1455,7 +1482,7 @@
         0.3
       ],
       "size": 39.0,
-      "shape": 3,
+      "shape": 2,
       "pattern": 3,
       "bullet_speed": 1.11,
       "bullet_rate": 1.17,
@@ -1463,6 +1490,7 @@
       "gold": 15.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -1494,7 +1522,7 @@
         0.34
       ],
       "size": 51.0,
-      "shape": 3,
+      "shape": 4,
       "pattern": 1,
       "bullet_speed": 1.15,
       "bullet_rate": 1.14,
@@ -1502,6 +1530,7 @@
       "gold": 16.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -1538,7 +1567,7 @@
         0.39
       ],
       "size": 54.0,
-      "shape": 0,
+      "shape": 2,
       "pattern": 4,
       "bullet_speed": 1.13,
       "bullet_rate": 1.16,
@@ -1546,6 +1575,7 @@
       "gold": 16.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -1590,6 +1620,7 @@
       "gold": 17.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -1626,7 +1657,7 @@
         0.76
       ],
       "size": 56.0,
-      "shape": 0,
+      "shape": 2,
       "pattern": 4,
       "bullet_speed": 1.18,
       "bullet_rate": 1.24,
@@ -1634,6 +1665,7 @@
       "gold": 17.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -1665,7 +1697,7 @@
         0.94
       ],
       "size": 45.0,
-      "shape": 0,
+      "shape": 1,
       "pattern": 4,
       "bullet_speed": 1.17,
       "bullet_rate": 1.2,
@@ -1673,6 +1705,7 @@
       "gold": 17.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -1709,7 +1742,7 @@
         0.82
       ],
       "size": 44.0,
-      "shape": 3,
+      "shape": 0,
       "pattern": 4,
       "bullet_speed": 1.09,
       "bullet_rate": 1.22,
@@ -1717,6 +1750,7 @@
       "gold": 18.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -1748,7 +1782,7 @@
         0.78
       ],
       "size": 57.0,
-      "shape": 0,
+      "shape": 2,
       "pattern": 7,
       "bullet_speed": 1.23,
       "bullet_rate": 1.14,
@@ -1756,6 +1790,7 @@
       "gold": 18.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -1792,7 +1827,7 @@
         0.65
       ],
       "size": 41.0,
-      "shape": 0,
+      "shape": 3,
       "pattern": 4,
       "bullet_speed": 1.21,
       "bullet_rate": 1.28,
@@ -1800,6 +1835,7 @@
       "gold": 19.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -1831,7 +1867,7 @@
         0.84
       ],
       "size": 43.0,
-      "shape": 1,
+      "shape": 2,
       "pattern": 9,
       "bullet_speed": 1.23,
       "bullet_rate": 1.18,
@@ -1839,6 +1875,7 @@
       "gold": 19.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -1875,7 +1912,7 @@
         0.72
       ],
       "size": 42.0,
-      "shape": 2,
+      "shape": 4,
       "pattern": 3,
       "bullet_speed": 1.24,
       "bullet_rate": 1.18,
@@ -1883,6 +1920,7 @@
       "gold": 19.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -1914,7 +1952,7 @@
         0.69
       ],
       "size": 57.0,
-      "shape": 0,
+      "shape": 2,
       "pattern": 7,
       "bullet_speed": 1.24,
       "bullet_rate": 1.29,
@@ -1922,6 +1960,7 @@
       "gold": 20.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -1953,7 +1992,7 @@
         0.66
       ],
       "size": 58.0,
-      "shape": 3,
+      "shape": 4,
       "pattern": 3,
       "bullet_speed": 1.17,
       "bullet_rate": 1.2,
@@ -1961,6 +2000,7 @@
       "gold": 20.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -1992,7 +2032,7 @@
         0.72
       ],
       "size": 51.0,
-      "shape": 1,
+      "shape": 0,
       "pattern": 2,
       "bullet_speed": 1.24,
       "bullet_rate": 1.25,
@@ -2000,6 +2040,7 @@
       "gold": 21.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -2031,7 +2072,7 @@
         1.0
       ],
       "size": 45.0,
-      "shape": 3,
+      "shape": 4,
       "pattern": 6,
       "bullet_speed": 1.24,
       "bullet_rate": 1.24,
@@ -2039,6 +2080,7 @@
       "gold": 21.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -2075,7 +2117,7 @@
         0.97
       ],
       "size": 56.0,
-      "shape": 3,
+      "shape": 0,
       "pattern": 2,
       "bullet_speed": 1.15,
       "bullet_rate": 1.29,
@@ -2083,6 +2125,7 @@
       "gold": 21.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -2127,6 +2170,7 @@
       "gold": 22.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -2163,7 +2207,7 @@
         1.0
       ],
       "size": 48.0,
-      "shape": 2,
+      "shape": 1,
       "pattern": 9,
       "bullet_speed": 1.16,
       "bullet_rate": 1.34,
@@ -2171,6 +2215,7 @@
       "gold": 22.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -2202,7 +2247,7 @@
         0.88
       ],
       "size": 46.0,
-      "shape": 0,
+      "shape": 4,
       "pattern": 0,
       "bullet_speed": 1.21,
       "bullet_rate": 1.3,
@@ -2210,6 +2255,7 @@
       "gold": 23.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -2246,7 +2292,7 @@
         1.0
       ],
       "size": 41.0,
-      "shape": 0,
+      "shape": 2,
       "pattern": 0,
       "bullet_speed": 1.31,
       "bullet_rate": 1.28,
@@ -2254,6 +2300,7 @@
       "gold": 23.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -2298,6 +2345,7 @@
       "gold": 23.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -2329,7 +2377,7 @@
         0.98
       ],
       "size": 50.0,
-      "shape": 3,
+      "shape": 1,
       "pattern": 3,
       "bullet_speed": 1.28,
       "bullet_rate": 1.23,
@@ -2337,6 +2385,7 @@
       "gold": 24.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -2376,6 +2425,7 @@
       "gold": 24.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -2407,7 +2457,7 @@
         1.0
       ],
       "size": 41.0,
-      "shape": 3,
+      "shape": 0,
       "pattern": 0,
       "bullet_speed": 1.24,
       "bullet_rate": 1.29,
@@ -2415,6 +2465,7 @@
       "gold": 25.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -2451,7 +2502,7 @@
         0.73
       ],
       "size": 38.0,
-      "shape": 1,
+      "shape": 2,
       "pattern": 1,
       "bullet_speed": 1.3,
       "bullet_rate": 1.33,
@@ -2459,6 +2510,7 @@
       "gold": 25.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -2495,7 +2547,7 @@
         0.74
       ],
       "size": 48.0,
-      "shape": 0,
+      "shape": 2,
       "pattern": 7,
       "bullet_speed": 1.25,
       "bullet_rate": 1.35,
@@ -2503,6 +2555,7 @@
       "gold": 25.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -2534,7 +2587,7 @@
         0.77
       ],
       "size": 47.0,
-      "shape": 1,
+      "shape": 4,
       "pattern": 9,
       "bullet_speed": 1.33,
       "bullet_rate": 1.26,
@@ -2542,6 +2595,7 @@
       "gold": 26.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -2573,7 +2627,7 @@
         0.74
       ],
       "size": 55.0,
-      "shape": 1,
+      "shape": 4,
       "pattern": 9,
       "bullet_speed": 1.26,
       "bullet_rate": 1.38,
@@ -2581,6 +2635,7 @@
       "gold": 26.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -2617,7 +2672,7 @@
         0.83
       ],
       "size": 48.0,
-      "shape": 2,
+      "shape": 0,
       "pattern": 0,
       "bullet_speed": 1.36,
       "bullet_rate": 1.36,
@@ -2625,6 +2680,7 @@
       "gold": 27.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -2661,7 +2717,7 @@
         0.83
       ],
       "size": 47.0,
-      "shape": 2,
+      "shape": 4,
       "pattern": 4,
       "bullet_speed": 1.25,
       "bullet_rate": 1.4,
@@ -2669,6 +2725,7 @@
       "gold": 27.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -2700,7 +2757,7 @@
         0.94
       ],
       "size": 50.0,
-      "shape": 3,
+      "shape": 0,
       "pattern": 9,
       "bullet_speed": 1.37,
       "bullet_rate": 1.4,
@@ -2708,6 +2765,7 @@
       "gold": 27.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -2744,7 +2802,7 @@
         1.0
       ],
       "size": 53.0,
-      "shape": 2,
+      "shape": 0,
       "pattern": 0,
       "bullet_speed": 1.33,
       "bullet_rate": 1.35,
@@ -2752,6 +2810,7 @@
       "gold": 28.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -2783,7 +2842,7 @@
         0.75
       ],
       "size": 40.0,
-      "shape": 0,
+      "shape": 1,
       "pattern": 4,
       "bullet_speed": 1.31,
       "bullet_rate": 1.38,
@@ -2791,6 +2850,7 @@
       "gold": 28.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -2822,7 +2882,7 @@
         0.71
       ],
       "size": 43.0,
-      "shape": 2,
+      "shape": 1,
       "pattern": 0,
       "bullet_speed": 1.3,
       "bullet_rate": 1.36,
@@ -2830,6 +2890,7 @@
       "gold": 29.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -2874,6 +2935,7 @@
       "gold": 29.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -2913,6 +2975,7 @@
       "gold": 29.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -2949,7 +3012,7 @@
         0.23
       ],
       "size": 40.0,
-      "shape": 3,
+      "shape": 0,
       "pattern": 8,
       "bullet_speed": 1.31,
       "bullet_rate": 1.35,
@@ -2957,6 +3020,7 @@
       "gold": 30.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -2996,6 +3060,7 @@
       "gold": 30.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -3027,7 +3092,7 @@
         0.41
       ],
       "size": 44.0,
-      "shape": 1,
+      "shape": 0,
       "pattern": 7,
       "bullet_speed": 1.36,
       "bullet_rate": 1.42,
@@ -3035,6 +3100,7 @@
       "gold": 31.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -3066,7 +3132,7 @@
         0.29
       ],
       "size": 39.0,
-      "shape": 3,
+      "shape": 4,
       "pattern": 7,
       "bullet_speed": 1.38,
       "bullet_rate": 1.49,
@@ -3074,6 +3140,7 @@
       "gold": 31.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -3113,6 +3180,7 @@
       "gold": 31.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -3144,7 +3212,7 @@
         0.35
       ],
       "size": 57.0,
-      "shape": 2,
+      "shape": 0,
       "pattern": 5,
       "bullet_speed": 1.38,
       "bullet_rate": 1.51,
@@ -3152,6 +3220,7 @@
       "gold": 32.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -3188,7 +3257,7 @@
         0.32
       ],
       "size": 40.0,
-      "shape": 1,
+      "shape": 3,
       "pattern": 5,
       "bullet_speed": 1.45,
       "bullet_rate": 1.45,
@@ -3196,6 +3265,7 @@
       "gold": 32.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -3232,7 +3302,7 @@
         0.27
       ],
       "size": 38.0,
-      "shape": 0,
+      "shape": 4,
       "pattern": 3,
       "bullet_speed": 1.32,
       "bullet_rate": 1.5,
@@ -3240,6 +3310,7 @@
       "gold": 33.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -3276,7 +3347,7 @@
         0.44
       ],
       "size": 54.0,
-      "shape": 3,
+      "shape": 2,
       "pattern": 6,
       "bullet_speed": 1.44,
       "bullet_rate": 1.53,
@@ -3284,6 +3355,7 @@
       "gold": 33.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -3320,7 +3392,7 @@
         0.28
       ],
       "size": 58.0,
-      "shape": 3,
+      "shape": 0,
       "pattern": 3,
       "bullet_speed": 1.45,
       "bullet_rate": 1.48,
@@ -3328,6 +3400,7 @@
       "gold": 33.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -3364,7 +3437,7 @@
         0.36
       ],
       "size": 48.0,
-      "shape": 0,
+      "shape": 2,
       "pattern": 4,
       "bullet_speed": 1.43,
       "bullet_rate": 1.43,
@@ -3372,6 +3445,7 @@
       "gold": 34.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -3411,6 +3485,7 @@
       "gold": 34.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -3447,7 +3522,7 @@
         0.41
       ],
       "size": 56.0,
-      "shape": 1,
+      "shape": 2,
       "pattern": 0,
       "bullet_speed": 1.43,
       "bullet_rate": 1.56,
@@ -3455,6 +3530,7 @@
       "gold": 35.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -3491,7 +3567,7 @@
         0.46
       ],
       "size": 52.0,
-      "shape": 0,
+      "shape": 2,
       "pattern": 6,
       "bullet_speed": 1.37,
       "bullet_rate": 1.5,
@@ -3499,6 +3575,7 @@
       "gold": 35.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -3535,7 +3612,7 @@
         0.4
       ],
       "size": 41.0,
-      "shape": 2,
+      "shape": 0,
       "pattern": 5,
       "bullet_speed": 1.4,
       "bullet_rate": 1.46,
@@ -3543,6 +3620,7 @@
       "gold": 35.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -3579,7 +3657,7 @@
         0.46
       ],
       "size": 52.0,
-      "shape": 2,
+      "shape": 3,
       "pattern": 5,
       "bullet_speed": 1.42,
       "bullet_rate": 1.46,
@@ -3587,6 +3665,7 @@
       "gold": 36.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -3618,7 +3697,7 @@
         0.3
       ],
       "size": 46.0,
-      "shape": 3,
+      "shape": 4,
       "pattern": 6,
       "bullet_speed": 1.45,
       "bullet_rate": 1.57,
@@ -3626,6 +3705,7 @@
       "gold": 36.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -3657,7 +3737,7 @@
         0.54
       ],
       "size": 52.0,
-      "shape": 1,
+      "shape": 4,
       "pattern": 7,
       "bullet_speed": 1.47,
       "bullet_rate": 1.54,
@@ -3665,6 +3745,7 @@
       "gold": 37.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -3696,7 +3777,7 @@
         1.0
       ],
       "size": 43.0,
-      "shape": 1,
+      "shape": 2,
       "pattern": 2,
       "bullet_speed": 1.44,
       "bullet_rate": 1.52,
@@ -3704,6 +3785,7 @@
       "gold": 37.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -3735,7 +3817,7 @@
         1.0
       ],
       "size": 57.0,
-      "shape": 2,
+      "shape": 1,
       "pattern": 1,
       "bullet_speed": 1.51,
       "bullet_rate": 1.57,
@@ -3743,6 +3825,7 @@
       "gold": 37.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -3774,7 +3857,7 @@
         1.0
       ],
       "size": 45.0,
-      "shape": 0,
+      "shape": 1,
       "pattern": 1,
       "bullet_speed": 1.45,
       "bullet_rate": 1.56,
@@ -3782,6 +3865,7 @@
       "gold": 38.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -3818,7 +3902,7 @@
         0.94
       ],
       "size": 52.0,
-      "shape": 2,
+      "shape": 1,
       "pattern": 5,
       "bullet_speed": 1.54,
       "bullet_rate": 1.5,
@@ -3826,6 +3910,7 @@
       "gold": 38.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -3862,7 +3947,7 @@
         1.0
       ],
       "size": 42.0,
-      "shape": 1,
+      "shape": 0,
       "pattern": 7,
       "bullet_speed": 1.48,
       "bullet_rate": 1.55,
@@ -3870,6 +3955,7 @@
       "gold": 39.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -3901,7 +3987,7 @@
         1.0
       ],
       "size": 43.0,
-      "shape": 2,
+      "shape": 1,
       "pattern": 4,
       "bullet_speed": 1.53,
       "bullet_rate": 1.63,
@@ -3909,6 +3995,7 @@
       "gold": 39.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -3945,7 +4032,7 @@
         0.96
       ],
       "size": 43.0,
-      "shape": 1,
+      "shape": 2,
       "pattern": 5,
       "bullet_speed": 1.49,
       "bullet_rate": 1.63,
@@ -3953,6 +4040,7 @@
       "gold": 39.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -3989,7 +4077,7 @@
         1.0
       ],
       "size": 40.0,
-      "shape": 0,
+      "shape": 4,
       "pattern": 8,
       "bullet_speed": 1.49,
       "bullet_rate": 1.57,
@@ -3997,6 +4085,7 @@
       "gold": 40.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -4028,7 +4117,7 @@
         1.0
       ],
       "size": 44.0,
-      "shape": 2,
+      "shape": 4,
       "pattern": 0,
       "bullet_speed": 1.52,
       "bullet_rate": 1.52,
@@ -4036,6 +4125,7 @@
       "gold": 40.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -4072,7 +4162,7 @@
         0.92
       ],
       "size": 58.0,
-      "shape": 0,
+      "shape": 3,
       "pattern": 8,
       "bullet_speed": 1.46,
       "bullet_rate": 1.56,
@@ -4080,6 +4170,7 @@
       "gold": 41.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -4116,7 +4207,7 @@
         0.75
       ],
       "size": 52.0,
-      "shape": 0,
+      "shape": 1,
       "pattern": 2,
       "bullet_speed": 1.46,
       "bullet_rate": 1.53,
@@ -4124,6 +4215,7 @@
       "gold": 41.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -4160,7 +4252,7 @@
         0.87
       ],
       "size": 56.0,
-      "shape": 3,
+      "shape": 0,
       "pattern": 1,
       "bullet_speed": 1.58,
       "bullet_rate": 1.64,
@@ -4168,6 +4260,7 @@
       "gold": 41.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -4199,7 +4292,7 @@
         0.89
       ],
       "size": 57.0,
-      "shape": 3,
+      "shape": 4,
       "pattern": 7,
       "bullet_speed": 1.58,
       "bullet_rate": 1.64,
@@ -4207,6 +4300,7 @@
       "gold": 42.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -4238,7 +4332,7 @@
         0.91
       ],
       "size": 46.0,
-      "shape": 0,
+      "shape": 1,
       "pattern": 7,
       "bullet_speed": 1.52,
       "bullet_rate": 1.63,
@@ -4246,6 +4340,7 @@
       "gold": 42.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -4282,7 +4377,7 @@
         0.84
       ],
       "size": 40.0,
-      "shape": 0,
+      "shape": 1,
       "pattern": 9,
       "bullet_speed": 1.47,
       "bullet_rate": 1.57,
@@ -4290,6 +4385,7 @@
       "gold": 43.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -4321,7 +4417,7 @@
         0.78
       ],
       "size": 54.0,
-      "shape": 2,
+      "shape": 3,
       "pattern": 5,
       "bullet_speed": 1.54,
       "bullet_rate": 1.66,
@@ -4329,6 +4425,7 @@
       "gold": 43.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -4360,7 +4457,7 @@
         0.97
       ],
       "size": 53.0,
-      "shape": 1,
+      "shape": 0,
       "pattern": 2,
       "bullet_speed": 1.55,
       "bullet_rate": 1.7,
@@ -4368,6 +4465,7 @@
       "gold": 43.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -4399,7 +4497,7 @@
         0.8
       ],
       "size": 54.0,
-      "shape": 2,
+      "shape": 0,
       "pattern": 5,
       "bullet_speed": 1.52,
       "bullet_rate": 1.65,
@@ -4407,6 +4505,7 @@
       "gold": 44.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -4438,7 +4537,7 @@
         0.87
       ],
       "size": 54.0,
-      "shape": 0,
+      "shape": 2,
       "pattern": 7,
       "bullet_speed": 1.58,
       "bullet_rate": 1.7,
@@ -4446,6 +4545,7 @@
       "gold": 44.0,
       "is_boss": false,
       "ends_game": false,
+      "abyss": false,
       "patterns": [],
       "acts": [
         {
@@ -4485,6 +4585,7 @@
       "gold": 25.0,
       "is_boss": true,
       "ends_game": false,
+      "abyss": false,
       "patterns": [
         0,
         2,
@@ -4544,6 +4645,7 @@
       "gold": 37.0,
       "is_boss": true,
       "ends_game": false,
+      "abyss": false,
       "patterns": [
         2,
         3,
@@ -4602,6 +4704,7 @@
       "gold": 49.0,
       "is_boss": true,
       "ends_game": false,
+      "abyss": false,
       "patterns": [
         4,
         1,
@@ -4660,6 +4763,7 @@
       "gold": 61.0,
       "is_boss": true,
       "ends_game": false,
+      "abyss": false,
       "patterns": [
         8,
         2,
@@ -4718,6 +4822,7 @@
       "gold": 73.0,
       "is_boss": true,
       "ends_game": false,
+      "abyss": false,
       "patterns": [
         9,
         0,
@@ -4776,6 +4881,7 @@
       "gold": 85.0,
       "is_boss": true,
       "ends_game": false,
+      "abyss": false,
       "patterns": [
         6,
         2,
@@ -4834,6 +4940,7 @@
       "gold": 97.0,
       "is_boss": true,
       "ends_game": false,
+      "abyss": false,
       "patterns": [
         4,
         8,
@@ -4892,6 +4999,7 @@
       "gold": 109.0,
       "is_boss": true,
       "ends_game": false,
+      "abyss": false,
       "patterns": [
         7,
         0,
@@ -4950,6 +5058,7 @@
       "gold": 121.0,
       "is_boss": true,
       "ends_game": false,
+      "abyss": false,
       "patterns": [
         5,
         3,
@@ -9564,17 +9673,19 @@
       ],
       "npcs": [
         {
-          "name": "Corvin",
-          "x": 4,
-          "y": 3,
+          "name": "Old Whisper",
+          "x": 14,
+          "y": 8,
           "color": [
-            0.76,
-            0.32,
-            0.59
+            0.25,
+            0.22,
+            0.3
           ],
           "lines": [
-            "Almost there. The Warden's lantern is the only light left up here.",
-            "If you spare enough folks, word gets around. Monsters talk."
+            "...You hear them too? The old words. Longer than any name, older than the Warden.",
+            "Nobody remembers all of them. Symbols and numbers, a date, two letters, all strung together.",
+            "Speak them where the codes are spoken, and the sky itself is said to come down.",
+            "But something keeps the dark beneath those words. Something made of bone. It does not let anyone pass easily."
           ],
           "gives_item": -1,
           "shop": []
@@ -9582,9 +9693,14 @@
       ],
       "encounters": [
         {
-          "x": 11,
-          "y": 3,
+          "x": 3,
+          "y": 6,
           "enemy": 99
+        },
+        {
+          "x": 5,
+          "y": 11,
+          "enemy": 95
         }
       ]
     },
@@ -9757,10 +9873,24 @@
         "Nobody waves goodbye.",
         "You are very bright now. It is very cold up here."
       ]
+    },
+    {
+      "title": "THE SKY COMES DOWN",
+      "lines": [
+        "[Marrow] ...Enough. No one has ever lasted this long. The door is yours, little star.",
+        "Marrow's eye dims, and for the first time in ten thousand years, the abyss is quiet. Somewhere far above, something answers.",
+        "The ceiling of the Hollow cracks open. Not into rock, but into stars. Thousands of them, every star that ever fell, looking down.",
+        "[Nova] ...They came back. After all this time, they came back for us.",
+        "[Mote] Is this what you looked like, before you fell? You're all so bright.",
+        "The sky reaches down, and the Hollow rises to meet it. No lantern needed. No one left behind.",
+        "[Lantern Warden] Ten thousand years I kept the light. ...I think I can rest now.",
+        "You are not a fallen star any more. You are the star who came home, and brought everyone with you."
+      ]
     }
   ],
   "audio": {
     "music_volume": 0.45,
     "sfx_volume": 0.7
-  }
+  },
+  "content_version": 2
 }

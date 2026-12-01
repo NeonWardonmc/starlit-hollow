@@ -13,7 +13,11 @@ pub const RECORDS_FILE: &str = "data/records.json";
 
 pub const PATTERNS: [&str; 10] = ["rain", "aimed", "ring", "spiral", "walls", "mixed", "zigzag", "bounce", "lasers", "vortex"];
 pub const ITEM_KINDS: [&str; 3] = ["food", "weapon", "armor"];
-pub const SHAPES: [&str; 4] = ["blob", "block", "wisp", "shell"];
+pub const SHAPES: [&str; 5] = ["blob", "block", "wisp", "shell", "skeleton"];
+
+/// Bump when the built-in world changes; older game.json files then get the
+/// new rooms, enemies, items and story automatically (other settings kept).
+pub const CONTENT_VERSION: u32 = 2;
 
 // ---------------------------------------------------------------- config ---
 
@@ -116,6 +120,8 @@ pub struct EnemyCfg {
     pub is_boss: bool,
     /// Beating or sparing this one ends the game.
     pub ends_game: bool,
+    /// The secret abyss boss: no sparing, win by damage or by surviving.
+    pub abyss: bool,
     /// If set, the enemy cycles through these patterns turn by turn.
     pub patterns: Vec<usize>,
     pub acts: Vec<ActCfg>,
@@ -145,6 +151,7 @@ impl Default for EnemyCfg {
             gold: 5.0,
             is_boss: false,
             ends_game: false,
+            abyss: false,
             patterns: vec![],
             acts: vec![act("Poke", "You poke {name}. It giggles.", 50.0)],
             intro: vec![],
@@ -226,6 +233,8 @@ pub struct GameData {
     /// 0 pacifist, 1 neutral, 2 violent
     pub endings: Vec<EndingCfg>,
     pub audio: AudioCfg,
+    /// See CONTENT_VERSION.
+    pub content_version: u32,
 }
 
 #[derive(Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -538,6 +547,7 @@ impl Default for GameData {
             story: vec![],
             endings: vec![],
             audio: AudioCfg::default(),
+            content_version: CONTENT_VERSION,
         };
         // Expands the handmade rooms above into the full generated world.
         crate::content::generate(&mut d, rooms);
@@ -557,7 +567,14 @@ impl GameData {
         match fs::read_to_string(GAME_FILE).map_err(|e| e.to_string()).and_then(|s| {
             serde_json::from_str::<GameData>(&s).map_err(|e| e.to_string())
         }) {
-            Ok(d) => (d, None),
+            Ok(mut d) => {
+                if d.content_version < CONTENT_VERSION {
+                    d.refresh_content();
+                    let _ = d.save();
+                    return (d, Some("Game content updated to the latest version.".into()));
+                }
+                (d, None)
+            }
             Err(e) => (Self::default(), Some(format!("game.json invalid, using defaults: {e}"))),
         }
     }
@@ -577,6 +594,7 @@ impl GameData {
         self.story = d.story;
         self.endings = d.endings;
         self.intro_lines = d.intro_lines;
+        self.content_version = CONTENT_VERSION;
     }
 }
 

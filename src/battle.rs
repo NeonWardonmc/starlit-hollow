@@ -59,6 +59,9 @@ impl Bullet {
 /// Patterns "mixed" cycles through.
 const MIXABLE: [usize; 9] = [0, 1, 2, 3, 4, 6, 7, 8, 9];
 
+/// Surviving this many of Marrow's attacks also wins the abyss fight.
+pub const ABYSS_TURNS: u32 = 100;
+
 const TEXT_BOX: Rect = Rect { x: 40.0, y: 250.0, w: 720.0, h: 165.0 };
 const SOUL_R: f32 = 5.0;
 const BUTTONS: [&str; 4] = ["FIGHT", "ACT", "ITEM", "SPARE"];
@@ -83,6 +86,7 @@ pub struct Battle {
     box_rect: Rect,
     pending: Option<Outcome>,
     time: f32,
+    extra_t: f32,
 }
 
 fn enemy_of(data: &GameData, i: usize) -> EnemyCfg {
@@ -120,6 +124,7 @@ impl Battle {
             box_rect: TEXT_BOX,
             pending: None,
             time: 0.0,
+            extra_t: 0.5,
         }
     }
 
@@ -192,10 +197,12 @@ impl Battle {
                     Phase::Hit { dmg, t }
                 } else if self.hp <= 0.0 {
                     self.pending = Some(Outcome::Won { xp: e.xp, gold: e.gold });
-                    msg(
-                        format!("{} scattered into stardust.\nYou got {} XP and {} gold.", e.name, e.xp, e.gold),
-                        After::End,
-                    )
+                    let text = if e.abyss {
+                        "Marrow's bones crack apart... and slowly knit back together.\n\"A hundred thousand. ...You broke me, star.\"".to_string()
+                    } else {
+                        format!("{} scattered into stardust.\nYou got {} XP and {} gold.", e.name, e.xp, e.gold)
+                    };
+                    msg(text, After::End)
                 } else {
                     self.start_enemy_turn(data)
                 }
@@ -218,6 +225,9 @@ impl Battle {
                 self.move_soul(dt, data);
                 if t > 0.4 && t < dur - 0.3 {
                     self.spawn(dt, &e, data);
+                    if e.abyss {
+                        self.abyss_extra(dt, &e);
+                    }
                 }
                 self.update_bullets(dt);
                 if self.check_hits() && self.invuln <= 0.0 {
@@ -226,7 +236,8 @@ impl Battle {
                         run.hp -= dmg;
                     }
                     sfx(Sfx::Hurt);
-                    self.invuln = data.player.invuln_time;
+                    // in the abyss there's barely any breathing room between hits
+                    self.invuln = if e.abyss { 0.3 } else { data.player.invuln_time };
                     self.shake = 0.5;
                     if run.hp <= 0.0 {
                         run.hp = 0.0;
@@ -236,6 +247,17 @@ impl Battle {
                 if t >= dur {
                     self.bullets.clear();
                     self.turn += 1;
+                    if e.abyss && self.turn >= ABYSS_TURNS {
+                        self.pending = Some(Outcome::Won { xp: 0.0, gold: 0.0 });
+                        return {
+                            self.phase = msg(
+                                "Marrow lowers his hands.
+\"One hundred. ...Enough. No one has ever lasted this long.\"",
+                                After::End,
+                            );
+                            None
+                        };
+                    }
                     Phase::Menu
                 } else {
                     Phase::EnemyTurn { t, dur }
@@ -486,6 +508,37 @@ impl Battle {
         }
     }
 
+    /// Marrow's extra layer: bones that hunt the spark from every side, and
+    /// sweeping walls once he gets serious.
+    fn abyss_extra(&mut self, dt: f32, e: &EnemyCfg) {
+        let b = self.box_rect;
+        let heat = 1.0 + (self.turn as f32 / 25.0).min(2.0);
+        self.extra_t -= dt;
+        while self.extra_t <= 0.0 {
+            self.extra_t += 0.28 / heat;
+            let a = gen_range(0.0, TAU);
+            let pos = b.center() + Vec2::from_angle(a) * b.w.max(b.h) * 0.8;
+            let vel = (self.soul - pos).normalize_or_zero() * 210.0 * e.bullet_speed.min(2.5) * (0.9 + heat * 0.1);
+            self.push_round(pos, vel, 4.0);
+            if self.turn >= 30 && gen_range(0, 4) == 0 {
+                // a bone wall with one gap, from a random side
+                let gap = 46.0;
+                let th = 10.0;
+                if gen_range(0, 2) == 0 {
+                    let gx = gen_range(b.x + 8.0, b.x + b.w - gap - 8.0);
+                    let v = vec2(0.0, 120.0 * heat);
+                    self.push_rect(vec2(b.x, b.y - th - 2.0), vec2(gx - b.x, th), v);
+                    self.push_rect(vec2(gx + gap, b.y - th - 2.0), vec2(b.x + b.w - gx - gap, th), v);
+                } else {
+                    let gy = gen_range(b.y + 8.0, b.y + b.h - gap - 8.0);
+                    let v = vec2(-120.0 * heat, 0.0);
+                    self.push_rect(vec2(b.x + b.w + 2.0, b.y), vec2(th, gy - b.y), v);
+                    self.push_rect(vec2(b.x + b.w + 2.0, gy + gap), vec2(th, b.y + b.h - gy - gap), v);
+                }
+            }
+        }
+    }
+
     fn push_round(&mut self, pos: Vec2, vel: Vec2, r: f32) {
         self.bullets.push(Bullet::new(pos, vel, vec2(r, r), true));
     }
@@ -660,6 +713,15 @@ impl Battle {
         // name tag: yellow when spareable
         let name_col = if ready { YELLOW } else { WHITE };
         draw_text(&e.name, 40.0, 240.0, 22.0, name_col);
+        if e.abyss {
+            let dealt = (e.max_hp - self.hp).max(0.0);
+            let line = format!(
+                "Damage {:.0} / {:.0}    Attacks survived {} / {}",
+                dealt, e.max_hp, self.turn, ABYSS_TURNS
+            );
+            draw_rectangle(0.0, 0.0, 800.0, 28.0, Color::new(0.1, 0.0, 0.15, 0.85));
+            center_text(&line, 20.0, 20, Color::new(0.85, 0.65, 1.0, 1.0));
+        }
 
         // player stats
         let max = run.max_hp(data);
@@ -750,6 +812,8 @@ pub struct BattleView {
     pub bullets: Vec<BotBullet>,
     pub box_rect: Rect,
     pub ready: bool,
+    pub turn: u32,
+    pub enemy_hp: f32,
 }
 
 impl Battle {
@@ -777,6 +841,8 @@ impl Battle {
                 .collect(),
             box_rect: self.box_rect,
             ready: self.mercy >= e.mercy_needed,
+            turn: self.turn,
+            enemy_hp: self.hp,
         }
     }
 }

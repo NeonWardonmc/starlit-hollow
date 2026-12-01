@@ -133,6 +133,58 @@ pub fn draw_enemy(cv: &mut impl Canvas, e: &EnemyCfg, c: Vec2, t: f32, scale: f3
             }
             top = c.y - r * 0.85;
         }
+        // skeleton: a tall robed figure with a bone-white skull
+        4 => {
+            let robe = [0.12, 0.08, 0.18, 1.0];
+            let robe_hi = [0.25, 0.16, 0.35, 1.0];
+            let bone = if flash { WHITE } else { [0.93, 0.91, 0.86, 1.0] };
+            // tattered robe, swaying
+            let sway = (t * 1.6).sin() * r * 0.12;
+            cv.tri(c + vec2(0.0, -r * 0.6), c + vec2(-r * 1.1 + sway, r * 1.5), c + vec2(r * 1.1 + sway, r * 1.5), robe);
+            for k in 0..5 {
+                let x = c.x - r * 1.0 + k as f32 * r * 0.5 + sway;
+                let len = r * (0.25 + 0.15 * ((t * 3.0 + k as f32).sin() + 1.0));
+                cv.tri(vec2(x - r * 0.18, c.y + r * 1.45), vec2(x + r * 0.18, c.y + r * 1.45), vec2(x, c.y + r * 1.45 + len), robe);
+            }
+            cv.tri(c + vec2(0.0, -r * 0.4), c + vec2(-r * 0.5, r * 0.9), c + vec2(r * 0.5, r * 0.9), robe_hi);
+            // ribs and spine showing through
+            cv.line(c + vec2(0.0, -r * 0.3), c + vec2(0.0, r * 0.7), th(3.0), bone);
+            for k in 0..4 {
+                let y = c.y - r * 0.15 + k as f32 * r * 0.2;
+                let w = r * (0.42 - k as f32 * 0.06);
+                cv.line(vec2(c.x - w, y + r * 0.06), vec2(c.x, y), th(2.5), bone);
+                cv.line(vec2(c.x + w, y + r * 0.06), vec2(c.x, y), th(2.5), bone);
+            }
+            // bony arms raised, fingers spread
+            for s in [-1.0f32, 1.0] {
+                let sh = c + vec2(s * r * 0.45, -r * 0.35);
+                let el = sh + vec2(s * r * 0.55, r * 0.05 + (t * 2.0 + s).sin() * r * 0.1);
+                let hand = el + vec2(s * r * 0.35, -r * 0.55 + (t * 2.4 + s).cos() * r * 0.12);
+                cv.line(sh, el, th(3.5), bone);
+                cv.line(el, hand, th(3.0), bone);
+                for f in -1..=1 {
+                    let tip = hand + Vec2::from_angle(-1.57 + s * 0.3 + f as f32 * 0.35) * r * 0.22;
+                    cv.line(hand, tip, th(1.6), bone);
+                }
+            }
+            // hood and skull
+            let skull = c + vec2(0.0, -r * 0.85);
+            cv.circle(skull + vec2(0.0, -r * 0.05), r * 0.62, robe);
+            cv.ellipse(skull, r * 0.42, r * 0.46, bone);
+            cv.rect(skull.x - r * 0.24, skull.y + r * 0.25, r * 0.48, r * 0.2, bone);
+            for k in 0..4 {
+                let x = skull.x - r * 0.18 + k as f32 * r * 0.12;
+                cv.line(vec2(x, skull.y + r * 0.27), vec2(x, skull.y + r * 0.43), th(1.2), BLACK);
+            }
+            cv.ellipse(skull + vec2(-r * 0.17, -r * 0.04), r * 0.12, r * 0.14, BLACK);
+            cv.ellipse(skull + vec2(r * 0.17, -r * 0.04), r * 0.12, r * 0.14, BLACK);
+            cv.tri(skull + vec2(-r * 0.05, r * 0.16), skull + vec2(r * 0.05, r * 0.16), skull + vec2(0.0, r * 0.07), BLACK);
+            // one violet eye that burns brighter now and then
+            let glow = 0.6 + 0.4 * (t * 4.0).sin().abs();
+            cv.circle(skull + vec2(r * 0.17, -r * 0.04), r * 0.16, [0.7, 0.3, 1.0, 0.35 * glow]);
+            cv.circle(skull + vec2(r * 0.17, -r * 0.04), r * 0.06, [0.85, 0.6, 1.0, glow]);
+            return;
+        }
         // blob: round body ringed with bobbles
         _ => {
             for i in 0..spikes * 2 {

@@ -385,6 +385,8 @@ fn blob(g: &mut Grid, rng: &mut Rng, ch: char, only_floor: bool) {
 struct Special {
     boss: Option<usize>,
     shop: Option<Vec<usize>>,
+    /// the NPC who hints at the secret ending
+    hint: bool,
 }
 
 fn gen_room(idx: usize, a: usize, enemies: &[usize], sp: &Special, rng: &mut Rng) -> RoomCfg {
@@ -502,6 +504,18 @@ fn gen_room(idx: usize, a: usize, enemies: &[usize], sp: &Special, rng: &mut Rng
                 lines: vec![format!("Welcome to my little stall! Best prices in {}.", area.name)],
                 gives_item: -1,
                 shop: stock.clone(),
+            });
+        } else if sp.hint {
+            let Some(p) = place_solid(&mut g, &mut taken, rng, '#') else { continue };
+            g[p.1][p.0] = '.';
+            npcs.push(NpcCfg {
+                name: "Old Whisper".into(),
+                x: p.0 as i32,
+                y: p.1 as i32,
+                color: [0.25, 0.22, 0.3],
+                lines: lines(&crate::story::HINT),
+                gives_item: -1,
+                shop: vec![],
             });
         } else if rng.chance(0.45) {
             // NPCs aren't map tiles, so test with a temporary wall then clear it.
@@ -623,6 +637,7 @@ pub fn generate(d: &mut GameData, handmade: Vec<RoomCfg>) {
         if idx % 10 == 9 && a < AREAS.len() - 1 {
             sp.boss = Some(bosses[a]);
         }
+        sp.hint = idx == ROOM_COUNT - 2;
         if idx % 10 == 3 {
             let prev_food = if a == 0 { 1 } else { AREAS[a - 1].item };
             sp.shop = Some(vec![10 + a, 20 + a, AREAS[a].item, prev_food]);
@@ -685,6 +700,7 @@ fn make_boss(a: usize) -> EnemyCfg {
         gold: (25.0 + t * 12.0).round(),
         is_boss: true,
         ends_game: false,
+        abyss: false,
         acts: b.acts.iter().map(|(n, txt)| ActCfg { name: n.to_string(), text: txt.to_string(), mercy: 55.0 }).collect(),
         intro: strs(b.intro),
         after_spare: strs(b.after_spare),
@@ -711,6 +727,7 @@ mod tests {
             let r = &d.rooms[a * 10 + 9];
             assert!(r.encounters.iter().any(|e| d.enemies[e.enemy].is_boss), "area {a} boss room");
             let shop = &d.rooms[a * 10 + 3];
+            assert!(d.rooms[98].npcs.iter().any(|n| n.name == "Old Whisper"), "hint npc");
             assert!(shop.npcs.iter().any(|n| !n.shop.is_empty()), "area {a} shop");
         }
 
