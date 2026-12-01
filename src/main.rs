@@ -88,6 +88,12 @@ pub struct Game {
     pub admin_unlocked: bool,
     pub pw_fails: u32,
     pub pw_locked_until: f32,
+    /// Stats at the start of Marrow's fight; restored if he catches cheating.
+    pub abyss_base: Option<RunState>,
+    /// The admin panel was used (or opened) during the abyss.
+    pub abyss_tamper: bool,
+    /// Marrow has caught you and is waiting for the panel to close.
+    pub marrow_holding: bool,
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -136,6 +142,9 @@ impl Game {
             admin_unlocked: false,
             pw_fails: 0,
             pw_locked_until: 0.0,
+            abyss_base: None,
+            abyss_tamper: false,
+            marrow_holding: false,
         };
         if let Some(e) = err {
             g.toast(e);
@@ -266,6 +275,7 @@ impl Game {
             }
         }
         if e.abyss {
+            self.abyss_base = None;
             self.finish_run(Some(3));
             return;
         }
@@ -333,6 +343,22 @@ impl Game {
                 }
             }
             return;
+        }
+        // Marrow sees the admin panel and cheats: the fight starts over
+        if self.in_abyss_fight() {
+            let caught = self.link.connected() || self.abyss_tamper || self.cheats.god || self.cheats.one_hit;
+            if caught {
+                if !self.marrow_holding || self.abyss_tamper {
+                    self.begin_abyss_fight(true);
+                }
+                self.marrow_holding = true;
+                if self.link.connected() {
+                    // frozen on his warning until the panel is closed
+                    return;
+                }
+            } else {
+                self.marrow_holding = false;
+            }
         }
         let mut outcome = None;
         if let Scene::Battle(b) = &mut self.scene {
@@ -664,6 +690,10 @@ pub fn fmt_time(t: f32) -> String {
 impl Game {
     fn handle_admin(&mut self, msg: link::ToGame) {
         use link::ToGame::*;
+        // Marrow notices anything the admin panel does during his fight.
+        if self.in_abyss() {
+            self.abyss_tamper = true;
+        }
         match msg {
             Hello(_) => {}
             Data(d) => self.data = d,
@@ -847,16 +877,53 @@ impl Game {
             // ENDLESS ABYSS: lend the player Marrow's power, then fight
             _ => {
                 if *t > 3.2 {
-                    let idx = story::abyss_index(&mut self.data);
-                    self.link.send_data = true;
-                    let max = self.run.max_hp(&self.data);
-                    self.run.bonus_hp += 10_000.0 - max;
-                    self.run.hp = 10_000.0;
-                    let atk = self.run.atk(&self.data);
-                    self.run.bonus_atk += 100.0 - atk;
-                    self.start_battle(idx, None);
+                    self.begin_abyss_fight(false);
                     self.fade = 1.0;
                 }
+            }
+        }
+    }
+
+    fn in_abyss_fight(&self) -> bool {
+        matches!(&self.scene, Scene::Battle(b) if self.data.enemies.get(b.enemy).is_some_and(|e| e.abyss))
+    }
+
+    fn in_abyss(&self) -> bool {
+        matches!(self.scene, Scene::Abyss(..)) || self.in_abyss_fight()
+    }
+
+    /// Starts Marrow's fight. With `caught`, it starts over: Marrow, your
+    /// stats and the cheats all go back to how they were at the start.
+    fn begin_abyss_fight(&mut self, caught: bool) {
+        let idx = story::abyss_index(&mut self.data);
+        self.data.enemies[idx] = story::abyss_boss(); // undo any edits to Marrow
+        self.link.send_data = true;
+        self.cheats = Cheats::default();
+        self.abyss_tamper = false;
+        match &self.abyss_base {
+            Some(base) if caught => {
+                let time = self.run.play_time;
+                self.run = base.clone();
+                self.run.play_time = time;
+            }
+            _ => {
+                let max = self.run.max_hp(&self.data);
+                self.run.bonus_hp += 10_000.0 - max;
+                self.run.hp = 10_000.0;
+                let atk = self.run.atk(&self.data);
+                self.run.bonus_atk += 100.0 - atk;
+                self.abyss_base = Some(self.run.clone());
+            }
+        }
+        self.start_battle(idx, None);
+        if caught {
+            audio::sfx(audio::Sfx::Deny);
+            if let Scene::Battle(b) = &mut self.scene {
+                b.caught(
+                    "Marrow's eye flares.
+\"I see the hand behind the curtain. Your little window changes nothing here.\"
+The fight begins again. Your power is reset.",
+                );
             }
         }
     }
@@ -1206,6 +1273,10 @@ async fn game_main() {
         }
         for msg in g.link.poll() {
             g.handle_admin(msg);
+        }
+        // Marrow sees the admin panel even while it has the game paused.
+        if g.link.connected() && g.in_abyss() {
+            g.abyss_tamper = true;
         }
         if let Some(b) = &mut bot {
             // fixed steps so turbo runs behave exactly like normal speed

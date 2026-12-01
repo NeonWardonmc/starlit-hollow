@@ -128,6 +128,13 @@ impl Battle {
         }
     }
 
+    /// Marrow caught the admin panel: clear the field and show his warning.
+    pub fn caught(&mut self, text: &str) {
+        self.bullets.clear();
+        self.shake = 1.0;
+        self.phase = msg(text, After::Menu);
+    }
+
     pub fn is_boss(&self, data: &GameData) -> bool {
         enemy_of(data, self.enemy).is_boss
     }
