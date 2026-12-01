@@ -1632,7 +1632,7 @@ impl Game {
 }
 
 /// When installed (not run from the project folder), keep saves and settings
-/// in %APPDATA%\StarlitHollow, since Program Files isn't writable.
+/// in the player's own data folder, since the install folder isn't writable.
 fn use_user_data_dir() {
     // STARLIT_HOME=<folder> keeps a run's saves and records separate (testing).
     if let Ok(home) = std::env::var("STARLIT_HOME") {
@@ -1644,12 +1644,26 @@ fn use_user_data_dir() {
     if Path::new("Cargo.toml").exists() {
         return;
     }
-    if let Ok(appdata) = std::env::var("APPDATA") {
-        let dir = Path::new(&appdata).join("StarlitHollow");
+    if let Some(dir) = user_data_dir() {
         if std::fs::create_dir_all(&dir).is_ok() {
             let _ = std::env::set_current_dir(&dir);
         }
     }
+}
+
+/// Where an installed copy keeps saves and settings on each system:
+/// Windows %APPDATA%\StarlitHollow, Mac ~/Library/Application Support/StarlitHollow,
+/// Linux $XDG_DATA_HOME/StarlitHollow (usually ~/.local/share/StarlitHollow).
+fn user_data_dir() -> Option<std::path::PathBuf> {
+    let var = |k: &str| std::env::var(k).ok().filter(|v| !v.is_empty()).map(std::path::PathBuf::from);
+    let base = if cfg!(windows) {
+        var("APPDATA")?
+    } else if cfg!(target_os = "macos") {
+        var("HOME")?.join("Library").join("Application Support")
+    } else {
+        var("XDG_DATA_HOME").or_else(|| var("HOME").map(|h| h.join(".local").join("share")))?
+    };
+    Some(base.join("StarlitHollow"))
 }
 
 /// Launched from a shortcut, Windows gives the game its own console window.

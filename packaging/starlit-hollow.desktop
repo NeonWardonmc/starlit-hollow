@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Starlit Hollow
+Comment=A lantern-lit adventure (beta - unreleased)
+Exec=starlit-hollow
+Icon=starlit-hollow
+Terminal=false
+Categories=Game;RolePlaying;

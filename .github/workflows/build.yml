@@ -1,8 +1,10 @@
-# Builds and tests on every push. Pushing a tag like v0.5.0 also builds the
-# .msi and setup .exe and publishes them as a GitHub pre-release.
+# Builds, tests and packages Starlit Hollow for Windows, Linux and Mac on
+# every push. For a version tag (v1.2.3), or when run by hand with a tag, the
+# packages are attached to that GitHub release (created if it doesn't exist).
 #
-# The private build values (code seeds and admin password hash) come from the
-# repository secret SECRET_TXT, which holds the contents of secret.txt.
+# Release builds need the repository secret SECRET_TXT (the contents of
+# secret.txt: the code seeds and admin password hash). Other builds without
+# it get random codes and the "starlit" admin password.
 name: build
 
 on:
@@ -11,61 +13,107 @@ on:
     tags: ["v*"]
   pull_request:
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to attach the packages to (e.g. v0.7.0)"
+        required: true
 
 permissions:
   contents: write
 
+env:
+  RELEASE_TAG: ${{ github.event.inputs.tag || (startsWith(github.ref, 'refs/tags/v') && github.ref_name) || '' }}
+
 jobs:
   build:
-    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            name: windows
+          - os: ubuntu-22.04
+            name: linux
+          - os: macos-14
+            name: mac
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
 
       - name: Set up Rust
+        shell: bash
         run: rustup toolchain install stable --profile minimal && rustup default stable
 
+      - name: Install Linux libraries
+        if: matrix.name == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libasound2-dev libudev-dev libx11-dev libxi-dev libxcursor-dev \
+            libxrandr-dev libxkbcommon-dev libwayland-dev libgl1-mesa-dev
+
       - name: Write secret.txt
-        shell: pwsh
+        shell: bash
         env:
           SECRET_TXT: ${{ secrets.SECRET_TXT }}
         run: |
-          if ($env:SECRET_TXT) {
-            [IO.File]::WriteAllText("$PWD\secret.txt", $env:SECRET_TXT)
-            Write-Host "Using secret.txt from the SECRET_TXT repository secret."
-          } elseif ($env:GITHUB_REF -like "refs/tags/*") {
-            throw "The SECRET_TXT repository secret is missing, so a release would get the wrong codes and password."
-          } else {
-            Write-Host "No SECRET_TXT secret: this test build gets random codes."
-          }
+          if [ -n "$SECRET_TXT" ]; then
+            printf '%s' "$SECRET_TXT" > secret.txt
+            echo "Using secret.txt from the SECRET_TXT repository secret."
+          elif [ -n "$RELEASE_TAG" ]; then
+            echo "::error::The SECRET_TXT repository secret is missing, so a release would get the wrong codes and password."
+            exit 1
+          else
+            echo "No SECRET_TXT secret: this test build gets random codes."
+          fi
 
       - name: Test
+        shell: bash
         run: cargo test --release --target-dir target/installer
 
-      - name: Install installer tools
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Package (Windows installers)
+        if: matrix.name == 'windows'
         shell: pwsh
         run: |
           dotnet tool install --global wix --version 5.0.2 --add-source https://api.nuget.org/v3/index.json
           if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+          ./build-installers.ps1
 
-      - name: Build installers
-        if: startsWith(github.ref, 'refs/tags/v')
-        shell: pwsh
-        run: ./build-installers.ps1
+      - name: Package (Linux)
+        if: matrix.name == 'linux'
+        run: bash packaging/package-linux.sh
 
-      - name: Publish release
-        if: startsWith(github.ref, 'refs/tags/v')
-        shell: pwsh
+      - name: Package (Mac)
+        if: matrix.name == 'mac'
+        run: bash packaging/package-mac.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: starlit-hollow-${{ matrix.name }}
+          path: |
+            dist/*.msi
+            dist/*.exe
+            dist/*.tar.gz
+            dist/*.zip
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: github.event.inputs.tag != '' || startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: packages
+          merge-multiple: true
+      - name: Attach to the release
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
-          $tag = "${{ github.ref_name }}"
-          $files = Get-ChildItem dist -Include *.msi, *.exe -Recurse | ForEach-Object { $_.FullName }
-          gh release create $tag @files --prerelease --title "Starlit Hollow $($tag.TrimStart('v')) (beta - unreleased)" --generate-notes
-
-      - name: Keep the installers
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: actions/upload-artifact@v4
-        with:
-          name: installers
-          path: dist/*
+          ls -la packages
+          if ! gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release create "$RELEASE_TAG" --prerelease --title "Starlit Hollow ${RELEASE_TAG#v} (beta - unreleased)" --generate-notes
+          fi
+          gh release upload "$RELEASE_TAG" packages/* --clobber

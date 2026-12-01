@@ -1,5 +1,6 @@
 //! Checks GitHub once at launch for a newer release (can be turned off in
-//! settings). Uses Windows' built-in curl, so no extra libraries. Nothing
+//! settings). Uses the system's curl (built into Windows 10+, Mac and most
+//! Linux systems), so no extra libraries. Nothing
 //! about the player is sent; it only reads the public release list.
 
 use std::sync::mpsc::{channel, Receiver};
@@ -69,7 +70,13 @@ impl Checker {
 
 /// Opens the releases page in the default browser.
 pub fn open_download_page() {
-    let _ = command("cmd").args(["/c", "start", "", RELEASES_URL]).spawn();
+    let _ = if cfg!(windows) {
+        command("cmd").args(["/c", "start", "", RELEASES_URL]).spawn()
+    } else if cfg!(target_os = "macos") {
+        command("open").arg(RELEASES_URL).spawn()
+    } else {
+        command("xdg-open").arg(RELEASES_URL).spawn()
+    };
 }
 
 #[cfg(test)]
