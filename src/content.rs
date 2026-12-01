@@ -841,6 +841,11 @@ pub fn generate(d: &mut GameData, handmade: Vec<RoomCfg>) {
         underworld: true,
     });
 
+    // Samiel waits in the hall before the Warden (only on a violent run).
+    let samiel = d.enemies.len();
+    d.enemies.push(crate::story::samiel());
+    d.rooms[ROOM_COUNT - 1].encounters.push(EncounterCfg { x: 3, y: 10, enemy: samiel });
+
     d.story = crate::story::beats();
     d.endings = crate::story::endings();
 }
@@ -985,6 +990,7 @@ fn make_super(a: usize) -> EnemyCfg {
         status: 0,
         survive_turns: 0,
         demon: false,
+        samiel: false,
     }
 }
 
@@ -1049,6 +1055,7 @@ fn make_boss(a: usize) -> EnemyCfg {
         status: 0,
         survive_turns: 0,
         demon: false,
+        samiel: false,
     }
 }
 
@@ -1076,7 +1083,9 @@ mod tests {
         assert!(!d.rooms[110].map.iter().any(|l| l.contains('<')), "no way back up");
         let names: HashSet<_> = d.enemies.iter().map(|e| &e.name).collect();
         assert_eq!(names.len(), d.enemies.len(), "enemy names must be unique");
-        assert_eq!(d.enemies.iter().filter(|e| e.is_boss && !e.superboss && !e.demon).count(), 10);
+        assert_eq!(d.enemies.iter().filter(|e| e.is_boss && !e.superboss && !e.demon && !e.samiel).count(), 10);
+        assert_eq!(d.enemies.iter().filter(|e| e.samiel).count(), 1);
+        assert!(d.rooms[99].encounters.iter().any(|e| d.enemies[e.enemy].samiel), "Samiel guards the hall");
         assert_eq!(d.enemies.iter().filter(|e| e.superboss).count(), 10);
         assert_eq!(d.enemies.iter().filter(|e| e.ends_game).count(), 1);
         assert_eq!(d.items.len(), 47);

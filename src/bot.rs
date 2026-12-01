@@ -126,6 +126,9 @@ impl Bot {
             Scene::Ending => self.confirm(),
             Scene::Battle(b) => {
                 let v = b.bot_view(&g.data);
+                if v.turn != self.seen.0 && g.data.enemies.get(b.enemy).is_some_and(|e| e.samiel) {
+                    log(&format!("    after attack {}: HP {:.0}", v.turn, g.run.hp));
+                }
                 self.seen = (v.turn, v.enemy_hp);
                 self.battle(g, &v)
             }
@@ -180,6 +183,9 @@ impl Bot {
             }
             "world" if self.in_battle => {
                 self.in_battle = false;
+                if self.seen.0 >= 5 {
+                    log(&format!("  long battle over: {} enemy turns, HP {:.0}/{:.0}", self.seen.0, r.hp, r.max_hp(&g.data)));
+                }
             }
             _ => {}
         }
@@ -348,7 +354,7 @@ impl Bot {
             // creatures wander, so steer around where they are right now
             for (i, e) in room.encounters.iter().enumerate() {
                 let at = tile_of(g.enc_pos(i));
-                if !g.run.cleared.contains(&(g.run.room, i)) && !targets.contains(&(e.x, e.y)) {
+                if !g.enc_gone(i) && !targets.contains(&(e.x, e.y)) {
                     blocked.insert(at);
                     for (dx, dy) in [(1, 0), (-1, 0), (0, 1), (0, -1)] {
                         if !targets.contains(&(at.0 + dx, at.1 + dy)) && (at.0 + dx, at.1 + dy) != from {
@@ -540,15 +546,24 @@ fn dodge(v: &BattleView) -> Vec2 {
             p.x = p.x.clamp(b.x + m, b.x + b.w - m);
             p.y = p.y.clamp(b.y + m, b.y + b.h - m);
             for bl in &v.bullets {
+                // blue bones can't hurt a spark that holds still
+                if bl.blue && c == Vec2::ZERO {
+                    continue;
+                }
                 let mut vel = bl.vel;
                 if bl.curve != 0.0 {
                     vel = Vec2::from_angle(bl.curve * t * 0.5).rotate(vel);
                 }
                 let bp = bl.pos + vel * t;
                 let clear = if bl.round {
+                    // a lantern's warning line can be crossed until it fires
+                    if bl.delay - t > 0.15 {
+                        continue;
+                    }
                     bp.distance(p) - bl.size.x - v.soul_r
                 } else {
-                    if bl.delay - t > 0.08 {
+                    // react to a warning as soon as it shows, like a player would
+                    if bl.delay - t > 0.6 {
                         continue;
                     }
                     let dx = (bp.x - p.x).max(0.0).max(p.x - (bp.x + bl.size.x));

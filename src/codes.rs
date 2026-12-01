@@ -273,13 +273,20 @@ pub fn is_gate_code(typed: &str) -> bool {
     hashed(typed, "starlit-hollow/underworld-gate/v1") == GATE_HASH
 }
 
+/// The private code that starts a fight with Samiel, anywhere, any run.
+const SAMIEL_HASH: &str = "bcaca17031cbf1024cb001769ae5c01faa3eaa068503d4cdd83d7c978e11f3a1";
+
+pub fn is_samiel_code(typed: &str) -> bool {
+    hashed(typed, "starlit-hollow/samiel/v1") == SAMIEL_HASH
+}
+
 pub fn is_demon_code(typed: &str) -> bool {
     hashed(typed, "starlit-hollow/demon-king/v1") == DEMON_HASH
 }
 
 /// Enemy index of the n-th boss: area bosses in order, then the final boss.
 pub fn boss_index(n: usize, d: &GameData) -> Option<usize> {
-    let bosses = |last: bool| d.enemies.iter().enumerate().filter(move |(_, e)| e.is_boss && !e.superboss && !e.abyss && e.ends_game == last);
+    let bosses = |last: bool| d.enemies.iter().enumerate().filter(move |(_, e)| e.is_boss && !e.superboss && !e.abyss && !e.samiel && e.ends_game == last);
     bosses(false).chain(bosses(true)).map(|(i, _)| i).nth(n)
 }
 
@@ -393,6 +400,7 @@ mod tests {
         assert!(c.len() > 3000);
         assert_eq!(c.iter().filter(|c| c.perk == Perk::Win).count(), 1);
         assert!(!is_secret("STAR-XW4C") && !is_secret(""));
+        assert!(!is_samiel_code("STAR-XW4C") && !is_samiel_code(""));
         assert_eq!(c[..100].iter().filter(|c| c.perk == Perk::Win).count(), 1);
         let set: std::collections::HashSet<_> = c.iter().map(|c| c.text.clone()).collect();
         assert_eq!(set.len(), c.len());

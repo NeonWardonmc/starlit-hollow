@@ -29,11 +29,11 @@ pub const EFFECTS: [&str; 9] = [
 
 /// Lingering effects some enemies' bullets cause.
 pub const STATUSES: [&str; 3] = ["none", "poison", "slow"];
-pub const SHAPES: [&str; 6] = ["blob", "block", "wisp", "shell", "skeleton", "demon"];
+pub const SHAPES: [&str; 7] = ["blob", "block", "wisp", "shell", "skeleton", "demon", "hooded"];
 
 /// Bump when the built-in world changes; older game.json files then get the
 /// new rooms, enemies, items and story automatically (other settings kept).
-pub const CONTENT_VERSION: u32 = 4;
+pub const CONTENT_VERSION: u32 = 6;
 
 // ---------------------------------------------------------------- config ---
 
@@ -151,6 +151,8 @@ pub struct EnemyCfg {
     pub survive_turns: u32,
     /// The Demon King of the Underworld.
     pub demon: bool,
+    /// Samiel, the Tallykeeper: dodges, poisons with Rot, bends the rules.
+    pub samiel: bool,
     /// If set, the enemy cycles through these patterns turn by turn.
     pub patterns: Vec<usize>,
     pub acts: Vec<ActCfg>,
@@ -186,6 +188,7 @@ impl Default for EnemyCfg {
             status: 0,
             survive_turns: 0,
             demon: false,
+            samiel: false,
             patterns: vec![],
             acts: vec![act("Poke", "You poke {name}. It giggles.", 50.0)],
             intro: vec![],
@@ -574,18 +577,18 @@ impl Default for GameData {
                 floor_color: [0.09, 0.06, 0.11],
                 map: rows(&[
                     "####################",
-                    "#TT......##......TT#",
-                    "#T................T#",
-                    "#...#..........#...#",
-                    "#..................#",
-                    "#...#..........#...#",
-                    "#..................#",
-                    "#...#..........#...#",
-                    "#..................#",
-                    "#.S................#",
+                    "#TT#.....##......TT#",
+                    "#T.#..............T#",
+                    "#..#...........#...#",
+                    "#..#...............#",
+                    "#..##..........#...#",
+                    "#..#...............#",
+                    "#..##..........#...#",
+                    "#..#...............#",
+                    "#.S#...............#",
                     "<P.................#",
-                    "#..................#",
-                    "#TT..............TT#",
+                    "#..#...............#",
+                    "#TT#.............TT#",
                     "####################",
                 ]),
                 npcs: vec![NpcCfg {

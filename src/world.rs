@@ -237,12 +237,26 @@ impl Game {
         })
     }
 
+    /// Encounter `i` of the current room is beaten, spared, or not here this
+    /// run (Samiel only waits for a star that has spared no one).
+    pub fn enc_gone(&self, i: usize) -> bool {
+        if self.run.cleared.contains(&(self.run.room, i)) {
+            return true;
+        }
+        let samiel = self
+            .room()
+            .and_then(|r| r.encounters.get(i))
+            .and_then(|e| self.data.enemies.get(e.enemy))
+            .is_some_and(|e| e.samiel);
+        samiel && !crate::story::samiel_waits(&self.run)
+    }
+
     /// A boss in this room that hasn't been beaten or spared yet.
     pub fn boss_here(&self) -> Option<usize> {
         let room = self.room()?;
         room.encounters.iter().enumerate().find_map(|(i, e)| {
             let boss = self.data.enemies.get(e.enemy).is_some_and(|en| en.is_boss);
-            (boss && !self.run.cleared.contains(&(self.run.room, i))).then_some(e.enemy)
+            (boss && !self.enc_gone(i)).then_some(e.enemy)
         })
     }
 
@@ -384,7 +398,7 @@ impl Game {
                 }
             }
             for (i, enc) in room.encounters.iter().enumerate() {
-                if self.run.cleared.contains(&(self.run.room, i)) || self.ignore_enc == Some((self.run.room, i)) {
+                if self.enc_gone(i) || self.ignore_enc == Some((self.run.room, i)) {
                     continue;
                 }
                 if np.distance(self.enc_pos(i)) < 26.0 {
@@ -742,7 +756,7 @@ impl Game {
         let ppos = vec2(self.run.x, self.run.y);
 
         for (i, enc) in room.encounters.iter().enumerate() {
-            if self.run.cleared.contains(&(self.run.room, i)) {
+            if self.enc_gone(i) {
                 continue;
             }
             if let Some(e) = self.data.enemies.get(enc.enemy) {

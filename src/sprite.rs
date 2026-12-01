@@ -233,6 +233,44 @@ pub fn draw_enemy(cv: &mut impl Canvas, e: &EnemyCfg, c: Vec2, t: f32, scale: f3
             }
             return;
         }
+        // hooded: Samiel, a tall pale cloak with a tally-marked staff
+        6 => {
+            let cloak = if flash { WHITE } else { [base[0], base[1], base[2], 1.0] };
+            let fold = shade(base, 0.7);
+            let void = [0.04, 0.04, 0.07, 1.0];
+            let sway = (t * 1.2).sin() * r * 0.05;
+            // the staff, leaning against him, notched all the way down
+            let top_s = c + vec2(r * 0.85 + sway, -r * 1.35);
+            let bot_s = c + vec2(r * 1.0, r * 1.4);
+            cv.line(top_s, bot_s, th(4.0), [0.45, 0.38, 0.3, 1.0]);
+            for k in 0..9 {
+                let p = top_s + (bot_s - top_s) * (0.12 + k as f32 * 0.09);
+                let glow = 0.5 + 0.5 * ((t * 2.0 - k as f32 * 0.6).sin() * 0.5 + 0.5);
+                cv.line(p + vec2(-r * 0.09, 0.0), p + vec2(r * 0.09, -r * 0.03), th(1.5), [0.75, 0.85, 1.0, glow]);
+            }
+            // the cloak, ragged at the hem
+            cv.tri(c + vec2(sway, -r * 1.2), c + vec2(-r * 0.95, r * 1.35), c + vec2(r * 0.95, r * 1.35), cloak);
+            cv.tri(c + vec2(sway, -r * 0.5), c + vec2(-r * 0.4, r * 1.35), c + vec2(r * 0.4, r * 1.35), fold);
+            for k in 0..6 {
+                let x = c.x - r * 0.95 + k as f32 * r * 0.38;
+                cv.tri(vec2(x, c.y + r * 1.3), vec2(x + r * 0.38, c.y + r * 1.3), vec2(x + r * 0.19, c.y + r * (1.5 + 0.08 * (t * 3.0 + k as f32).sin())), cloak);
+            }
+            // a hand on the staff
+            cv.circle(c + vec2(r * 0.88, r * 0.05), r * 0.11, [0.85, 0.85, 0.9, 1.0]);
+            // the hood: deep and dark, with two pinpoint lights
+            let head = c + vec2(sway, -r * 0.85);
+            cv.circle(head, r * 0.5, cloak);
+            cv.ellipse(head + vec2(0.0, r * 0.08), r * 0.33, r * 0.36, void);
+            let blink = (t * 0.5).rem_euclid(5.0) < 0.12;
+            if !blink {
+                for sx in [-1.0f32, 1.0] {
+                    let e = head + vec2(sx * r * 0.13, r * 0.02);
+                    cv.circle(e, r * 0.07, [0.6, 0.8, 1.0, 0.35]);
+                    cv.circle(e, r * 0.035, WHITE);
+                }
+            }
+            return;
+        }
         // blob: round body ringed with bobbles
         _ => {
             for i in 0..spikes * 2 {

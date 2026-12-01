@@ -364,6 +364,19 @@ impl Game {
             self.finish_run(Some(3));
             return;
         }
+        if e.samiel {
+            // no shard and no ending: the count goes on, and so do you
+            if killed {
+                self.unlock("samiel");
+            } else {
+                self.unlock("samiel_sleep");
+            }
+            self.scene = Scene::World;
+            self.fade = 1.0;
+            let lines = if killed { e.after_kill.clone() } else { vec![e.spare_text.clone()] };
+            self.dialogue = Some(Dialogue::scene(lines));
+            return;
+        }
         if e.is_boss && hits == 0 && source.is_some() {
             self.unlock("untouched");
         }
@@ -430,7 +443,7 @@ impl Game {
                 .enemies
                 .iter()
                 .enumerate()
-                .filter(|(_, e)| e.is_boss && !e.superboss && !e.ends_game && !e.abyss)
+                .filter(|(_, e)| e.is_boss && !e.superboss && !e.ends_game && !e.abyss && !e.samiel)
                 .map(|(i, _)| i)
                 .collect();
             for (n, i) in area_bosses.iter().enumerate().take(story::BOSS_EPILOGUE.len()) {
@@ -751,6 +764,7 @@ impl Game {
             Scene::World => audio::Track::Area(self.run.room / 10),
             Scene::Battle(b) => match self.data.enemies.get(b.enemy) {
                 Some(e) if e.demon => audio::Track::DemonKing,
+                Some(e) if e.samiel => audio::Track::Samiel,
                 Some(e) if e.abyss => audio::Track::Marrow,
                 Some(e) if e.ends_game => audio::Track::Final,
                 Some(e) if e.superboss => audio::Track::Superboss,
@@ -1511,6 +1525,20 @@ impl Game {
             }
             return;
         }
+        if codes::is_samiel_code(typed) {
+            // older game data might not have Samiel yet: bring him in
+            if !self.data.enemies.iter().any(|e| e.samiel) {
+                self.data.refresh_content();
+                let _ = self.data.save();
+                self.link.send_data = true;
+            }
+            if let Some(i) = self.data.enemies.iter().position(|e| e.samiel) {
+                audio::sfx(audio::Sfx::Encounter);
+                self.toast("Somebody's keeping count...");
+                self.begin(Pending::Battle(i, None));
+            }
+            return;
+        }
         if codes::is_key_code(typed) {
             self.run.key_guaranteed = true;
             audio::sfx(audio::Sfx::Encounter);
@@ -1761,6 +1789,24 @@ async fn game_main() {
         let idx = story::abyss_index(&mut g.data);
         g.begin_watched_fight(idx, None, false);
         g.cheats.one_hit = true;
+    }
+    // `--samiel` starts Samiel's fight at LV 20 (development builds only).
+    #[cfg(debug_assertions)]
+    if args.iter().any(|a| a == "--samiel") {
+        g.new_game();
+        g.dialogue = None;
+        codes::apply(codes::Perk::MaxLevel, &mut g.run, &g.data);
+        if let Some(i) = g.data.enemies.iter().position(|e| e.samiel) {
+            g.start_battle(i, None);
+        }
+        // `--god` too: watch the whole fight without dying
+        g.cheats.god = args.iter().any(|a| a == "--god");
+        // `--samiel-turn N` skips ahead to his N-th attack
+        if let Some(n) = args.iter().position(|a| a == "--samiel-turn").and_then(|i| args.get(i + 1)).and_then(|s| s.parse().ok()) {
+            if let Scene::Battle(b) = &mut g.scene {
+                b.skip_to_turn(n);
+            }
+        }
     }
     #[cfg(debug_assertions)]
     if args.iter().any(|a| a == "--abyss") {

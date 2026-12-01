@@ -343,6 +343,7 @@ pub fn abyss_boss() -> EnemyCfg {
         status: 0,
         survive_turns: 100,
         demon: false,
+        samiel: false,
     }
 }
 
@@ -675,6 +676,7 @@ pub fn demon_king() -> EnemyCfg {
         status: 1,
         survive_turns: 1000,
         demon: true,
+        samiel: false,
     }
 }
 
@@ -691,3 +693,141 @@ pub fn underworld_ending() -> EndingCfg {
         ]),
     }
 }
+
+// -------------------------------------------------------------------- Samiel ---
+
+/// Samiel waits in the hall before the Warden, but only for a star that has
+/// put out lights and spared none.
+pub fn samiel_waits(run: &RunState) -> bool {
+    run.spared == 0 && run.killed >= 15
+}
+
+/// Samiel, the Tallykeeper. One HP, and he has never once needed more.
+pub fn samiel() -> EnemyCfg {
+    let act = |n: &str, t: &str| ActCfg { name: n.into(), text: t.into(), mercy: 0.0 };
+    let l = |v: &[&str]| v.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+    EnemyCfg {
+        name: "Samiel".into(),
+        flavor: "Samiel leans on his tally-staff. ATK 100. DEF 100. 1 HP. He's never needed a second one.".into(),
+        spare_text: "You walk past the sleeping Tallykeeper.".into(),
+        max_hp: 1.0,
+        atk: 100.0,
+        def: 100.0,
+        mercy_needed: f32::MAX,
+        color: [0.78, 0.8, 0.9],
+        size: 46.0,
+        shape: 6,
+        pattern: 0,
+        patterns: vec![],
+        bullet_speed: 1.0,
+        bullet_rate: 1.0,
+        xp: 300.0,
+        gold: 0.0,
+        is_boss: true,
+        ends_game: false,
+        abyss: false,
+        acts: vec![
+            act("Count", "You try to count the marks on his staff. You lose track somewhere past forty."),
+            act("Stare", "You stare at Samiel. Samiel stares back. He is much better at it."),
+            act("Joke", "You tell a joke. Samiel snorts. \"...Okay, that one was decent. Still no.\""),
+        ],
+        intro: l(&[
+            "[Samiel] Hey. Little star. Hold up a second.",
+            "[Samiel] I keep the tally down here. Every light that goes out, I carve a mark.",
+            "[Samiel] My staff used to be smooth, you know. Then you came along.",
+            "[Samiel] The Warden's too tired to stop you. Somebody's gotta try. Guess it's me.",
+            "[Samiel] I've been saving up, by the way. Every mark made me a little stronger. A hundred times stronger, give or take.",
+            "[Samiel] One point of life. That's all I've got. Think you can land a single hit?",
+            "[Samiel] ...Yeah. Me neither.",
+        ]),
+        after_spare: vec![],
+        after_kill: l(&[
+            "[Samiel] ...Huh. So that's what it feels like. Being a mark.",
+            "[Samiel] Don't worry about the tally. Somebody else will pick it up.",
+            "[Samiel] ...They always do.",
+            "The staff falls and rolls to your feet. Every mark on it is still glowing.",
+        ]),
+        superboss: false,
+        music: -1,
+        status: 0,
+        survive_turns: 0,
+        demon: false,
+        samiel: true,
+    }
+}
+
+/// What Samiel says after your move, before each of his attacks.
+pub const SAMIEL_LINES: [&str; 49] = [
+    "[Samiel] Let's skip the warm-up.",
+    "[Samiel] Huh. Still shining. Most of them are dim by now.",
+    "[Samiel] Blue ones only hurt if you move. Stand still. You're good at standing over things.",
+    "[Samiel] These are my lanterns. They don't light much. Mostly they burn.",
+    "[Samiel] You know what's heavy? Counting. Let me show you heavy.",
+    "[Samiel] It's raining. Down here it's always raining something.",
+    "[Samiel] Keep the beat, star. Move. Stop. Move.",
+    "[Samiel] Every mark on my staff had a name. You didn't ask any of them.",
+    "[Samiel] Round and round. Like the count.",
+    "[Samiel] Here's a thought: what if you just... stopped?",
+    "[Samiel] That was the warm-up, by the way. Now the real list.",
+    "[Samiel] Two walls. One star. Simple math.",
+    "[Samiel] Watch the floor. Watch the ceiling. Watch everything.",
+    "[Samiel] Sideways now. Keep up.",
+    "[Samiel] Blue and white, all mixed up. Good luck sorting it.",
+    "[Samiel] Stay in your lane. You're good at lanes. You walked one straight through everybody.",
+    "[Samiel] The box is getting smaller. Or you are.",
+    "[Samiel] A little fan mail from my staff.",
+    "[Samiel] These ones bounce. Like your excuses.",
+    "[Samiel] Wobbly. Like your aim when it mattered.",
+    "[Samiel] From the corners. There's no corner you can hide in.",
+    "[Samiel] Closing in. Feels familiar? It's how they felt.",
+    "[Samiel] Down you go. And up comes the rain.",
+    "[Samiel] Two lanterns, both turning. Pick a direction.",
+    "[Samiel] Floors falling on you. Watch for the gap.",
+    "[Samiel] ...Yeah. Didn't think so.",
+    "[Samiel] Mind the buttons, by the way. They're mine now.",
+    "[Samiel] Hunting you now. Like you hunted them.",
+    "[Samiel] Blue flood. Don't flinch.",
+    "[Samiel] A grid. You're a dot on it. Same as everyone.",
+    "[Samiel] Five lanterns. One for every hundred marks.",
+    "[Samiel] Wall. Other wall. Wall. Other wall.",
+    "[Samiel] A ring, just for you. It follows you around. Like guilt.",
+    "[Samiel] Stairs. You won't be climbing these.",
+    "[Samiel] Spin. Spin. Spin.",
+    "[Samiel] No warning this time. You didn't give them one either.",
+    "[Samiel] Two channels. Only one of you.",
+    "[Samiel] Sideways rain. Down here, even the weather's mad at you.",
+    "[Samiel] Left to right. Right to left. Like reading a list of names.",
+    "[Samiel] Blue one way, white the other. Think fast.",
+    "[Samiel] Honestly? Even I don't know what's coming next.",
+    "[Samiel] Still here. Heh. I'd be impressed if I weren't so tired.",
+    "[Samiel] I used to sleep twenty hours a day. You're cutting into that.",
+    "[Samiel] The Warden counts stars. I count the ones that go out. Guess which job is busier.",
+    "[Samiel] Ever wonder who keeps count of the counters?",
+    "[Samiel] Okay. I'm actually trying now. Like, really trying.",
+    "[Samiel] Almost done. Almost.",
+    "[Samiel] I'll level with you. My arms are getting heavy.",
+    "[Samiel] Alright. Here it comes. Everything I've got. All of it.",
+];
+
+/// Samiel's offer, shown at the start of the mercy turn.
+pub const SAMIEL_OFFER: &str = "[Samiel] ...Look. I'm tired. You're tired. Let's call it here.
+Spare me, and I'll let you walk on through. Promise.";
+
+/// The turn Samiel offers his false mercy.
+pub const SAMIEL_MERCY_TURN: u32 = 25;
+/// From this turn on, bones cover your menu buttons.
+pub const SAMIEL_MENU_TURN: u32 = 26;
+/// The final attack; the turn after it is the endless "last verse".
+pub const SAMIEL_FINAL_TURN: u32 = 48;
+
+/// Said, one by one, while Samiel refuses to end his turn.
+pub const SAMIEL_STALL: [&str; 8] = [
+    "Here it comes. My last verse.",
+    "...",
+    "Notice anything? You're not getting a turn.",
+    "If I never finish my turn, you never finish yours.",
+    "So we just... stay here. Forever. Fine by me.",
+    "...",
+    "...I'm gonna close my eyes for a sec. Don't go anywhere.",
+    "...zzz...",
+];

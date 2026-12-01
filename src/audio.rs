@@ -26,15 +26,16 @@ pub enum Track {
     Superboss,
     Underworld,
     DemonKing,
+    Samiel,
 }
 
 /// Names for the admin panel's music picker, by track number.
-pub const TRACK_NAMES: [&str; 29] = [
+pub const TRACK_NAMES: [&str; 30] = [
     "Title", "Mossfall Cave", "Glasswater Bridge", "Emberroot Tunnels", "Whispering Archives", "Frostlight Grotto",
     "Lumen Gardens", "Clockwork Depths", "Duskmire Marsh", "Starfall Crater", "The Hollow Spire", "Battle", "Boss",
     "Final boss", "Ending", "Game over", "Old Mother Moss", "The Tidecaller", "Cinder King Kol", "The Archivist",
     "Rimeheart", "Queen Thistle", "Grand Mainspring", "Bogfather Grum", "Nova", "Marrow", "Superboss",
-    "The Underworld", "The Demon King",
+    "The Underworld", "The Demon King", "Samiel",
 ];
 
 impl Track {
@@ -51,7 +52,8 @@ impl Track {
             25 => Track::Marrow,
             26 => Track::Superboss,
             27 => Track::Underworld,
-            _ => Track::DemonKing,
+            28 => Track::DemonKing,
+            _ => Track::Samiel,
         }
     }
 
@@ -69,11 +71,12 @@ impl Track {
             Track::Superboss => 26,
             Track::Underworld => 27,
             Track::DemonKing => 28,
+            Track::Samiel => 29,
         }
     }
 }
 
-const TRACK_COUNT: usize = 29;
+const TRACK_COUNT: usize = 30;
 
 #[derive(Clone, Copy)]
 pub enum Sfx {
@@ -405,7 +408,9 @@ fn style(i: usize) -> Style {
         26 => s(166.0, 49, MINOR, [0, 6, 3, 1], 3, true, Wave::Square(0.25), 0.7),
         // the Underworld: slow and low; the Demon King: as fast and harsh as it gets
         27 => s(64.0, 40, PHRYGIAN, [0, 1, 0, 6], 1, true, Wave::Square(0.5), 0.3),
-        _ => s(188.0, 38, PHRYGIAN, [0, 1, 4, 1], 3, true, Wave::Square(0.5), 0.75),
+        28 => s(188.0, 38, PHRYGIAN, [0, 1, 4, 1], 3, true, Wave::Square(0.5), 0.75),
+        // Samiel: quick, bouncy and a little too relaxed for what's happening
+        _ => s(176.0, 50, DORIAN, [0, 0, 3, 6], 3, true, Wave::Triangle, 0.8),
     }
 }
 
