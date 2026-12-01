@@ -19,11 +19,11 @@ pub fn solid(c: char) -> bool {
     matches!(c, '#' | '~' | 'T' | 'S')
 }
 
-fn tile_center(x: i32, y: i32) -> Vec2 {
+pub fn tile_center(x: i32, y: i32) -> Vec2 {
     vec2(x as f32 * TILE + TILE / 2.0, y as f32 * TILE + TILE / 2.0)
 }
 
-fn tile_of(p: Vec2) -> (i32, i32) {
+pub fn tile_of(p: Vec2) -> (i32, i32) {
     ((p.x / TILE).floor() as i32, (p.y / TILE).floor() as i32)
 }
 
@@ -110,7 +110,7 @@ impl Game {
     }
 
     /// A boss in this room that hasn't been beaten or spared yet.
-    fn boss_here(&self) -> Option<usize> {
+    pub fn boss_here(&self) -> Option<usize> {
         let room = self.room()?;
         room.encounters.iter().enumerate().find_map(|(i, e)| {
             let boss = self.data.enemies.get(e.enemy).is_some_and(|en| en.is_boss);

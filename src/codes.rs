@@ -124,26 +124,36 @@ impl Rng {
     }
 }
 
-pub fn all() -> Vec<Code> {
-    let mut rng = Rng(seed(env!("STARLIT_CODE_SEED")));
-    let mut seen = std::collections::HashSet::new();
-    let win = rng.range(CODE_COUNT);
-    let mut out = Vec::with_capacity(CODE_COUNT);
-    for i in 0..CODE_COUNT {
-        let text = loop {
-            let mut t = format!("{}-", WORDS[rng.range(WORDS.len())]);
-            for _ in 0..4 {
-                t.push(CHARS[rng.range(CHARS.len())] as char);
-            }
-            if seen.insert(t.clone()) {
-                break t;
-            }
-        };
-        let v = rng.range(10) as f32; // 0..9 strength
-        let perk = if i == win {
-            Perk::Win
-        } else {
-            match i % 12 {
+/// How many extra random-perk codes come after the "everything" set.
+pub const BONUS_COUNT: usize = 3000;
+
+/// Whether code `i` is one of the random-perk codes (not a named one).
+pub fn is_random(i: usize) -> bool {
+    i < CODE_COUNT || i >= CODE_COUNT + everything().len()
+}
+
+/// Every code, built once and then reused.
+pub fn all() -> &'static [Code] {
+    static ALL: std::sync::OnceLock<Vec<Code>> = std::sync::OnceLock::new();
+    ALL.get_or_init(build)
+}
+
+fn new_text(rng: &mut Rng, seen: &mut std::collections::HashSet<String>) -> String {
+    loop {
+        let mut t = format!("{}-", WORDS[rng.range(WORDS.len())]);
+        for _ in 0..4 {
+            t.push(CHARS[rng.range(CHARS.len())] as char);
+        }
+        if seen.insert(t.clone()) {
+            return t;
+        }
+    }
+}
+
+/// A random perk; `i` picks the kind so every kind shows up evenly.
+fn random_perk(i: usize, rng: &mut Rng) -> Perk {
+    let v = rng.range(10) as f32; // 0..9 strength
+    match i % 12 {
                 0 => Perk::Gold(50.0 + v * 50.0),
                 1 => Perk::Xp(30.0 + v * 30.0),
                 2 => Perk::Item(10 + rng.range(10)), // a weapon
@@ -168,7 +178,23 @@ pub fn all() -> Vec<Code> {
                         Perk::Item(rng.range(10)) // a snack
                     }
                 }
-            }
+    }
+}
+
+fn build() -> Vec<Code> {
+    // The original 100. The random calls happen in exactly the old order, so
+    // these codes never change.
+    let mut rng = Rng(seed(env!("STARLIT_CODE_SEED")));
+    let mut seen = std::collections::HashSet::new();
+    let win = rng.range(CODE_COUNT);
+    let mut out = Vec::with_capacity(CODE_COUNT + 100 + BONUS_COUNT);
+    for i in 0..CODE_COUNT {
+        let text = new_text(&mut rng, &mut seen);
+        let perk = if i == win {
+            rng.range(10); // keep the sequence identical to the original
+            Perk::Win
+        } else {
+            random_perk(i, &mut rng)
         };
         out.push(Code { text, perk });
     }
@@ -176,18 +202,29 @@ pub fn all() -> Vec<Code> {
     // Codes for everything, from their own seed so the first 100 never change.
     let mut rng = Rng(seed(env!("STARLIT_EXTRA_SEED")));
     for perk in everything() {
-        let text = loop {
-            let mut t = format!("{}-", WORDS[rng.range(WORDS.len())]);
-            for _ in 0..4 {
-                t.push(CHARS[rng.range(CHARS.len())] as char);
-            }
-            if seen.insert(t.clone()) {
-                break t;
-            }
-        };
+        let text = new_text(&mut rng, &mut seen);
+        out.push(Code { text, perk });
+    }
+
+    // Thousands more random-perk codes, from a third seed.
+    let mut rng = Rng(seed(env!("STARLIT_CODE_SEED")) ^ 0xB0B0_5EED_0000_0001 | 1);
+    for i in 0..BONUS_COUNT {
+        let text = new_text(&mut rng, &mut seen);
+        let perk = random_perk(i, &mut rng);
         out.push(Code { text, perk });
     }
     out
+}
+
+/// The secret ending's code. Only its hash is stored, so it can't be read
+/// from the source or the program. Spaces and letter case don't matter.
+const SECRET_HASH: &str = "01b5c01288835394da6ec03d5d72c522e7f322b519b397889841890b566ea889";
+
+pub fn is_secret(typed: &str) -> bool {
+    use sha2::{Digest, Sha256};
+    let n: String = typed.split_whitespace().collect::<String>().to_uppercase();
+    let h = Sha256::digest(format!("starlit-hollow/secret-ending/v1:{n}"));
+    h.iter().map(|b| format!("{b:02x}")).collect::<String>() == SECRET_HASH
 }
 
 /// Enemy index of the n-th boss: area bosses in order, then the final boss.
@@ -302,7 +339,10 @@ mod tests {
     #[test]
     fn hundred_unique_codes_one_win() {
         let c = all();
-        assert_eq!(c.len(), 100 + everything().len());
+        assert_eq!(c.len(), 100 + everything().len() + BONUS_COUNT);
+        assert!(c.len() > 3000);
+        assert_eq!(c.iter().filter(|c| c.perk == Perk::Win).count(), 1);
+        assert!(!is_secret("STAR-XW4C") && !is_secret(""));
         assert_eq!(c[..100].iter().filter(|c| c.perk == Perk::Win).count(), 1);
         let set: std::collections::HashSet<_> = c.iter().map(|c| c.text.clone()).collect();
         assert_eq!(set.len(), c.len());

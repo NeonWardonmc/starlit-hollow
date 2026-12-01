@@ -706,7 +706,7 @@ mod tests {
         assert_eq!(d.enemies.iter().filter(|e| e.is_boss).count(), 10);
         assert_eq!(d.enemies.iter().filter(|e| e.ends_game).count(), 1);
         assert_eq!(d.items.len(), 30);
-        assert_eq!(d.endings.len(), 3);
+        assert_eq!(d.endings.len(), 4);
         for a in 0..9 {
             let r = &d.rooms[a * 10 + 9];
             assert!(r.encounters.iter().any(|e| d.enemies[e.enemy].is_boss), "area {a} boss room");

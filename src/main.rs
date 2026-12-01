@@ -1,6 +1,7 @@
 mod admin;
 mod audio;
 mod battle;
+mod bot;
 mod codes;
 mod content;
 mod data;
@@ -95,7 +96,12 @@ pub enum EntryKind {
 
 impl Game {
     fn new() -> Self {
-        let (data, err) = GameData::load_or_create();
+        let (mut data, err) = GameData::load_or_create();
+        // Older game.json files don't have the secret ending yet.
+        let built_in = story::endings();
+        while data.endings.len() < built_in.len() {
+            data.endings.push(built_in[data.endings.len()].clone());
+        }
         let run = RunState::new(&data);
         let mut g = Self {
             records: load_json(RECORDS_FILE).unwrap_or_default(),
@@ -244,6 +250,11 @@ impl Game {
             Outcome::Spared { gold } => {
                 self.run.spared += 1;
                 self.run.gold += gold;
+                // kindness makes your light grow too, so peaceful runs level up
+                if self.run.add_xp(e.xp, &self.data) {
+                    self.toast(format!("Your LV increased to {}!", self.run.lv(&self.data)));
+                    audio::sfx(audio::Sfx::LevelUp);
+                }
                 false
             }
         };
@@ -260,6 +271,7 @@ impl Game {
         self.fade = 1.0;
         if e.is_boss && source.is_some() {
             self.run.shards += 1;
+            self.run.hp += 5.0;
             if killed {
                 self.run.bosses_killed += 1;
             } else {
@@ -373,7 +385,7 @@ impl Game {
         self.presence.set(discord::Status { app_id, details, state });
     }
 
-    fn title_options(&self) -> Vec<&'static str> {
+    pub fn title_options(&self) -> Vec<&'static str> {
         let mut v = vec![];
         if Path::new(SAVE_FILE).exists() {
             v.push("Continue");
@@ -547,6 +559,22 @@ impl Game {
         // the sky: stars rising (pacifist: the whole Hollow lights up below)
         let warm = which == 0;
         let dark = which == 2;
+        let secret = which == 3;
+        if secret {
+            // the whole sky, in every color
+            for i in 0..260 {
+                let x = (i as f32 * 61.7) % 800.0;
+                let y = (i as f32 * 37.3 + t * (8.0 + (i % 9) as f32 * 3.0)) % 600.0;
+                let h = (i as f32 * 0.07 + t * 0.2).fract();
+                let (r, g, b) = (
+                    0.6 + 0.4 * (h * 6.28).sin(),
+                    0.6 + 0.4 * (h * 6.28 + 2.1).sin(),
+                    0.6 + 0.4 * (h * 6.28 + 4.2).sin(),
+                );
+                let a = 0.5 + 0.5 * (t * 3.0 + i as f32).sin().abs();
+                draw_spark(vec2(x, y), 1.5 + (i % 4) as f32, Color::new(r, g, b, a));
+            }
+        }
         for i in 0..120 {
             let x = (i as f32 * 131.7) % 800.0;
             let y = 600.0 - ((i as f32 * 53.3 + t * (12.0 + (i % 7) as f32 * 4.0)) % 640.0);
@@ -597,7 +625,8 @@ impl Game {
             center_text("THE END", 420.0, 40, WHITE);
             center_text(&stats, 470.0, 22, LIGHTGRAY);
             let seen: Vec<&str> = self.records.endings.iter().filter_map(|&i| ENDING_NAMES.get(i).copied()).collect();
-            center_text(&format!("Endings found: {} / 3", seen.join(", ")), 505.0, 20, SKYBLUE);
+            let main = self.records.endings.iter().filter(|&&i| i < 3).count();
+            center_text(&format!("Endings found: {} / 3   ({})", main, seen.join(", ")), 505.0, 20, SKYBLUE);
             center_text("Z: return to title", 560.0, 22, GRAY);
         }
     }
@@ -801,10 +830,9 @@ impl Game {
         let kind = *kind;
         while let Some(c) = get_char_pressed() {
             let ok = match kind {
-                EntryKind::Code => c.is_ascii_alphanumeric() || c == '-' || c == ' ',
-                EntryKind::Password => !c.is_control(),
+                EntryKind::Code | EntryKind::Password => !c.is_control(),
             };
-            if ok && text.chars().count() < 40 {
+            if ok && text.chars().count() < 100 {
                 text.push(if kind == EntryKind::Code { c.to_ascii_uppercase() } else { c });
                 audio::sfx(audio::Sfx::Blip);
             }
@@ -846,6 +874,13 @@ impl Game {
     }
 
     fn redeem(&mut self, typed: &str) {
+        if codes::is_secret(typed) {
+            audio::sfx(audio::Sfx::LevelUp);
+            self.dialogue = None;
+            self.close_menus();
+            self.finish_run(Some(3));
+            return;
+        }
         let Some(i) = codes::find(typed) else {
             audio::sfx(audio::Sfx::Deny);
             self.toast("Nothing happens. That isn't a code.");
@@ -923,7 +958,16 @@ impl Game {
         draw_rectangle(field.x, field.y, field.w, field.h, Color::new(0.08, 0.08, 0.14, 1.0));
         draw_rectangle_lines(field.x, field.y, field.w, field.h, 2.0, GRAY);
         let caret = if (self.time * 2.0) as i32 % 2 == 0 { "_" } else { " " };
-        center_text(&format!("{shown}{caret}"), field.y + 34.0, 30, WHITE);
+        // long entries shrink, then scroll so the end stays visible
+        let mut line = format!("{shown}{caret}");
+        let mut size = 30u16;
+        while size > 14 && measure_text(&line, None, size, 1.0).width > field.w - 20.0 {
+            size -= 2;
+        }
+        while line.chars().count() > 1 && measure_text(&line, None, size, 1.0).width > field.w - 20.0 {
+            line.remove(0);
+        }
+        center_text(&line, field.y + 25.0 + size as f32 * 0.35, size, WHITE);
         center_text(hint, r.y + r.h - 24.0, 18, GRAY);
     }
 }
@@ -931,6 +975,13 @@ impl Game {
 /// When installed (not run from the project folder), keep saves and settings
 /// in %APPDATA%\StarlitHollow, since Program Files isn't writable.
 fn use_user_data_dir() {
+    // STARLIT_HOME=<folder> keeps a run's saves and records separate (testing).
+    if let Ok(home) = std::env::var("STARLIT_HOME") {
+        if std::fs::create_dir_all(&home).is_ok() {
+            let _ = std::env::set_current_dir(&home);
+        }
+        return;
+    }
     if Path::new("Cargo.toml").exists() {
         return;
     }
@@ -1015,6 +1066,18 @@ async fn game_main() {
         g.new_game();
         g.start_battle(n, None);
     }
+    // `--autoplay spare|fight [--turbo N]`: the bot plays the whole game.
+    let mut bot = args.iter().position(|a| a == "--autoplay").map(|i| {
+        let mode = if args.get(i + 1).is_some_and(|m| m == "fight") { bot::Mode::Fight } else { bot::Mode::Spare };
+        bot::Bot::new(mode)
+    });
+    let turbo: usize = args
+        .iter()
+        .position(|a| a == "--turbo")
+        .and_then(|i| args.get(i + 1))
+        .and_then(|s| s.parse().ok())
+        .unwrap_or(if bot.is_some() { 10 } else { 1 })
+        .clamp(1, 200);
     loop {
         let dt = get_frame_time().min(1.0 / 20.0);
         pad::update();
@@ -1030,7 +1093,23 @@ async fn game_main() {
         for msg in g.link.poll() {
             g.handle_admin(msg);
         }
-        if g.entry.is_some() {
+        if let Some(b) = &mut bot {
+            // fixed steps so turbo runs behave exactly like normal speed
+            let step = 1.0 / 60.0;
+            for _ in 0..turbo {
+                let input = b.step(&g, step);
+                pad::set_bot(Some(input));
+                g.update(step);
+                if b.done.is_some() {
+                    break;
+                }
+            }
+            pad::set_bot(None);
+            if let Some(ok) = b.done {
+                bot::log(if ok { "RESULT: finished the game" } else { "RESULT: did not finish" });
+                break;
+            }
+        } else if g.entry.is_some() {
             g.time += dt;
             g.update_entry();
         } else if !g.link.paused() {
@@ -1050,7 +1129,11 @@ async fn game_main() {
         }
         g.update_presence();
         audio::music(g.music_track());
-        audio::update(g.data.audio.music_volume, g.data.audio.sfx_volume);
+        if bot.is_some() {
+            audio::update(0.0, 0.0);
+        } else {
+            audio::update(g.data.audio.music_volume, g.data.audio.sfx_volume);
+        }
         if g.quit {
             break;
         }

@@ -263,6 +263,16 @@ pub fn endings() -> Vec<EndingCfg> {
             "Nobody waves goodbye.",
             "You are very bright now. It is very cold up here.",
         ]),
+        // Only reachable with the secret code.
+        e("THE SKY COMES DOWN", &[
+            "You speak the old words. Somewhere far above, something answers.",
+            "The ceiling of the Hollow cracks open. Not into rock, but into stars. Thousands of them, every star that ever fell, looking down.",
+            "[Nova] ...They came back. After all this time, they came back for us.",
+            "[Mote] Is this what you looked like, before you fell? You're all so bright.",
+            "The sky reaches down, and the Hollow rises to meet it. No lantern needed. No one left behind.",
+            "[Lantern Warden] Ten thousand years I kept the light. ...I think I can rest now.",
+            "You are not a fallen star any more. You are the star who came home, and brought everyone with you.",
+        ]),
     ]
 }
 

@@ -102,6 +102,7 @@ pub fn run(port: u16, token: String) {
         pw_again: String::new(),
         code_filter: String::new(),
         code_cat: "All",
+        code_page: 0,
         edit_run: None,
         edit_cheats: None,
         edit_battle: None,
@@ -152,6 +153,7 @@ struct AdminApp {
     pw_again: String,
     code_filter: String,
     code_cat: &'static str,
+    code_page: usize,
     // After a local edit, ignore the game's copy briefly so in-flight
     // snapshots don't snap a slider back.
     edit_run: Option<Instant>,
@@ -776,26 +778,53 @@ impl AdminApp {
                 ui.selectable_value(&mut self.code_cat, cat, cat);
             }
         });
-        let used = &self.snap_meta.run.codes_used;
-        ui.label(format!("{} codes. Used this run: {}", all.len(), used.len()));
-        ui.add_space(6.0);
+        let used = self.snap_meta.run.codes_used.clone();
         let f = self.code_filter.to_lowercase();
-        let red = Color32::from_rgb(255, 120, 120);
-        egui::Grid::new("codes").striped(true).num_columns(4).spacing([16.0, 4.0]).show(ui, |ui| {
-            for (i, c) in all.iter().enumerate() {
-                let random = i < codes::CODE_COUNT;
-                let cat = if random { "Random" } else { c.perk.category() };
+        let cat_of = |i: usize, c: &codes::Code| if codes::is_random(i) { "Random" } else { c.perk.category() };
+        let matches: Vec<usize> = all
+            .iter()
+            .enumerate()
+            .filter(|&(i, c)| {
+                let cat = cat_of(i, c);
                 let shown = match self.code_cat {
                     "All" => true,
-                    "Random" => random,
                     // the game-winning random code also counts as an ending
                     "Ending" => c.perk.category() == "Ending",
-                    k => !random && cat == k,
+                    k => cat == k,
                 };
+                shown
+                    && (f.is_empty()
+                        || c.text.to_lowercase().contains(&f)
+                        || codes::describe(c.perk, data).to_lowercase().contains(&f))
+            })
+            .map(|(i, _)| i)
+            .collect();
+        ui.label(format!(
+            "{} codes ({} shown). Used this run: {}. The secret ending's code isn't listed anywhere.",
+            all.len(),
+            matches.len(),
+            used.len()
+        ));
+        // 100 per page keeps the panel quick with thousands of codes
+        const PER: usize = 100;
+        let pages = matches.len().div_ceil(PER).max(1);
+        self.code_page = self.code_page.min(pages - 1);
+        ui.horizontal(|ui| {
+            if ui.add_enabled(self.code_page > 0, egui::Button::new("◀ Prev")).clicked() {
+                self.code_page -= 1;
+            }
+            ui.label(format!("Page {} / {pages}", self.code_page + 1));
+            if ui.add_enabled(self.code_page + 1 < pages, egui::Button::new("Next ▶")).clicked() {
+                self.code_page += 1;
+            }
+        });
+        ui.add_space(6.0);
+        let red = Color32::from_rgb(255, 120, 120);
+        egui::Grid::new("codes").striped(true).num_columns(4).spacing([16.0, 4.0]).show(ui, |ui| {
+            for &i in matches.iter().skip(self.code_page * PER).take(PER) {
+                let c = &all[i];
+                let cat = cat_of(i, c);
                 let desc = codes::describe(c.perk, data);
-                if !shown || (!f.is_empty() && !c.text.to_lowercase().contains(&f) && !desc.to_lowercase().contains(&f)) {
-                    continue;
-                }
                 let big = matches!(c.perk, Perk::Win | Perk::Ending(_));
                 let code = RichText::new(&c.text).monospace().strong();
                 ui.label(if big { code.color(red) } else { code.color(ACCENT) });
@@ -865,7 +894,7 @@ fn story_tab(ui: &mut egui::Ui, data: &mut GameData) {
     }
 
     section(ui, "Endings");
-    ui.label(RichText::new("Pacifist: nobody defeated. Violent: nobody spared. Neutral: anything else.").weak());
+    ui.label(RichText::new("Pacifist: nobody defeated. Violent: nobody spared. Neutral: anything else. Secret: only with the secret code.").weak());
     for (i, e) in data.endings.iter_mut().enumerate() {
         ui.group(|ui| {
             ui.label(RichText::new(ENDING_NAMES.get(i).copied().unwrap_or("Extra")).strong());
@@ -873,7 +902,7 @@ fn story_tab(ui: &mut egui::Ui, data: &mut GameData) {
             string_list(ui, &format!("end{i}"), &mut e.lines, "+ Add line");
         });
     }
-    while data.endings.len() < 3 {
+    while data.endings.len() < 4 {
         data.endings.push(EndingCfg { title: "THE END".into(), lines: vec![] });
     }
 }

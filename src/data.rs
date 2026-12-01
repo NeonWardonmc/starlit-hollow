@@ -255,7 +255,7 @@ impl Default for AudioCfg {
     }
 }
 
-pub const ENDING_NAMES: [&str; 3] = ["Pacifist", "Neutral", "Violent"];
+pub const ENDING_NAMES: [&str; 4] = ["Pacifist", "Neutral", "Violent", "Secret"];
 
 fn act(name: &str, text: &str, mercy: f32) -> ActCfg {
     ActCfg { name: name.into(), text: text.into(), mercy }
@@ -635,7 +635,8 @@ impl RunState {
         (1 + (self.xp / d.player.xp_per_lv.max(1.0)) as u32).min(99)
     }
     pub fn max_hp(&self, d: &GameData) -> f32 {
-        d.player.max_hp + (self.lv(d) - 1) as f32 * d.player.hp_per_lv + self.bonus_hp
+        // each Star Shard adds 5 max HP
+        d.player.max_hp + (self.lv(d) - 1) as f32 * d.player.hp_per_lv + self.bonus_hp + self.shards.min(9) as f32 * 5.0
     }
     pub fn atk(&self, d: &GameData) -> f32 {
         let w = self.weapon.and_then(|i| d.items.get(i)).map_or(0.0, |it| it.atk);

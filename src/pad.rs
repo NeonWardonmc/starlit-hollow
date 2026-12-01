@@ -101,8 +101,42 @@ pub fn update() {
     });
 }
 
+/// What the autoplay bot is pressing this step (see bot.rs). While it's
+/// set, it replaces the real controller.
+#[derive(Clone, Copy, Default)]
+pub struct BotInput {
+    /// buttons pressed this step
+    pub press: u32,
+    /// buttons held
+    pub hold: u32,
+    pub dir: Vec2,
+}
+
+impl BotInput {
+    pub fn tap(mut self, p: P) -> Self {
+        self.press |= bit(p);
+        self.hold |= bit(p);
+        self
+    }
+}
+
+thread_local! {
+    static BOT: RefCell<Option<BotInput>> = const { RefCell::new(None) };
+}
+
+pub fn set_bot(b: Option<BotInput>) {
+    BOT.with(|x| *x.borrow_mut() = b);
+}
+
+fn bot() -> Option<BotInput> {
+    BOT.with(|x| *x.borrow())
+}
+
 /// Went down this frame.
 pub fn pressed(p: P) -> bool {
+    if let Some(b) = bot() {
+        return b.press & bit(p) != 0;
+    }
     PAD.with(|pad| {
         let pad = pad.borrow();
         pad.held & bit(p) != 0 && pad.prev & bit(p) == 0
@@ -110,11 +144,17 @@ pub fn pressed(p: P) -> bool {
 }
 
 pub fn held(p: P) -> bool {
+    if let Some(b) = bot() {
+        return b.hold & bit(p) != 0;
+    }
     PAD.with(|pad| pad.borrow().held & bit(p) != 0)
 }
 
 /// Movement from the left stick and D-pad, length up to 1.
 pub fn move_dir() -> Vec2 {
+    if let Some(b) = bot() {
+        return b.dir;
+    }
     PAD.with(|pad| {
         let pad = pad.borrow();
         let mut d = pad.stick;

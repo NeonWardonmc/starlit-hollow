@@ -277,7 +277,7 @@ impl Battle {
                 if self.mercy >= e.mercy_needed {
                     sfx(Sfx::Spare);
                     self.pending = Some(Outcome::Spared { gold: e.gold });
-                    msg(format!("You spared {}.\n{}\nYou got {} gold.", e.name, e.spare_text, e.gold), After::End)
+                    msg(format!("You spared {}.\n{}\nYou got {} XP and {} gold.", e.name, e.spare_text, e.xp, e.gold), After::End)
                 } else {
                     msg(format!("{} isn't ready to be spared yet.", e.name), After::EnemyTurn)
                 }
@@ -716,5 +716,67 @@ pub fn item_label(it: &ItemCfg) -> String {
         1 => format!("{} ATK+{:.0}", it.name, it.atk),
         2 => format!("{} DEF+{:.0}", it.name, it.def),
         _ => format!("{} +{:.0}", it.name, it.heal),
+    }
+}
+
+// ------------------------------------------------- view for the autoplay bot ---
+
+pub enum BotPhase {
+    Menu,
+    Act,
+    Item,
+    /// attack timing bar: marker position and bar width
+    Fight { x: f32, w: f32 },
+    Message,
+    Dodge,
+    Other,
+}
+
+pub struct BotBullet {
+    pub pos: Vec2,
+    pub vel: Vec2,
+    pub size: Vec2,
+    pub round: bool,
+    pub delay: f32,
+    pub curve: f32,
+}
+
+pub struct BattleView {
+    pub phase: BotPhase,
+    pub sel: usize,
+    pub sub: usize,
+    pub soul: Vec2,
+    pub soul_r: f32,
+    pub bullets: Vec<BotBullet>,
+    pub box_rect: Rect,
+    pub ready: bool,
+}
+
+impl Battle {
+    pub fn bot_view(&self, data: &GameData) -> BattleView {
+        let e = enemy_of(data, self.enemy);
+        let phase = match &self.phase {
+            Phase::Menu => BotPhase::Menu,
+            Phase::Act => BotPhase::Act,
+            Phase::Item => BotPhase::Item,
+            Phase::Fight { x } => BotPhase::Fight { x: *x, w: TEXT_BOX.w - 40.0 },
+            Phase::Message { .. } => BotPhase::Message,
+            Phase::EnemyTurn { .. } => BotPhase::Dodge,
+            Phase::Hit { .. } => BotPhase::Other,
+        };
+        BattleView {
+            phase,
+            sel: self.sel,
+            sub: self.sub,
+            soul: self.soul,
+            soul_r: SOUL_R,
+            bullets: self
+                .bullets
+                .iter()
+                .map(|b| BotBullet { pos: b.pos, vel: b.vel, size: b.size, round: b.round, delay: b.delay, curve: b.curve })
+                .collect(),
+            box_rect: self.box_rect,
+            ready: self.mercy >= e.mercy_needed,
+        }
     }
 }
