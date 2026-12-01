@@ -41,7 +41,7 @@ Xbox and most other game controllers work too.
 | X / Backspace | B | Back / skip text |
 | C | X | Items and equipment |
 | M | Y | Map (next to a lantern: fast travel) |
-| I | View | Enter a secret code (typing needs a keyboard) |
+| I | View | Enter a secret code (type it, or paste with Ctrl+V) |
 | F1 | | Admin panel (asks for the password) |
 
 ## Install

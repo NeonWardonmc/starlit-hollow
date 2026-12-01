@@ -916,17 +916,35 @@ impl Game {
     fn update_entry(&mut self) {
         let Some((kind, text)) = &mut self.entry else { return };
         let kind = *kind;
+        let ctrl = is_key_down(KeyCode::LeftControl) || is_key_down(KeyCode::RightControl);
+        let alt = is_key_down(KeyCode::LeftAlt) || is_key_down(KeyCode::RightAlt);
         while let Some(c) = get_char_pressed() {
-            let ok = match kind {
-                EntryKind::Code | EntryKind::Password => !c.is_control(),
-            };
+            // Ctrl+letter is a shortcut, not typing (Ctrl+Alt is AltGr, which types symbols)
+            let ok = !c.is_control() && !(ctrl && !alt);
             if ok && text.chars().count() < 100 {
                 text.push(if kind == EntryKind::Code { c.to_ascii_uppercase() } else { c });
                 audio::sfx(audio::Sfx::Blip);
             }
         }
+        let shift = is_key_down(KeyCode::LeftShift) || is_key_down(KeyCode::RightShift);
         if is_key_pressed(KeyCode::Backspace) {
-            text.pop();
+            if ctrl {
+                text.clear();
+            } else {
+                text.pop();
+            }
+        }
+        // Ctrl+V (or Shift+Insert) pastes from the clipboard
+        if (ctrl && is_key_pressed(KeyCode::V)) || (shift && is_key_pressed(KeyCode::Insert)) {
+            if let Some(clip) = macroquad::miniquad::window::clipboard_get() {
+                for c in clip.trim().chars().filter(|c| !c.is_control()) {
+                    if text.chars().count() >= 100 {
+                        break;
+                    }
+                    text.push(if kind == EntryKind::Code { c.to_ascii_uppercase() } else { c });
+                }
+                audio::sfx(audio::Sfx::Select);
+            }
         }
         if is_key_pressed(KeyCode::Escape) || pad::pressed(pad::P::B) {
             self.entry = None;
@@ -1034,8 +1052,8 @@ impl Game {
         let r = Rect::new(150.0, 200.0, 500.0, 190.0);
         draw_box(r);
         let (title, hint) = match kind {
-            EntryKind::Code => ("ENTER A SECRET CODE", "Keyboard to type   Enter to use   Esc/B to cancel"),
-            EntryKind::Password => ("ADMIN PASSWORD", "Enter to unlock   Esc/B to cancel"),
+            EntryKind::Code => ("ENTER A SECRET CODE", "Ctrl+V to paste   Enter to use   Esc/B to cancel"),
+            EntryKind::Password => ("ADMIN PASSWORD", "Ctrl+V to paste   Enter to unlock   Esc/B to cancel"),
         };
         center_text(title, r.y + 42.0, 30, YELLOW);
         let shown = match kind {
