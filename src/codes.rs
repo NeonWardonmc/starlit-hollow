@@ -227,6 +227,17 @@ pub fn is_secret(typed: &str) -> bool {
     h.iter().map(|b| format!("{b:02x}")).collect::<String>() == SECRET_HASH
 }
 
+/// The code that blinds Marrow to the admin panel and cheats. Hash only,
+/// like the secret ending's code.
+const BLIND_HASH: &str = "36ecd874b5fe3c124384d8459c376171a92314db2f61650a06d001f82b5f5e25";
+
+pub fn is_marrow_blind(typed: &str) -> bool {
+    use sha2::{Digest, Sha256};
+    let n: String = typed.split_whitespace().collect::<String>().to_uppercase();
+    let h = Sha256::digest(format!("starlit-hollow/marrow-blind/v1:{n}"));
+    h.iter().map(|b| format!("{b:02x}")).collect::<String>() == BLIND_HASH
+}
+
 /// Enemy index of the n-th boss: area bosses in order, then the final boss.
 pub fn boss_index(n: usize, d: &GameData) -> Option<usize> {
     let bosses = |last: bool| d.enemies.iter().enumerate().filter(move |(_, e)| e.is_boss && e.ends_game == last);

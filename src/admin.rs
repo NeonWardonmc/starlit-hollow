@@ -800,7 +800,7 @@ impl AdminApp {
             .map(|(i, _)| i)
             .collect();
         ui.label(format!(
-            "{} codes ({} shown). Used this run: {}. The secret ending's code isn't listed anywhere.",
+            "{} codes ({} shown). Used this run: {}. The secret ending's code and the code that blinds Marrow aren't listed anywhere.",
             all.len(),
             matches.len(),
             used.len()

@@ -94,6 +94,8 @@ pub struct Game {
     pub abyss_tamper: bool,
     /// Marrow has caught you and is waiting for the panel to close.
     pub marrow_holding: bool,
+    /// Secret code: Marrow can't see the admin panel or cheats (this session).
+    pub marrow_blind: bool,
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -145,6 +147,7 @@ impl Game {
             abyss_base: None,
             abyss_tamper: false,
             marrow_holding: false,
+            marrow_blind: false,
         };
         if let Some(e) = err {
             g.toast(e);
@@ -345,7 +348,7 @@ impl Game {
             return;
         }
         // Marrow sees the admin panel and cheats: the fight starts over
-        if self.in_abyss_fight() {
+        if self.in_abyss_fight() && !self.marrow_blind {
             let caught = self.link.connected() || self.abyss_tamper || self.cheats.god || self.cheats.one_hit;
             if caught {
                 if !self.marrow_holding || self.abyss_tamper {
@@ -691,7 +694,7 @@ impl Game {
     fn handle_admin(&mut self, msg: link::ToGame) {
         use link::ToGame::*;
         // Marrow notices anything the admin panel does during his fight.
-        if self.in_abyss() {
+        if self.in_abyss() && !self.marrow_blind {
             self.abyss_tamper = true;
         }
         match msg {
@@ -1047,6 +1050,19 @@ impl Game {
     }
 
     fn redeem(&mut self, typed: &str) {
+        if codes::is_marrow_blind(typed) {
+            self.marrow_blind = !self.marrow_blind;
+            self.abyss_tamper = false;
+            self.marrow_holding = false;
+            if self.marrow_blind {
+                audio::sfx(audio::Sfx::Spare);
+                self.toast("Marrow's eye clouds over. He can't see the admin panel or cheats.");
+            } else {
+                audio::sfx(audio::Sfx::Back);
+                self.toast("Marrow's eye clears. He's watching again.");
+            }
+            return;
+        }
         if codes::is_secret(typed) {
             // the screen goes black, and something answers
             self.dialogue = None;
@@ -1275,7 +1291,7 @@ async fn game_main() {
             g.handle_admin(msg);
         }
         // Marrow sees the admin panel even while it has the game paused.
-        if g.link.connected() && g.in_abyss() {
+        if g.link.connected() && g.in_abyss() && !g.marrow_blind {
             g.abyss_tamper = true;
         }
         if let Some(b) = &mut bot {
