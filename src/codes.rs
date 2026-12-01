@@ -262,6 +262,13 @@ fn hashed(typed: &str, salt: &str) -> String {
     Sha256::digest(format!("{salt}:{n}")).iter().map(|b| format!("{b:02x}")).collect()
 }
 
+/// The master code: lifts every limit until the game is closed.
+const MASTER_HASH: &str = "74ab621f988fabdcf4d08d5da4fec52a952033c76daa609df92bd9634f35cfca";
+
+pub fn is_master_code(typed: &str) -> bool {
+    hashed(typed, "starlit-hollow/override-all/v1") == MASTER_HASH
+}
+
 pub fn is_gate_code(typed: &str) -> bool {
     hashed(typed, "starlit-hollow/underworld-gate/v1") == GATE_HASH
 }

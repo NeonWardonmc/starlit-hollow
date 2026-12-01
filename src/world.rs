@@ -246,6 +246,14 @@ impl Game {
         })
     }
 
+    /// Lanterns you can travel to (every lantern in master mode).
+    fn travel_list(&self) -> Vec<usize> {
+        if self.master {
+            return (0..self.data.rooms.len().min(100)).filter(|&i| self.data.rooms[i].map.iter().any(|l| l.contains('S'))).collect();
+        }
+        self.run.lanterns.clone()
+    }
+
     pub fn near_lantern(&self) -> bool {
         let Some(room) = self.room() else { return false };
         let (tx, ty) = tile_of(vec2(self.run.x, self.run.y));
@@ -508,7 +516,7 @@ impl Game {
     fn open_map(&mut self) {
         self.map_open = true;
         sfx(Sfx::Select);
-        let mut l = self.run.lanterns.clone();
+        let mut l = self.travel_list();
         l.sort_unstable();
         self.map_sel = l.iter().position(|&r| r == self.run.room).unwrap_or(0);
     }
@@ -519,10 +527,10 @@ impl Game {
             sfx(Sfx::Back);
             return;
         }
-        if !self.near_lantern() {
+        if !self.near_lantern() && !self.master {
             return;
         }
-        let mut l = self.run.lanterns.clone();
+        let mut l = self.travel_list();
         l.sort_unstable();
         let n = l.len();
         if n == 0 {
@@ -967,12 +975,12 @@ impl Game {
         draw_box(r);
         draw_text("MAP OF THE HOLLOW", r.x + 20.0, r.y + 32.0, 26.0, YELLOW);
         let cw = 52.0;
-        let ch = ((r.h - 110.0) / rows as f32).min(32.0);
+        let ch = ((r.h - 150.0) / rows as f32).min(32.0);
         let gx = r.x + 150.0;
         let gy = r.y + 50.0;
-        let mut lanterns = self.run.lanterns.clone();
+        let mut lanterns = self.travel_list();
         lanterns.sort_unstable();
-        let can_travel = self.near_lantern() && !lanterns.is_empty();
+        let can_travel = (self.near_lantern() || self.master) && !lanterns.is_empty();
         let sel_room = lanterns.get(self.map_sel.min(lanterns.len().saturating_sub(1))).copied();
         let t = self.time;
         for row in 0..rows {

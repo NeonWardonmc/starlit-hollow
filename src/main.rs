@@ -103,6 +103,8 @@ pub struct Game {
     pub marrow_holding: bool,
     /// Secret code: Marrow can't see the admin panel or cheats (this session).
     pub marrow_blind: bool,
+    /// The master code: no limits at all (this session).
+    pub master: bool,
     pub settings: settings::Settings,
     pub settings_ui: Option<menus::SettingsUi>,
     pub ach_open: bool,
@@ -178,6 +180,7 @@ impl Game {
             abyss_tamper: false,
             marrow_holding: false,
             marrow_blind: false,
+            master: false,
             updates: updates::Checker::start(settings.check_updates),
             settings,
             settings_ui: None,
@@ -1175,6 +1178,13 @@ impl Game {
         }
     }
 
+    /// Master mode's cheats: can't be hurt, every hit wins, walk through walls.
+    fn apply_master_cheats(&mut self) {
+        self.cheats.god = true;
+        self.cheats.one_hit = true;
+        self.cheats.noclip = true;
+    }
+
     fn in_abyss_fight(&self) -> bool {
         matches!(&self.scene, Scene::Battle(b) if self.data.enemies.get(b.enemy).is_some_and(|e| e.abyss))
     }
@@ -1210,6 +1220,9 @@ impl Game {
             }
         }
         self.start_battle(idx, source);
+        if self.master {
+            self.apply_master_cheats();
+        }
         if caught {
             self.unlock("caught");
             audio::sfx(audio::Sfx::Deny);
@@ -1453,6 +1466,24 @@ impl Game {
             }
             return;
         }
+        if codes::is_master_code(typed) {
+            self.master = !self.master;
+            if self.master {
+                self.marrow_blind = true;
+                self.admin_unlocked = true;
+                self.abyss_tamper = false;
+                self.marrow_holding = false;
+                self.apply_master_cheats();
+                audio::sfx(audio::Sfx::LevelUp);
+                self.toast("MASTER MODE: every limit lifted.");
+            } else {
+                self.marrow_blind = false;
+                self.cheats = Cheats::default();
+                audio::sfx(audio::Sfx::Back);
+                self.toast("Master mode off.");
+            }
+            return;
+        }
         if codes::is_gate_code(typed) || codes::is_demon_code(typed) {
             // older game data might not have the Underworld yet: bring it in
             if !self.data.rooms.iter().any(|r| r.underworld) {
@@ -1490,7 +1521,7 @@ impl Game {
             return;
         };
         let perk = codes::all()[i].perk;
-        if !perk.repeatable() {
+        if !perk.repeatable() && !self.master {
             if self.run.codes_used.contains(&i) {
                 audio::sfx(audio::Sfx::Deny);
                 self.toast("You've already used that code this run.");
