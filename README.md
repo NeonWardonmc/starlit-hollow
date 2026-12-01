@@ -63,21 +63,56 @@ Z, X, C, M, I and Shift can be changed in Settings.
 
 ## Install
 
-Download an installer from the [Releases](../../releases) page:
+Download the file for your system from the [Releases](../../releases) page.
+
+### Windows
 
 - **`StarlitHollow-Setup-<version>.exe`:** installs for just you (no admin rights needed) or for everyone.
 - **`StarlitHollow-<version>.msi`:** installs for everyone on the PC.
 
 Windows may warn that the installer isn't signed. Click **More info**, then **Run anyway**.
 
-An installed game keeps its saves and settings in `%APPDATA%\StarlitHollow`.
+### Mac
+
+**`StarlitHollow-<version>-mac.zip`** works on Apple silicon and Intel Macs (macOS 11 or newer).
+
+1. Open the zip and drag **Starlit Hollow** into your Applications folder.
+2. The app isn't from the App Store, so the first time, **right-click** it and choose **Open**, then **Open** again.
+   - If macOS only offers **Move to Trash**, open **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.
+
+### Linux
+
+**`StarlitHollow-<version>-linux-x86_64.tar.gz`** works on most 64-bit desktop Linux systems from the last few years.
+
+```bash
+tar -xzf StarlitHollow-*-linux-x86_64.tar.gz
+cd StarlitHollow-*-linux-x86_64
+./install.sh          # adds it to your app menu; or just run ./starlit-hollow
+```
+
+It needs ALSA (sound) and udev (controllers), which almost every desktop already has.
+
+### Where saves go
+
+| System | Folder |
+|---|---|
+| Windows | `%APPDATA%\StarlitHollow` |
+| Mac | `~/Library/Application Support/StarlitHollow` |
+| Linux | `~/.local/share/StarlitHollow` |
 
 ## Build from source
 
 You need [Rust](https://rustup.rs/) 1.85 or newer.
 
-```powershell
+```bash
 cargo run --release
+```
+
+On Linux you also need these development libraries (Debian/Ubuntu names):
+
+```bash
+sudo apt install pkg-config libasound2-dev libudev-dev libx11-dev libxi-dev libxcursor-dev \
+  libxrandr-dev libxkbcommon-dev libwayland-dev libgl1-mesa-dev
 ```
 
 When run from the project folder, the game keeps its data in `data/` next to the source:
@@ -104,9 +139,14 @@ powershell -ExecutionPolicy Bypass -File .\build-installers.ps1
 
 The `.msi` and the setup `.exe` are written to `dist/`.
 
+### Build the Linux and Mac packages
+
+- **Linux:** `bash packaging/package-linux.sh` makes `dist/StarlitHollow-<version>-linux-x86_64.tar.gz`.
+- **Mac:** `bash packaging/package-mac.sh` (run on a Mac) makes `dist/StarlitHollow-<version>-mac.zip`.
+
 ### Automatic builds
 
-GitHub builds and tests every push. Pushing a version tag also builds both installers and publishes them as a pre-release:
+GitHub builds, tests and packages the game for Windows, Linux and Mac on every push. Pushing a version tag also attaches all the packages to that release (and creates it as a pre-release if needed):
 
 ```powershell
 git tag v0.5.0
