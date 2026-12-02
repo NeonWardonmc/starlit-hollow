@@ -14,7 +14,7 @@ use crate::pad::{BotInput, P};
 use crate::world::{solid, tile_center, tile_of};
 use crate::{Game, Scene};
 use macroquad::math::{vec2, Vec2};
-use std::collections::{HashSet, VecDeque};
+use std::collections::{HashMap, HashSet, VecDeque};
 use std::io::Write;
 
 #[derive(Clone, Copy, PartialEq)]
@@ -41,6 +41,8 @@ pub struct Bot {
     furthest: usize,
     /// (turn, enemy hp) last seen in battle
     seen: (u32, f32),
+    /// each room's doorways: (tile, the room it leads to)
+    links: HashMap<usize, Vec<((i32, i32), usize)>>,
 }
 
 fn scene_name(s: &Scene) -> &'static str {
@@ -71,6 +73,7 @@ impl Bot {
             done: None,
             flip: false,
             room: usize::MAX,
+            links: HashMap::new(),
             room_time: 0.0,
             total: 0.0,
             rested: None,
@@ -293,11 +296,16 @@ impl Bot {
             }
         } else if let Some(b) = boss {
             targets.push((b.x, b.y));
+        } else if let Some(prey) = self.prey(g) {
+            // the violent bot fights every creature it can find before moving on
+            targets.push(prey);
         } else {
-            for (y, row) in room.map.iter().enumerate() {
-                for (x, c) in row.chars().enumerate() {
-                    if c == '>' {
-                        targets.push((x as i32, y as i32));
+            // the doorway toward the next room we haven't been to yet
+            let goal = g.run.visited.iter().filter(|&&r| r < 100).max().map_or(1, |r| r + 1).min(99);
+            if let Some(next) = self.next_room(g, g.run.room, goal) {
+                for (t, to) in self.doors(g, g.run.room).clone() {
+                    if to == next {
+                        targets.push(t);
                     }
                 }
             }
@@ -323,6 +331,52 @@ impl Bot {
             return BotInput::default();
         };
         self.walk(pos, here, &path)
+    }
+
+    fn doors(&mut self, g: &Game, room: usize) -> &Vec<((i32, i32), usize)> {
+        self.links.entry(room).or_insert_with(|| {
+            crate::content::doorways(&g.data.rooms, room).into_iter().map(|(t, (to, _, _))| (t, to)).collect()
+        })
+    }
+
+    /// The first room on the way from `from` to `goal`, walking through doorways.
+    fn next_room(&mut self, g: &Game, from: usize, goal: usize) -> Option<usize> {
+        if from == goal {
+            return None;
+        }
+        let mut prev = HashMap::from([(from, from)]);
+        let mut q = VecDeque::from([from]);
+        while let Some(r) = q.pop_front() {
+            if r == goal {
+                let mut c = r;
+                while prev[&c] != from {
+                    c = prev[&c];
+                }
+                return Some(c);
+            }
+            let next: Vec<usize> = self.doors(g, r).iter().map(|&(_, to)| to).collect();
+            for to in next {
+                if let std::collections::hash_map::Entry::Vacant(e) = prev.entry(to) {
+                    e.insert(r);
+                    q.push_back(to);
+                }
+            }
+        }
+        None
+    }
+
+    /// Where the nearest creature still in this room is (violent runs only).
+    fn prey(&self, g: &Game) -> Option<(i32, i32)> {
+        if self.mode != Mode::Fight || self.relax {
+            return None;
+        }
+        let room = g.room()?;
+        let here = vec2(g.run.x, g.run.y);
+        (0..room.encounters.len())
+            .filter(|&i| !g.enc_gone(i) && !g.data.enemies.get(room.encounters[i].enemy).is_some_and(|e| e.is_boss))
+            .map(|i| g.enc_pos(i))
+            .min_by(|a, b| a.distance(here).total_cmp(&b.distance(here)))
+            .map(tile_of)
     }
 
     /// Steers along a tile path.
@@ -365,6 +419,9 @@ impl Bot {
             }
         }
         let goals: HashSet<(i32, i32)> = targets.iter().copied().collect();
+        // walking onto a doorway takes you out of the room
+        let exits: HashSet<(i32, i32)> = crate::content::doorways(&g.data.rooms, g.run.room).into_iter().map(|(t, _)| t).collect();
+        let gate_shut = g.boss_here().is_some();
         let mut prev = std::collections::HashMap::new();
         let mut q = VecDeque::from([from]);
         prev.insert(from, from);
@@ -386,7 +443,7 @@ impl Bot {
                 }
                 let c = room.tile(n.0, n.1);
                 // don't step onto a door unless it's where we're going
-                if solid(c) || blocked.contains(&n) || (c == '<' && !goals.contains(&n)) {
+                if solid(c) || blocked.contains(&n) || ((c == '<' || exits.contains(&n)) && !goals.contains(&n)) || (c == 'G' && gate_shut) {
                     continue;
                 }
                 prev.insert(n, p);

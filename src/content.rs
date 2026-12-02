@@ -6,8 +6,6 @@ use crate::data::*;
 use std::collections::{HashSet, VecDeque};
 
 pub const ROOM_COUNT: usize = 100;
-const W: usize = 20;
-const H: usize = 14;
 
 // ------------------------------------------------------------------ rng ---
 
@@ -357,15 +355,27 @@ fn solid(c: char) -> bool {
     matches!(c, '#' | '~' | 'T' | 'S')
 }
 
+fn dims(g: &Grid) -> (usize, usize) {
+    (g.first().map_or(0, |r| r.len()), g.len())
+}
+
+fn to_grid(r: &RoomCfg) -> Grid {
+    r.map.iter().map(|l| l.chars().collect()).collect()
+}
+
 /// Flood fill from `start`; returns the set of walkable tiles reached.
 fn flood(g: &Grid, start: (usize, usize)) -> Vec<Vec<bool>> {
-    let mut seen = vec![vec![false; W]; H];
+    let (w, h) = dims(g);
+    let mut seen = vec![vec![false; w]; h];
+    if start.0 >= w || start.1 >= h {
+        return seen;
+    }
     let mut q = VecDeque::from([start]);
     seen[start.1][start.0] = true;
     while let Some((x, y)) = q.pop_front() {
         for (dx, dy) in [(0i32, 1i32), (0, -1), (1, 0), (-1, 0)] {
             let (nx, ny) = (x as i32 + dx, y as i32 + dy);
-            if nx < 0 || ny < 0 || nx >= W as i32 || ny >= H as i32 {
+            if nx < 0 || ny < 0 || nx >= w as i32 || ny >= h as i32 {
                 continue;
             }
             let (nx, ny) = (nx as usize, ny as usize);
@@ -379,13 +389,17 @@ fn flood(g: &Grid, start: (usize, usize)) -> Vec<Vec<bool>> {
 }
 
 fn blob(g: &mut Grid, rng: &mut Rng, ch: char, only_floor: bool) {
-    let cx = rng.range(3, W - 3) as i32;
-    let cy = rng.range(2, H - 2) as i32;
+    let (w, h) = dims(g);
+    if w < 7 || h < 5 {
+        return;
+    }
+    let cx = rng.range(2, w - 2) as i32;
+    let cy = rng.range(2, h - 2) as i32;
     let rx = rng.range(1, 4) as i32;
     let ry = rng.range(1, 3) as i32;
     for y in cy - ry..=cy + ry {
         for x in cx - rx..=cx + rx {
-            if x < 1 || y < 1 || x >= W as i32 - 1 || y >= H as i32 - 1 {
+            if x < 1 || y < 1 || x >= w as i32 - 1 || y >= h as i32 - 1 {
                 continue;
             }
             let fx = (x - cx) as f32 / (rx as f32 + 0.5);
@@ -400,6 +414,303 @@ fn blob(g: &mut Grid, rng: &mut Rng, ch: char, only_floor: bool) {
     }
 }
 
+// --------------------------------------------------------------- layout ---
+//
+// The rooms sit side by side in one world. Rooms that touch can share a
+// doorway: a gap in both outer walls, lined up, that you simply walk
+// through. Each area grows from its first room like a branching tree, and
+// the only way on to the next area is the gate in its boss room.
+
+/// Which edge of a room a doorway is in.
+#[derive(Clone, Copy, PartialEq, Debug)]
+enum Side {
+    Left,
+    Right,
+    Up,
+    Down,
+}
+
+impl Side {
+    fn opposite(self) -> Side {
+        match self {
+            Side::Left => Side::Right,
+            Side::Right => Side::Left,
+            Side::Up => Side::Down,
+            Side::Down => Side::Up,
+        }
+    }
+    /// One step into the room from a doorway in this edge.
+    fn inward(self) -> (i32, i32) {
+        match self {
+            Side::Left => (1, 0),
+            Side::Right => (-1, 0),
+            Side::Up => (0, 1),
+            Side::Down => (0, -1),
+        }
+    }
+}
+
+/// A doorway in a room's outer wall.
+#[derive(Clone, Debug)]
+struct Opening {
+    side: Side,
+    /// the gap's tiles in the room's own coordinates (all in the outer wall)
+    tiles: Vec<(usize, usize)>,
+    /// the way in from the previous room (you appear just inside it)
+    entry: bool,
+    /// barred while the area's boss is still here
+    gate: bool,
+}
+
+impl Opening {
+    /// The floor tile just inside the middle of the doorway.
+    fn inner(&self) -> (usize, usize) {
+        let (x, y) = self.tiles[self.tiles.len() / 2];
+        let (dx, dy) = self.side.inward();
+        ((x as i32 + dx) as usize, (y as i32 + dy) as usize)
+    }
+}
+
+/// Where a room sits in the world (top-left tile), its size, and its doorways.
+#[derive(Clone)]
+struct Slot {
+    pos: (i32, i32),
+    size: (usize, usize),
+    openings: Vec<Opening>,
+}
+
+impl Slot {
+    fn overlaps(&self, pos: (i32, i32), size: (usize, usize)) -> bool {
+        let (ax, ay, aw, ah) = (self.pos.0, self.pos.1, self.size.0 as i32, self.size.1 as i32);
+        let (bx, by, bw, bh) = (pos.0, pos.1, size.0 as i32, size.1 as i32);
+        ax < bx + bw && bx < ax + aw && ay < by + bh && by < ay + ah
+    }
+}
+
+/// Room shapes (width, height): halls, long corridors, tall shafts, chambers.
+const ROOM_SHAPES: [(usize, usize); 9] = [(20, 14), (20, 14), (30, 14), (34, 9), (12, 22), (26, 20), (16, 11), (9, 26), (24, 16)];
+/// Boss rooms are roomy arenas.
+const BOSS_SHAPES: [(usize, usize); 3] = [(20, 14), (30, 14), (26, 20)];
+
+/// The handmade rooms keep their own doorways: (side, tile along that edge).
+fn fixed_door(idx: usize, side: Side) -> Option<usize> {
+    match (idx, side) {
+        (0, Side::Right) => Some(10),
+        (10, Side::Left) => Some(4),
+        (10, Side::Right) => Some(10),
+        (i, Side::Left) if i == ROOM_COUNT - 1 => Some(10),
+        (114, Side::Left) => Some(6),
+        _ => None,
+    }
+}
+
+fn is_handmade(idx: usize) -> bool {
+    matches!(idx, 0 | 10 | 114) || idx == ROOM_COUNT - 1
+}
+
+/// The four sides in a random order, mostly onward (right), often up or down.
+fn shuffled_sides(rng: &mut Rng) -> Vec<Side> {
+    let mut v: Vec<(f32, Side)> = [(4.0, Side::Right), (3.0, Side::Down), (3.0, Side::Up), (1.5, Side::Left)]
+        .iter()
+        .map(|&(w, s)| (rng.f(0.001, 1.0).powf(1.0 / w), s))
+        .collect();
+    v.sort_by(|a, b| b.0.total_cmp(&a.0));
+    v.into_iter().map(|(_, s)| s).collect()
+}
+
+/// Tries to put a room of `size` against `side` of room `parent`, joined by a
+/// doorway. `pfix`/`cfix` pin the doorway to a tile along the edge (for the
+/// handmade rooms). Returns the new room's slot and the parent's doorway.
+#[allow(clippy::too_many_arguments)]
+fn attach(
+    rng: &mut Rng,
+    slots: &[Option<Slot>],
+    parent: usize,
+    size: (usize, usize),
+    side: Side,
+    pfix: Option<usize>,
+    cfix: Option<usize>,
+    gate: bool,
+) -> Option<(Slot, Opening)> {
+    let p = slots[parent].as_ref()?;
+    let (pw, ph) = (p.size.0 as i32, p.size.1 as i32);
+    let (cw, ch) = (size.0 as i32, size.1 as i32);
+    let along_y = matches!(side, Side::Left | Side::Right);
+    // the doorway runs along this axis: where each room starts on it, and how long it is
+    let (pa, plen, clen) = if along_y { (p.pos.1, ph, ch) } else { (p.pos.0, pw, cw) };
+    let pick = |rng: &mut Rng, lo: i32, hi: i32| lo + rng.range(0, (hi - lo + 1) as usize) as i32;
+    let width = if pfix.is_some() || cfix.is_some() {
+        1
+    } else if plen.min(clen) >= 12 && rng.chance(0.4) {
+        3
+    } else {
+        2
+    };
+    // first doorway tile (world coordinate along the edge) and where the new room starts
+    let (door, ca) = match (pfix, cfix) {
+        (Some(pf), Some(cf)) => (pa + pf as i32, pa + pf as i32 - cf as i32),
+        (Some(pf), None) => {
+            let d = pa + pf as i32;
+            let (lo, hi) = (d - (clen - 2), d - 1);
+            if lo > hi {
+                return None;
+            }
+            (d, pick(rng, lo, hi))
+        }
+        (None, Some(cf)) => {
+            let (lo, hi) = (pa + 1, pa + plen - 2);
+            if lo > hi {
+                return None;
+            }
+            let d = pick(rng, lo, hi);
+            (d, d - cf as i32)
+        }
+        (None, None) => {
+            let (lo, hi) = (pa + 1, pa + plen - 1 - width);
+            if lo > hi {
+                return None;
+            }
+            let d = pick(rng, lo, hi);
+            let (clo, chi) = (d + width + 1 - clen, d - 1);
+            if clo > chi {
+                return None;
+            }
+            (d, pick(rng, clo, chi))
+        }
+    };
+    // never in a corner: every doorway tile is on both rooms' straight walls
+    for t in door..door + width {
+        if t < pa + 1 || t > pa + plen - 2 || t < ca + 1 || t > ca + clen - 2 {
+            return None;
+        }
+    }
+    let pos = match side {
+        Side::Right => (p.pos.0 + pw, ca),
+        Side::Left => (p.pos.0 - cw, ca),
+        Side::Down => (ca, p.pos.1 + ph),
+        Side::Up => (ca, p.pos.1 - ch),
+    };
+    if slots.iter().flatten().any(|s| s.overlaps(pos, size)) {
+        return None;
+    }
+    let edge = |side: Side, w: i32, h: i32, origin: (i32, i32)| -> Vec<(usize, usize)> {
+        (door..door + width)
+            .map(|t| {
+                let (x, y) = match side {
+                    Side::Left => (0, t - origin.1),
+                    Side::Right => (w - 1, t - origin.1),
+                    Side::Up => (t - origin.0, 0),
+                    Side::Down => (t - origin.0, h - 1),
+                };
+                (x as usize, y as usize)
+            })
+            .collect()
+    };
+    let mine = Opening { side, tiles: edge(side, pw, ph, p.pos), entry: false, gate };
+    // keep doorways apart, so each one leads to exactly one place
+    let clash = p.openings.iter().any(|o| {
+        o.tiles.iter().any(|a| mine.tiles.iter().any(|b| a.0.abs_diff(b.0) + a.1.abs_diff(b.1) <= 2))
+    });
+    if clash {
+        return None;
+    }
+    let theirs = Opening { side: side.opposite(), tiles: edge(side.opposite(), cw, ch, pos), entry: true, gate: false };
+    Some((Slot { pos, size, openings: vec![theirs] }, mine))
+}
+
+/// Places rooms `first..first+sizes.len()` as one connected world.
+/// `parent_of` picks candidate parents for each room (None = the first room).
+fn layout(rng: &mut Rng, first: usize, sizes: &[(usize, usize)], areas: bool) -> Vec<Slot> {
+    'attempt: for _ in 0..400 {
+        let n = sizes.len();
+        let mut slots: Vec<Option<Slot>> = vec![None; n];
+        slots[0] = Some(Slot { pos: (0, 0), size: sizes[0], openings: vec![] });
+        for i in 1..n {
+            let idx = first + i;
+            let k = idx % 10;
+            // the first room of an area hangs off the previous boss room's gate;
+            // handmade rooms join at their own doorways
+            let forced = !areas || k == 0 || is_handmade(idx) || is_handmade(idx - 1);
+            let mut placed = None;
+            'tries: for t in 0..10 {
+                let parent = if forced || (t == 0 && rng.chance(0.55)) {
+                    i - 1
+                } else {
+                    let a = idx / 10 * 10;
+                    let opts: Vec<usize> = (a..idx).filter(|&r| !is_handmade(r) && r % 10 != 9).map(|r| r - first).collect();
+                    if opts.is_empty() { i - 1 } else { *rng.pick(&opts) }
+                };
+                let pidx = first + parent;
+                let pinned = forced && (fixed_door(pidx, Side::Right).is_some() || fixed_door(idx, Side::Left).is_some());
+                let sides = if pinned { vec![Side::Right] } else { shuffled_sides(rng) };
+                for side in sides {
+                    for _ in 0..4 {
+                        let pfix = fixed_door(pidx, side);
+                        let cfix = fixed_door(idx, side.opposite());
+                        let gate = areas && k == 0;
+                        if let Some(r) = attach(rng, &slots, parent, sizes[i], side, pfix, cfix, gate) {
+                            placed = Some((parent, r));
+                            break 'tries;
+                        }
+                    }
+                }
+            }
+            let Some((parent, (slot, door))) = placed else { continue 'attempt };
+            if let Some(p) = slots[parent].as_mut() {
+                p.openings.push(door);
+            }
+            slots[i] = Some(slot);
+        }
+        return slots.into_iter().flatten().collect();
+    }
+    panic!("couldn't lay out the world");
+}
+
+/// Every doorway out of room `i`: (border tile, (room it leads to, tile you
+/// step onto there)). Rooms connect where a walkable gap in one room's outer
+/// wall meets a walkable gap in the next room's wall.
+pub fn doorways(rooms: &[RoomCfg], i: usize) -> Vec<((i32, i32), (usize, i32, i32))> {
+    let Some(r) = rooms.get(i) else { return vec![] };
+    let Some([ox, oy]) = r.pos else { return vec![] };
+    let (w, h) = (r.width(), r.height());
+    let mut out = vec![];
+    for y in 0..h {
+        for x in 0..w {
+            let edge = x == 0 || y == 0 || x == w - 1 || y == h - 1;
+            let c = r.tile(x, y);
+            if !edge || solid(c) || matches!(c, 'H' | 'R' | '<' | '>') {
+                continue;
+            }
+            let (dx, dy) = if x == 0 {
+                (-1, 0)
+            } else if x == w - 1 {
+                (1, 0)
+            } else if y == 0 {
+                (0, -1)
+            } else {
+                (0, 1)
+            };
+            let (wx, wy) = (ox + x + dx, oy + y + dy);
+            let to = rooms.iter().enumerate().find_map(|(j, n)| {
+                let [nx, ny] = n.pos?;
+                let (lx, ly) = (wx - nx, wy - ny);
+                (j != i
+                    && n.underworld == r.underworld
+                    && lx >= 0
+                    && ly >= 0
+                    && lx < n.width()
+                    && ly < n.height()
+                    && !solid(n.tile(lx, ly)))
+                .then_some((j, lx, ly))
+            });
+            if let Some(t) = to {
+                out.push(((x, y), t));
+            }
+        }
+    }
+    out
+}
+
 /// Extra things a generated room must contain.
 #[derive(Default)]
 struct Special {
@@ -409,76 +720,132 @@ struct Special {
     hint: bool,
     /// one of Marrow's old notes (by area)
     note: Option<usize>,
-    /// a hidden room: no lantern, and a return passage instead of doors
+    /// a hidden room: no lantern, and a glowing way back instead of doorways
     hidden: bool,
     /// words burned into an Underworld wall
     inscription: Option<usize>,
 }
 
-fn gen_room(idx: usize, a: usize, enemies: &[usize], sp: &Special, rng: &mut Rng) -> RoomCfg {
+fn gen_room(idx: usize, a: usize, enemies: &[usize], sp: &Special, rng: &mut Rng, size: (usize, usize), openings: &[Opening]) -> RoomCfg {
     let area = area(a);
     let name = if sp.hidden { format!("Hidden {}", area.name) } else { format!("{} {}", area.name, idx % 10 + 1) };
     let floor_color = jitter(rng, area.floor, 0.02);
+    let (w, h) = size;
+    // a standard room is 20 x 14; bigger rooms get more of everything
+    let fill = (w * h) as f32 / 280.0;
 
-    for attempt in 0..80 {
-        let thin = attempt > 40;
-        let mut g: Grid = vec![vec!['.'; W]; H];
-        for x in 0..W {
+    for attempt in 0..120 {
+        let thin = attempt > 50;
+        let mut g: Grid = vec![vec!['.'; w]; h];
+        for x in 0..w {
             g[0][x] = '#';
-            g[H - 1][x] = '#';
+            g[h - 1][x] = '#';
         }
         for row in g.iter_mut() {
             row[0] = '#';
-            row[W - 1] = '#';
+            row[w - 1] = '#';
         }
-        let scale = |n: usize| if thin { n / 2 } else { n };
+        let scale = |n: usize| {
+            let v = (n as f32 * fill).round() as usize;
+            if thin { v / 2 } else { v }
+        };
         for _ in 0..scale(area.water) {
             blob(&mut g, rng, '~', true);
         }
         for _ in 0..scale(area.trees) {
-            let (x, y) = (rng.range(2, W - 2), rng.range(1, H - 1));
+            let (x, y) = (rng.range(2, w - 2), rng.range(1, h - 1));
             for _ in 0..rng.range(1, 4) {
-                let tx = (x + rng.range(0, 3)).min(W - 2);
-                let ty = (y + rng.range(0, 2)).min(H - 2);
+                let tx = (x + rng.range(0, 3)).min(w - 2);
+                let ty = (y + rng.range(0, 2)).min(h - 2);
                 g[ty][tx] = 'T';
             }
         }
-        for _ in 0..scale(area.pillars) {
-            let (x, y) = (rng.range(3, W - 4), rng.range(2, H - 3));
-            g[y][x] = '#';
-            if rng.chance(0.4) {
-                g[y + 1][x] = '#';
-                g[y][x + 1] = '#';
-                g[y + 1][x + 1] = '#';
+        if w >= 8 && h >= 6 {
+            for _ in 0..scale(area.pillars) {
+                let (x, y) = (rng.range(3, w - 4), rng.range(2, h - 3));
+                g[y][x] = '#';
+                if rng.chance(0.4) {
+                    g[y + 1][x] = '#';
+                    g[y][x + 1] = '#';
+                    g[y + 1][x + 1] = '#';
+                }
             }
         }
-        for _ in 0..area.grass {
+        for _ in 0..scale(area.grass) {
             blob(&mut g, rng, ',', true);
         }
+        // big rooms lose a corner or two, for L and T shapes
+        if w >= 24 || h >= 18 {
+            for _ in 0..2 {
+                if rng.chance(0.45) {
+                    let cw = rng.range(w / 5, w / 3 + 1).max(2);
+                    let chh = rng.range(h / 5, h / 3 + 1).max(2);
+                    let (x0, y0) = match rng.range(0, 4) {
+                        0 => (1, 1),
+                        1 => (w - 1 - cw, 1),
+                        2 => (1, h - 1 - chh),
+                        _ => (w - 1 - cw, h - 1 - chh),
+                    };
+                    for row in g.iter_mut().skip(y0).take(chh) {
+                        for c in row.iter_mut().skip(x0).take(cw) {
+                            *c = '#';
+                        }
+                    }
+                }
+            }
+        }
 
-        let ey = rng.range(2, H - 2);
-        let xy = rng.range(2, H - 2);
-        g[ey][0] = '<';
-        g[ey][1] = 'P';
-        g[ey][2] = '.';
-        g[xy][W - 1] = '>';
-        g[xy][W - 2] = '.';
-        g[xy][W - 3] = '.';
-        let start = (1, ey);
-        let exit = (W - 1, xy);
-        if !flood(&g, start)[exit.1][exit.0] {
+        // the doorways, with clear ground just inside them
+        let mut need = vec![];
+        for o in openings {
+            let (dx, dy) = o.side.inward();
+            for &(x, y) in &o.tiles {
+                g[y][x] = if o.gate { 'G' } else { '.' };
+                for k in 1..=2 {
+                    let (ix, iy) = (x as i32 + dx * k, y as i32 + dy * k);
+                    if ix > 0 && iy > 0 && (ix as usize) < w - 1 && (iy as usize) < h - 1 {
+                        g[iy as usize][ix as usize] = '.';
+                    }
+                }
+            }
+            need.push(o.inner());
+        }
+        let start = if sp.hidden {
+            // the glowing way back, in the left wall
+            let ry = rng.range(2, h - 2);
+            g[ry][0] = 'R';
+            g[ry][1] = 'P';
+            g[ry][2] = '.';
+            (1, ry)
+        } else if let Some(e) = openings.iter().find(|o| o.entry) {
+            let p = e.inner();
+            g[p.1][p.0] = 'P';
+            p
+        } else {
+            // no way in (the first Underworld room): you arrive on the left
+            let ry = rng.range(2, h - 2);
+            g[ry][1] = 'P';
+            g[ry][2] = '.';
+            (1, ry)
+        };
+        let connected = |g: &Grid| {
+            let r = flood(g, start);
+            need.iter().all(|&(x, y)| r[y][x])
+        };
+        if !connected(&g) {
             continue;
         }
 
-        let mut taken = vec![start, exit];
+        let mut taken = vec![start];
+        taken.extend(need.iter().copied());
         let far = |taken: &[(usize, usize)], p: (usize, usize), d: usize| {
             taken.iter().all(|t| t.0.abs_diff(p.0) + t.1.abs_diff(p.1) > d)
         };
         let spots = |g: &Grid| -> Vec<(usize, usize)> {
             let reach = flood(g, start);
             let mut v = vec![];
-            for y in 1..H - 1 {
-                for x in 3..W - 3 {
+            for y in 1..h - 1 {
+                for x in 2..w - 2 {
                     if reach[y][x] && matches!(g[y][x], '.' | ',') {
                         v.push((x, y));
                     }
@@ -486,7 +853,7 @@ fn gen_room(idx: usize, a: usize, enemies: &[usize], sp: &Special, rng: &mut Rng
             }
             v
         };
-        // Place a solid tile somewhere that keeps the exit reachable.
+        // Place a solid tile somewhere that keeps every doorway reachable.
         let place_solid = |g: &mut Grid, taken: &mut Vec<(usize, usize)>, rng: &mut Rng, ch: char| {
             let mut s = spots(g);
             for _ in 0..30 {
@@ -499,7 +866,7 @@ fn gen_room(idx: usize, a: usize, enemies: &[usize], sp: &Special, rng: &mut Rng
                 }
                 let old = g[p.1][p.0];
                 g[p.1][p.0] = ch;
-                if flood(g, start)[exit.1][exit.0] {
+                if connected(g) {
                     taken.push(p);
                     return Some(p);
                 }
@@ -508,16 +875,29 @@ fn gen_room(idx: usize, a: usize, enemies: &[usize], sp: &Special, rng: &mut Rng
             None
         };
 
-        if idx % 5 == 0 && !sp.hidden && a < AREAS.len() {
-            place_solid(&mut g, &mut taken, rng, 'S');
+        if idx % 5 == 0 && !sp.hidden && a < AREAS.len() && place_solid(&mut g, &mut taken, rng, 'S').is_none() {
+            continue;
         }
         let mut npcs = vec![];
         let mut encounters = vec![];
-        // A boss stands right in front of the exit.
         if let Some(b) = sp.boss {
-            g[xy][W - 4] = '.';
-            taken.push((W - 4, xy));
-            encounters.push(EncounterCfg { x: (W - 4) as i32, y: xy as i32, enemy: b });
+            // An area boss stands right in front of the gate onward; a
+            // superboss waits at the far end of its hidden room.
+            let at = match openings.iter().find(|o| o.gate) {
+                Some(o) => {
+                    let (x, y) = o.inner();
+                    let (dx, dy) = o.side.inward();
+                    ((x as i32 + dx) as usize, (y as i32 + dy) as usize)
+                }
+                None => {
+                    let s = spots(&g);
+                    let Some(&p) = s.iter().max_by_key(|p| p.0.abs_diff(start.0) + p.1.abs_diff(start.1)) else { continue };
+                    p
+                }
+            };
+            g[at.1][at.0] = '.';
+            taken.push(at);
+            encounters.push(EncounterCfg { x: at.0 as i32, y: at.1 as i32, enemy: b });
         }
         if let Some(stock) = &sp.shop {
             let Some(p) = place_solid(&mut g, &mut taken, rng, '#') else { continue };
@@ -597,7 +977,8 @@ fn gen_room(idx: usize, a: usize, enemies: &[usize], sp: &Special, rng: &mut Rng
                 });
             }
         }
-        let count = if enemies.is_empty() { 0 } else if sp.boss.is_some() { rng.range(0, 2) } else { rng.range(1, 4) };
+        let most = if fill > 1.6 { 5 } else { 4 };
+        let count = if enemies.is_empty() { 0 } else if sp.boss.is_some() { rng.range(0, 2) } else { rng.range(1, most) };
         let base = encounters.len();
         let mut s = spots(&g);
         while encounters.len() - base < count && !s.is_empty() {
@@ -608,18 +989,6 @@ fn gen_room(idx: usize, a: usize, enemies: &[usize], sp: &Special, rng: &mut Rng
             }
         }
 
-        if sp.hidden {
-            // the way back is a glowing passage; there's no way forward
-            for row in g.iter_mut() {
-                for c in row.iter_mut() {
-                    *c = match *c {
-                        '<' => 'R',
-                        '>' => '#',
-                        c => c,
-                    };
-                }
-            }
-        }
         return RoomCfg {
             name,
             floor_color,
@@ -629,17 +998,34 @@ fn gen_room(idx: usize, a: usize, enemies: &[usize], sp: &Special, rng: &mut Rng
             secret_to: None,
             hidden_from: None,
             underworld: false,
+            pos: None,
         };
     }
 
-    // Fallback: an open room (practically never reached).
-    let mut map = vec!["#".repeat(W)];
-    map.push(format!("<P{}>", ".".repeat(W - 3)));
-    for _ in 0..H - 3 {
-        map.push(format!("#{}#", ".".repeat(W - 2)));
+    // Fallback: an open room with its doorways (practically never reached).
+    let mut g: Grid = vec![vec!['.'; w]; h];
+    for (y, row) in g.iter_mut().enumerate() {
+        for (x, c) in row.iter_mut().enumerate() {
+            if x == 0 || y == 0 || x == w - 1 || y == h - 1 {
+                *c = '#';
+            }
+        }
     }
-    map.push("#".repeat(W));
-    RoomCfg { name, floor_color, map, npcs: vec![], encounters: vec![], secret_to: None, hidden_from: None, underworld: false }
+    for o in openings {
+        for &(x, y) in &o.tiles {
+            g[y][x] = if o.gate { 'G' } else { '.' };
+        }
+    }
+    let p = openings.iter().find(|o| o.entry).map_or((1, h / 2), |o| o.inner());
+    g[p.1][p.0] = 'P';
+    RoomCfg { name, floor_color, map: g.into_iter().map(|r| r.into_iter().collect()).collect(), ..Default::default() }
+}
+
+/// A handmade room's own doors become plain doorways.
+fn open_doors(r: &mut RoomCfg) {
+    for row in r.map.iter_mut() {
+        *row = row.replace(['<', '>'], ".");
+    }
 }
 
 // ----------------------------------------------------------------- build ---
@@ -723,6 +1109,19 @@ pub fn generate(d: &mut GameData, handmade: Vec<RoomCfg>) {
         d.enemies.push(make_super(a));
     }
 
+    // Room shapes first, then where each room goes in the world, then what's in it.
+    let sizes: Vec<(usize, usize)> = (0..ROOM_COUNT)
+        .map(|idx| {
+            if is_handmade(idx) {
+                (20, 14)
+            } else if idx % 10 == 9 {
+                *rng.pick(&BOSS_SHAPES)
+            } else {
+                *rng.pick(&ROOM_SHAPES)
+            }
+        })
+        .collect();
+    let slots = layout(&mut rng, 0, &sizes, true);
     let mut hm = handmade.into_iter();
     let (mut first, mut glass, mut throne) = (hm.next(), hm.next(), hm.next());
     for idx in 0..ROOM_COUNT {
@@ -746,19 +1145,28 @@ pub fn generate(d: &mut GameData, handmade: Vec<RoomCfg>) {
             }
             sp.shop = Some(stock);
         }
-        d.rooms.push(room.unwrap_or_else(|| gen_room(idx, a, &per_area[a], &sp, &mut rng)));
+        let slot = &slots[idx];
+        let mut r = match room {
+            Some(mut r) => {
+                open_doors(&mut r);
+                r
+            }
+            None => gen_room(idx, a, &per_area[a], &sp, &mut rng, slot.size, &slot.openings),
+        };
+        r.pos = Some([slot.pos.0, slot.pos.1]);
+        d.rooms.push(r);
     }
 
     // Ten hidden rooms (100-109), each behind a shimmering wall in its area,
     // with a superboss and one of Marrow's notes.
     for a in 0..AREAS.len() {
         let sp = Special { boss: Some(supers[a]), note: Some(a), hidden: true, ..Default::default() };
-        let mut r = gen_room(100 + a, a, &[], &sp, &mut rng);
+        let mut r = gen_room(100 + a, a, &[], &sp, &mut rng, (20, 14), &[]);
         r.hidden_from = Some(a * 10 + 6);
         d.rooms.push(r);
         let from = &mut d.rooms[a * 10 + 6];
-        if let Some((x, _)) = secret_spot(from) {
-            set_tile(from, x, 0, 'H');
+        if let Some((x, y)) = secret_spot(from) {
+            set_tile(from, x, y, 'H');
             from.secret_to = Some(100 + a);
         }
     }
@@ -817,20 +1225,20 @@ pub fn generate(d: &mut GameData, handmade: Vec<RoomCfg>) {
     }
     let demon = d.enemies.len();
     d.enemies.push(crate::story::demon_king());
+    // They're laid out like the world above, but there's no doorway in:
+    // you arrive in the first one, and there's no way back up.
+    let uw_sizes: Vec<(usize, usize)> = (0..5).map(|k| if k == 4 { (20, 14) } else { *rng.pick(&ROOM_SHAPES) }).collect();
+    let uw_slots = layout(&mut rng, 110, &uw_sizes, false);
     for k in 0..4 {
         let sp = Special { inscription: Some(k), ..Default::default() };
-        let mut r = gen_room(110 + k, 10, &uw, &sp, &mut rng);
+        let s = &uw_slots[k];
+        let mut r = gen_room(110 + k, 10, &uw, &sp, &mut rng, s.size, &s.openings);
         r.name = format!("The Underworld {}", k + 1);
         r.underworld = true;
-        if k == 0 {
-            // no way back up
-            for row in r.map.iter_mut() {
-                *row = row.replace('<', "#");
-            }
-        }
+        r.pos = Some([s.pos.0, s.pos.1]);
         d.rooms.push(r);
     }
-    d.rooms.push(RoomCfg {
+    let mut throne_room = RoomCfg {
         name: "The Burning Throne".into(),
         floor_color: [0.2, 0.04, 0.03],
         map: THRONE.iter().map(|s| s.to_string()).collect(),
@@ -839,7 +1247,10 @@ pub fn generate(d: &mut GameData, handmade: Vec<RoomCfg>) {
         secret_to: None,
         hidden_from: None,
         underworld: true,
-    });
+        pos: Some([uw_slots[4].pos.0, uw_slots[4].pos.1]),
+    };
+    open_doors(&mut throne_room);
+    d.rooms.push(throne_room);
 
     // Samiel waits in the hall before the Warden (only on a violent run).
     let samiel = d.enemies.len();
@@ -883,31 +1294,34 @@ fn set_tile(r: &mut RoomCfg, x: i32, y: i32, ch: char) {
     }
 }
 
-fn grid(r: &RoomCfg) -> Grid {
-    let mut g: Grid = r.map.iter().map(|l| l.chars().collect()).collect();
-    for row in g.iter_mut() {
-        row.resize(W, '#');
-    }
-    g.resize(H, vec!['#'; W]);
-    g
-}
-
 fn reach_count(g: &Grid, start: (usize, usize)) -> usize {
     flood(g, start).iter().flatten().filter(|&&b| b).count()
 }
 
-/// A wall tile on the top edge with reachable floor right below it.
+/// A tile in the outer wall (the top wall if possible), away from any
+/// doorway, with reachable floor just inside it.
 fn secret_spot(r: &RoomCfg) -> Option<(i32, i32)> {
-    let g = grid(r);
+    let g = to_grid(r);
+    let (w, h) = dims(&g);
     let (px, py) = r.find('P')?;
     let reach = flood(&g, (px as usize, py as usize));
-    (4..W - 4).find(|&x| g[0][x] == '#' && reach[1][x] && matches!(g[1][x], '.' | ',')).map(|x| (x as i32, 0))
+    let wall = |x: usize, y: usize| g.get(y).and_then(|row| row.get(x)) == Some(&'#');
+    let ok = |x: usize, y: usize, ix: usize, iy: usize, along_x: bool| {
+        let run = if along_x { wall(x - 1, y) && wall(x + 1, y) } else { wall(x, y - 1) && wall(x, y + 1) };
+        wall(x, y) && run && reach[iy][ix] && matches!(g[iy][ix], '.' | ',')
+    };
+    let top = (3..w.saturating_sub(3)).find(|&x| ok(x, 0, x, 1, true)).map(|x| (x, 0));
+    let bottom = || (3..w.saturating_sub(3)).find(|&x| ok(x, h - 1, x, h - 2, true)).map(|x| (x, h - 1));
+    let left = || (3..h.saturating_sub(3)).find(|&y| ok(0, y, 1, y, false)).map(|y| (0, y));
+    let right = || (3..h.saturating_sub(3)).find(|&y| ok(w - 1, y, w - 2, y, false)).map(|y| (w - 1, y));
+    top.or_else(bottom).or_else(left).or_else(right).map(|(x, y)| (x as i32, y as i32))
 }
 
 /// A free floor tile where an NPC or item won't block any path: every tile
 /// reachable before is still reachable with this one blocked.
 fn free_spot(r: &RoomCfg, rng: &mut Rng) -> Option<(i32, i32)> {
-    let g = grid(r);
+    let g = to_grid(r);
+    let (w, h) = dims(&g);
     let (px, py) = r.find('P')?;
     let start = (px as usize, py as usize);
     let reach = flood(&g, start);
@@ -917,8 +1331,8 @@ fn free_spot(r: &RoomCfg, rng: &mut Rng) -> Option<(i32, i32)> {
             || r.encounters.iter().any(|e| (e.x - x).abs() + (e.y - y).abs() <= 1)
     };
     let mut spots = vec![];
-    for y in 1..H - 1 {
-        for x in 3..W - 3 {
+    for y in 2..h.saturating_sub(2) {
+        for x in 3..w.saturating_sub(3) {
             if reach[y][x] && matches!(g[y][x], '.' | ',') && !busy(x as i32, y as i32) {
                 spots.push((x, y));
             }
@@ -1072,6 +1486,67 @@ mod tests {
         assert_eq!(GameData::default().content_version, CONTENT_VERSION);
     }
 
+    /// Rooms reachable from `from` through doorways (gates closed or open).
+    fn reachable(d: &GameData, from: usize, gates_open: bool) -> HashSet<usize> {
+        let mut seen = HashSet::from([from]);
+        let mut q = VecDeque::from([from]);
+        while let Some(i) = q.pop_front() {
+            for ((x, y), (j, _, _)) in doorways(&d.rooms, i) {
+                if !gates_open && d.rooms[i].tile(x, y) == 'G' {
+                    continue;
+                }
+                if seen.insert(j) {
+                    q.push_back(j);
+                }
+            }
+        }
+        seen
+    }
+
+    #[test]
+    fn world_is_one_connected_map() {
+        let d = GameData::default();
+        let rooms = &d.rooms;
+        // rooms of the same world never overlap
+        for i in 0..rooms.len() {
+            for j in i + 1..rooms.len() {
+                let (a, b) = (&rooms[i], &rooms[j]);
+                let (Some([ax, ay]), Some([bx, by])) = (a.pos, b.pos) else { continue };
+                if a.underworld != b.underworld {
+                    continue;
+                }
+                let apart = ax + a.width() <= bx || bx + b.width() <= ax || ay + a.height() <= by || by + b.height() <= ay;
+                assert!(apart, "rooms {i} and {j} overlap");
+            }
+        }
+        // every doorway leads somewhere that leads straight back
+        for i in 0..rooms.len() {
+            for ((x, y), (j, lx, ly)) in doorways(rooms, i) {
+                let back = doorways(rooms, j);
+                assert!(back.iter().any(|&(t, (k, bx, by))| t == (lx, ly) && k == i && (bx, by) == (x, y)), "doorway {i}->{j} is one-way");
+            }
+        }
+        // the whole world is one walk from the first room, and the Underworld is one too
+        let all = reachable(&d, 0, true);
+        assert!((0..100).all(|i| all.contains(&i)), "every main room is reachable");
+        assert!(all.iter().all(|&i| i < 100), "hidden rooms and the Underworld aren't walked into");
+        let under = reachable(&d, 110, true);
+        assert_eq!(under.len(), 5, "the Underworld is one path to the throne");
+        // with the boss gates shut, each area is closed off from the next
+        for a in 0..10 {
+            let area = reachable(&d, a * 10, false);
+            assert!((a * 10..a * 10 + 10).all(|i| area.contains(&i)), "area {a} is all one walk");
+            assert!(area.iter().all(|&i| i < a * 10 + 10), "area {a}: only its boss gate leads on");
+            if a < 9 {
+                let gate = &rooms[a * 10 + 9];
+                assert!(gate.map.iter().any(|l| l.contains('G')), "area {a} boss room has a gate");
+            }
+        }
+        // no arrow doors anywhere
+        assert!(rooms.iter().all(|r| !r.map.iter().any(|l| l.contains(['<', '>']))));
+        assert!(rooms[100..110].iter().all(|r| r.pos.is_none()), "hidden rooms stand alone");
+    }
+
     #[test]
     fn world_is_big_and_walkable() {
         let d = GameData::default();
@@ -1118,8 +1593,9 @@ mod tests {
 
         for (i, r) in d.rooms.iter().enumerate() {
             let g: Grid = r.map.iter().map(|row| row.chars().collect()).collect();
-            assert_eq!(g.len(), H, "room {i}");
-            assert!(g.iter().all(|row| row.len() == W), "room {i} width");
+            let (w, h) = dims(&g);
+            assert!(w >= 9 && h >= 9, "room {i} is too small");
+            assert!(g.iter().all(|row| row.len() == w), "room {i} rows differ in width");
             let (px, py) = r.find('P').unwrap_or_else(|| panic!("room {i} has no spawn"));
             let mut blocked = g.clone();
             // NPCs block the way, so make sure everything is still reachable around them
@@ -1130,13 +1606,13 @@ mod tests {
             let can_reach = |x: i32, y: i32| {
                 [(0, 0), (0, 1), (1, 0), (-1, 0), (0, -1)].iter().any(|(dx, dy)| {
                     let (nx, ny) = (x + dx, y + dy);
-                    nx >= 0 && ny >= 0 && (nx as usize) < W && (ny as usize) < H && reach[ny as usize][nx as usize]
+                    nx >= 0 && ny >= 0 && (nx as usize) < w && (ny as usize) < h && reach[ny as usize][nx as usize]
                 })
             };
-            if i + 1 < 100 || (110..114).contains(&i) {
-                let (ex, ey) = r.find('>').unwrap_or_else(|| panic!("room {i} has no exit"));
-                assert!(reach[ey as usize][ex as usize], "room {i} exit unreachable");
+            for ((x, y), _) in doorways(&d.rooms, i) {
+                assert!(reach[y as usize][x as usize], "room {i}: doorway at {x},{y} unreachable");
             }
+            assert!(!r.map.iter().any(|l| l.contains(['<', '>'])), "room {i} still has an arrow door");
             for (y, row) in g.iter().enumerate() {
                 for (x, &c) in row.iter().enumerate() {
                     if matches!(c, '*' | 'R') {
@@ -1160,3 +1636,4 @@ mod tests {
         }
     }
 }
+

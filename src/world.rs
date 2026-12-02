@@ -11,8 +11,10 @@ use crate::{AfterDlg, Game, Pending};
 use macroquad::prelude::*;
 
 pub const TILE: f32 = 32.0;
+/// Left edge of the HUD text.
 pub const OX: f32 = 80.0;
-pub const OY: f32 = 24.0;
+/// The part of the screen the world is drawn in (the HUD sits below it).
+pub const VIEW: Rect = Rect { x: 0.0, y: 0.0, w: 800.0, h: 472.0 };
 const HALF: f32 = 10.0;
 
 pub fn solid(c: char) -> bool {
@@ -72,14 +74,13 @@ impl Game {
     }
 
     pub fn spawn_in_room(&mut self, room: usize, ch: char) {
-        let old_area = self.area_name(self.run.room);
-        let first = !self.run.visited.contains(&room);
-        self.run.room = room.min(self.data.rooms.len().saturating_sub(1));
-        let (x, y) = self.room().and_then(|r| r.find(ch).or(r.find('P'))).unwrap_or((1, 1));
+        let room = room.min(self.data.rooms.len().saturating_sub(1));
+        let r = self.data.rooms.get(room);
+        let (x, y) = r.and_then(|r| r.find(ch).or(r.find('P'))).unwrap_or((1, 1));
         let mut p = tile_center(x, y);
         // Lanterns are solid, so stand next to one.
         if ch == 'S' {
-            if let Some(r) = self.room() {
+            if let Some(r) = r {
                 for (dx, dy) in [(0, 1), (1, 0), (-1, 0), (0, -1)] {
                     if !solid(r.tile(x + dx, y + dy)) {
                         p = tile_center(x + dx, y + dy);
@@ -88,6 +89,24 @@ impl Game {
                 }
             }
         }
+        self.arrive(room, p);
+    }
+
+    /// Walks in through a doorway: arrive at `p` (pixels) in `room`.
+    pub fn spawn_at(&mut self, room: usize, p: Vec2) {
+        let room = room.min(self.data.rooms.len().saturating_sub(1));
+        let center = tile_center(tile_of(p).0, tile_of(p).1);
+        self.arrive(room, center);
+        if !self.blocked(p) {
+            self.run.x = p.x;
+            self.run.y = p.y;
+        }
+    }
+
+    fn arrive(&mut self, room: usize, p: Vec2) {
+        let old_area = self.area_name(self.run.room);
+        let first = !self.run.visited.contains(&room);
+        self.run.room = room;
         self.run.x = p.x;
         self.run.y = p.y;
         self.door_lock = true;
@@ -135,7 +154,8 @@ impl Game {
             [(-8.0, -8.0), (8.0, -8.0), (-8.0, 8.0), (8.0, 8.0)].iter().any(|(dx, dy)| {
                 let (tx, ty) = tile_of(p + vec2(*dx, *dy));
                 let c = room.tile(tx, ty);
-                solid(c) || matches!(c, '<' | '>' | 'H' | 'R')
+                let edge = tx <= 0 || ty <= 0 || tx >= room.width() - 1 || ty >= room.height() - 1;
+                solid(c) || edge || matches!(c, '<' | '>' | 'H' | 'R' | 'G')
             }) || room.npcs.iter().any(|n| tile_center(n.x, n.y).distance(p) < 26.0)
         };
         for (i, enc) in room.encounters.iter().enumerate() {
@@ -220,7 +240,7 @@ impl Game {
         l
     }
 
-    fn blocked(&self, p: Vec2) -> bool {
+    pub fn blocked(&self, p: Vec2) -> bool {
         if self.cheats.noclip {
             return false;
         }
@@ -340,7 +360,7 @@ impl Game {
         self.update_roam(dt, np);
 
         // A boss blocks the way forward.
-        if room.tile(tx, ty) == '>' && self.boss_here().is_some() && !self.cheats.noclip {
+        if matches!(room.tile(tx, ty), '>' | 'G') && self.boss_here().is_some() && !self.cheats.noclip {
             if self.toast.is_none() {
                 self.toast("Something powerful blocks the way...");
                 sfx(Sfx::Deny);
@@ -358,6 +378,31 @@ impl Game {
             }
         }
         let (tx, ty) = tile_of(np);
+
+        // doorways: walk through a gap in the outer wall into the next room
+        if !self.door_lock {
+            if let Some(&(_, (to, x, y))) = crate::content::doorways(&self.data.rooms, self.run.room).iter().find(|(t, _)| *t == (tx, ty)) {
+                // arrive one step inside, facing the same way
+                let (w, h) = (room.width(), room.height());
+                let out = if tx == 0 {
+                    (-1, 0)
+                } else if tx == w - 1 {
+                    (1, 0)
+                } else if ty == 0 {
+                    (0, -1)
+                } else if ty == h - 1 {
+                    (0, 1)
+                } else {
+                    (0, 0)
+                };
+                // keep your place across the doorway, so you come out lined up
+                let off = np - tile_center(tx, ty);
+                let side = if out.0 != 0 { vec2(0.0, off.y) } else { vec2(off.x, 0.0) };
+                self.begin(Pending::Enter(to, tile_center(x + out.0, y + out.1) + side));
+                return;
+            }
+        }
+        let edge = tx <= 0 || ty <= 0 || tx >= room.width() - 1 || ty >= room.height() - 1;
 
         // doors
         match room.tile(tx, ty) {
@@ -379,6 +424,7 @@ impl Game {
                 return;
             }
             '>' | '<' | 'H' | 'R' => {}
+            _ if edge => {}
             _ => self.door_lock = false,
         }
 
@@ -569,6 +615,20 @@ impl Game {
 
     // ------------------------------------------------------------- draw ---
 
+    /// Where the room's top-left corner is drawn on screen. A room that fits
+    /// is centred; a bigger one scrolls to follow you, stopping at its walls.
+    pub fn view_origin(&self) -> Vec2 {
+        if let Some(o) = self.export_origin {
+            return o;
+        }
+        let Some(room) = self.room() else { return vec2(VIEW.x, VIEW.y) };
+        let size = vec2(room.width() as f32, room.height() as f32) * TILE;
+        let axis = |start: f32, view: f32, size: f32, p: f32| {
+            if size <= view { (start + (view - size) / 2.0).floor() } else { (start + view / 2.0 - p).clamp(start + view - size, start).floor() }
+        };
+        vec2(axis(VIEW.x, VIEW.w, size.x, self.run.x), axis(VIEW.y, VIEW.h, size.y, self.run.y))
+    }
+
     pub fn draw_world(&self) {
         let Some(room) = self.room() else {
             center_text("No rooms! Add one in the admin panel (F1).", 300.0, 26, WHITE);
@@ -578,12 +638,22 @@ impl Game {
         let floor = col(room.floor_color);
         let wall = scale(floor, 1.5, 0.1);
         let boss_gate = self.boss_here().is_some();
+        let o = self.view_origin();
+        let (rw, rh) = (room.width() as f32 * TILE, room.height() as f32 * TILE);
+        let (w, h) = (room.width(), room.height());
+        // what's on screen (all of it when exporting pictures of the rooms)
+        let view = if self.export_origin.is_some() { Rect::new(o.x, o.y, rw, rh) } else { VIEW };
 
         for (y, row) in room.map.iter().enumerate() {
             for (x, ch) in row.chars().enumerate() {
                 let (xi, yi) = (x as i32, y as i32);
-                let px = OX + x as f32 * TILE;
-                let py = OY + y as f32 * TILE;
+                let px = o.x + x as f32 * TILE;
+                let py = o.y + y as f32 * TILE;
+                // only what's on screen
+                if px > view.x + view.w || py > view.y + view.h || px + TILE < view.x || py + TILE < view.y - TILE {
+                    continue;
+                }
+                let doorway = (xi == 0 || yi == 0 || xi == w - 1 || yi == h - 1) && !solid(ch) && !matches!(ch, 'H' | 'R' | '<' | '>');
                 let checker = if (x + y) % 2 == 0 { floor } else { scale(floor, 1.12, 0.01) };
                 let ground = |checker: Color| {
                     draw_rectangle(px, py, TILE, TILE, checker);
@@ -728,27 +798,61 @@ impl Game {
                             draw_spark(c, 2.5, WHITE);
                         }
                     }
+                    // the gate onward: barred while the area's boss stands
+                    'G' => {
+                        ground(checker);
+                        if boss_gate {
+                            for k in 0..3 {
+                                draw_rectangle(px + 6.0 + k as f32 * 9.0, py, 3.0, TILE, Color::new(0.6, 0.15, 0.2, 0.9));
+                            }
+                            draw_rectangle(px, py + 12.0, TILE, 3.0, Color::new(0.5, 0.12, 0.16, 0.9));
+                        }
+                    }
                     _ => ground(checker),
+                }
+                if doorway {
+                    // the passage fades into the dark beyond the wall
+                    let (dx, dy) = if xi == 0 {
+                        (-1.0, 0.0)
+                    } else if xi == w - 1 {
+                        (1.0, 0.0)
+                    } else if yi == 0 {
+                        (0.0, -1.0)
+                    } else {
+                        (0.0, 1.0)
+                    };
+                    for k in 0..4 {
+                        let f = k as f32 / 4.0;
+                        let a = 0.15 + f * 0.6;
+                        let (sx, sy, sw, sh) = if dx != 0.0 {
+                            let x0 = if dx > 0.0 { px + f * TILE } else { px + TILE - (f + 0.25) * TILE };
+                            (x0, py, TILE / 4.0, TILE)
+                        } else {
+                            let y0 = if dy > 0.0 { py + f * TILE } else { py + TILE - (f + 0.25) * TILE };
+                            (px, y0, TILE, TILE / 4.0)
+                        };
+                        draw_rectangle(sx, sy, sw, sh, Color::new(0.0, 0.0, 0.0, a));
+                    }
                 }
             }
         }
 
         // embers rising from the fire
         if room.underworld {
-            for i in 0..60 {
+            for i in 0..(60.0 * rw * rh / (640.0 * 448.0)) as i32 {
                 let fi = i as f32;
-                let x = OX + (hash(i, 7, 1) * 640.0 + (t * 0.8 + fi).sin() * 10.0).rem_euclid(640.0);
-                let y = OY + (hash(i, 7, 2) * 448.0 - t * (30.0 + fi % 7.0 * 9.0)).rem_euclid(448.0);
+                let x = o.x + (hash(i, 7, 1) * rw + (t * 0.8 + fi).sin() * 10.0).rem_euclid(rw);
+                let y = o.y + (hash(i, 7, 2) * rh - t * (30.0 + fi % 7.0 * 9.0)).rem_euclid(rh);
                 let c = if i % 3 == 0 { Color::new(1.0, 0.85, 0.3, 0.9) } else { Color::new(1.0, 0.35, 0.05, 0.8) };
                 draw_rectangle(x, y, 2.0, 4.0, c);
             }
         }
         // ambient floating motes
         let tint = scale(floor, 3.0, 0.35);
-        for i in 0..24 {
+        for i in 0..(24.0 * rw * rh / (640.0 * 448.0)).max(8.0) as i32 {
             let fi = i as f32;
-            let x = OX + (hash(i, self.run.room as i32, 1) * 640.0 + (t * 0.3 + fi).sin() * 12.0).rem_euclid(640.0);
-            let y = OY + (hash(i, self.run.room as i32, 2) * 448.0 - t * (6.0 + fi % 5.0)).rem_euclid(448.0);
+            let x = o.x + (hash(i, self.run.room as i32, 1) * rw + (t * 0.3 + fi).sin() * 12.0).rem_euclid(rw);
+            let y = o.y + (hash(i, self.run.room as i32, 2) * rh - t * (6.0 + fi % 5.0)).rem_euclid(rh);
             let a = 0.25 + 0.25 * (t * 2.0 + fi).sin();
             draw_circle(x, y, 1.5, Color::new(tint.r, tint.g, tint.b, a));
         }
@@ -760,14 +864,14 @@ impl Game {
                 continue;
             }
             if let Some(e) = self.data.enemies.get(enc.enemy) {
-                let c = self.enc_pos(i) + vec2(OX, OY);
+                let c = self.enc_pos(i) + o;
                 let s = 13.0 / e.size.max(1.0);
                 draw_enemy_mq(e, c, t + i as f32, s * if e.is_boss { 1.7 } else { 1.0 }, false);
             }
         }
 
         for n in &room.npcs {
-            let c = tile_center(n.x, n.y) + vec2(OX, OY);
+            let c = tile_center(n.x, n.y) + o;
             if n.note {
                 // a scrap of old paper on the floor
                 draw_rectangle(c.x - 9.0, c.y - 6.0, 18.0, 13.0, Color::new(0.9, 0.85, 0.7, 1.0));
@@ -813,7 +917,7 @@ impl Game {
         }
 
         // warm light around the player
-        let p = ppos + vec2(OX, OY);
+        let p = ppos + o;
         for k in 0..4 {
             draw_circle(p.x, p.y, 40.0 + k as f32 * 18.0, Color::new(1.0, 0.9, 0.6, 0.025));
         }
@@ -821,7 +925,7 @@ impl Game {
         // Mote trails behind you
         if !self.run.mote_left && self.run.beats.contains(&0) {
             let target = self.mote_trail.front().copied().unwrap_or(ppos - self.facing * 24.0);
-            let m = target + vec2(OX, OY) + vec2((t * 2.3).sin() * 6.0, -18.0 + (t * 3.1).cos() * 4.0);
+            let m = target + o + vec2((t * 2.3).sin() * 6.0, -18.0 + (t * 3.1).cos() * 4.0);
             draw_mote(m, t, 1.3);
         }
 
@@ -829,13 +933,23 @@ impl Game {
 
         // the outer darkness presses in from every side, with a red glow
         if room.underworld {
-            draw_rectangle(OX, OY, 640.0, 448.0, Color::new(0.4, 0.0, 0.0, 0.12 + 0.04 * (t * 1.5).sin()));
+            // over the part of the room you can see
+            let vx = o.x.max(view.x);
+            let vy = o.y.max(view.y);
+            let vw = (o.x + rw).min(view.x + view.w) - vx;
+            let vh = (o.y + rh).min(view.y + view.h) - vy;
+            draw_rectangle(vx, vy, vw, vh, Color::new(0.4, 0.0, 0.0, 0.12 + 0.04 * (t * 1.5).sin()));
             for k in 0..14 {
                 let i = k as f32 * 5.0;
-                draw_rectangle_lines(OX + i, OY + i, 640.0 - 2.0 * i, 448.0 - 2.0 * i, 6.0, Color::new(0.0, 0.0, 0.0, 0.5 - k as f32 * 0.035));
+                draw_rectangle_lines(vx + i, vy + i, vw - 2.0 * i, vh - 2.0 * i, 6.0, Color::new(0.0, 0.0, 0.0, 0.5 - k as f32 * 0.035));
             }
         }
 
+        if self.export_origin.is_some() {
+            return;
+        }
+        // the HUD gets its own strip below the world
+        draw_rectangle(0.0, VIEW.y + VIEW.h, 800.0, 600.0 - VIEW.h, BLACK);
         self.draw_hud(room);
         if self.inv_open {
             self.draw_inventory();
@@ -983,82 +1097,117 @@ impl Game {
 
     fn draw_map(&self) {
         let n = self.data.rooms.len();
-        let rows = n.div_ceil(10).max(1);
-        let r = Rect::new(60.0, 30.0, 680.0, 470.0);
-        draw_rectangle(0.0, 0.0, 800.0, 600.0, Color::new(0.0, 0.0, 0.0, 0.5));
+        let r = Rect::new(40.0, 20.0, 720.0, 520.0);
+        draw_rectangle(0.0, 0.0, 800.0, 600.0, Color::new(0.0, 0.0, 0.0, 0.6));
         draw_box(r);
-        draw_text("MAP OF THE HOLLOW", r.x + 20.0, r.y + 32.0, 26.0, YELLOW);
-        let cw = 52.0;
-        let ch = ((r.h - 150.0) / rows as f32).min(32.0);
-        let gx = r.x + 150.0;
-        let gy = r.y + 50.0;
+        let here = self.data.rooms.get(self.run.room);
+        let under = here.is_some_and(|h| h.underworld);
+        let title = if under { "MAP OF THE UNDERWORLD" } else { "MAP OF THE HOLLOW" };
+        draw_text(title, r.x + 20.0, r.y + 32.0, 26.0, YELLOW);
         let mut lanterns = self.travel_list();
         lanterns.sort_unstable();
         let can_travel = (self.near_lantern() || self.master) && !lanterns.is_empty();
         let sel_room = lanterns.get(self.map_sel.min(lanterns.len().saturating_sub(1))).copied();
         let t = self.time;
-        for row in 0..rows {
-            let y = gy + row as f32 * ch;
-            let first = row * 10;
-            if self.run.visited.iter().any(|v| v / 10 == row) {
-                let name = self.area_name(first);
-                let w = measure_text(&name, None, 16, 1.0).width;
-                draw_text(&name, gx - 10.0 - w, y + ch * 0.65, 16.0, LIGHTGRAY);
-            } else {
-                draw_text("???", gx - 40.0, y + ch * 0.65, 16.0, DARKGRAY);
+
+        // the rooms of this layer you've walked through, where they really are
+        let shown: Vec<usize> = (0..n)
+            .filter(|&i| {
+                let rm = &self.data.rooms[i];
+                rm.pos.is_some() && rm.underworld == under && (self.run.visited.contains(&i) || self.master)
+            })
+            .collect();
+        let area = Rect::new(r.x + 16.0, r.y + 46.0, r.w - 32.0, r.h - 130.0);
+        if shown.is_empty() {
+            center_text("You haven't mapped anything here yet.", area.y + area.h / 2.0, 20, GRAY);
+        } else {
+            let (mut x0, mut y0, mut x1, mut y1) = (i32::MAX, i32::MAX, i32::MIN, i32::MIN);
+            for &i in &shown {
+                let rm = &self.data.rooms[i];
+                let [px, py] = rm.pos.unwrap_or_default();
+                x0 = x0.min(px);
+                y0 = y0.min(py);
+                x1 = x1.max(px + rm.width() as i32);
+                y1 = y1.max(py + rm.height() as i32);
             }
-            for c in 0..10 {
-                let idx = first + c;
-                if idx >= n {
-                    break;
-                }
-                let x = gx + c as f32 * cw;
-                let cell = Rect::new(x + 2.0, y + 2.0, cw - 4.0, ch - 4.0);
-                let visited = self.run.visited.contains(&idx);
-                let rc = self.data.rooms[idx].floor_color;
-                let fill = if visited { scale(col(rc), 2.2, 0.12) } else { Color::new(0.1, 0.1, 0.12, 1.0) };
-                draw_rectangle(cell.x, cell.y, cell.w, cell.h, fill);
-                if c < 9 && idx + 1 < n {
-                    draw_line(cell.x + cell.w, cell.y + cell.h / 2.0, cell.x + cell.w + 4.0, cell.y + cell.h / 2.0, 2.0, GRAY);
-                }
-                if visited {
-                    let room = &self.data.rooms[idx];
-                    let boss = room.encounters.iter().enumerate().find(|(_, e)| self.data.enemies.get(e.enemy).is_some_and(|en| en.is_boss));
-                    if let Some((bi, _)) = boss {
-                        let done = self.run.cleared.contains(&(idx, bi));
-                        draw_text(if done { "v" } else { "!" }, cell.x + 4.0, cell.y + cell.h - 5.0, 18.0, if done { GREEN } else { RED });
+            // never zoomed in so far that a single room fills the map
+            let (bw, bh) = ((x1 - x0).max(60) as f32, (y1 - y0).max(42) as f32);
+            let k = (area.w / bw).min(area.h / bh);
+            let ox = area.x + (area.w - (x1 - x0) as f32 * k) / 2.0 - x0 as f32 * k;
+            let oy = area.y + (area.h - (y1 - y0) as f32 * k) / 2.0 - y0 as f32 * k;
+            for &i in &shown {
+                let rm = &self.data.rooms[i];
+                let [px, py] = rm.pos.unwrap_or_default();
+                let fill = scale(col(rm.floor_color), 2.4, 0.16);
+                for (y, line) in rm.map.iter().enumerate() {
+                    // one rectangle per run of floor along the row
+                    let cs: Vec<char> = line.chars().collect();
+                    let mut x = 0;
+                    while x < cs.len() {
+                        if solid(cs[x]) && cs[x] != 'S' {
+                            x += 1;
+                            continue;
+                        }
+                        let s0 = x;
+                        while x < cs.len() && (!solid(cs[x]) || cs[x] == 'S') {
+                            x += 1;
+                        }
+                        draw_rectangle(
+                            ox + (px + s0 as i32) as f32 * k,
+                            oy + (py + y as i32) as f32 * k,
+                            (x - s0) as f32 * k,
+                            k.max(1.0),
+                            fill,
+                        );
                     }
-                    if room.map.iter().any(|l| l.contains('S')) {
-                        let lit = self.run.lanterns.contains(&idx);
+                }
+                let cx = |tx: f32| ox + (px as f32 + tx) * k;
+                let cy = |ty: f32| oy + (py as f32 + ty) * k;
+                let (w, h) = (rm.width() as f32, rm.height() as f32);
+                let boss = rm.encounters.iter().enumerate().find(|(_, e)| self.data.enemies.get(e.enemy).is_some_and(|en| en.is_boss));
+                if let Some((bi, e)) = boss {
+                    let done = self.run.cleared.contains(&(i, bi));
+                    let (bx, by) = (cx(e.x as f32 + 0.5), cy(e.y as f32 + 0.5));
+                    draw_text(if done { "v" } else { "!" }, bx - 4.0, by + 6.0, 18.0, if done { GREEN } else { RED });
+                }
+                for (y, line) in rm.map.iter().enumerate() {
+                    if let Some(x) = line.chars().position(|c| c == 'S') {
+                        let lit = self.run.lanterns.contains(&i);
                         let c = if lit { Color::new(1.0, 0.9, 0.4, 1.0) } else { Color::new(0.5, 0.45, 0.3, 1.0) };
-                        draw_spark(vec2(cell.x + cell.w - 9.0, cell.y + cell.h / 2.0), 5.0, c);
-                    }
-                    if room.npcs.iter().any(|n| !n.shop.is_empty()) {
-                        draw_text("$", cell.x + cell.w / 2.0 - 4.0, cell.y + cell.h - 6.0, 16.0, GOLD);
+                        draw_spark(vec2(cx(x as f32 + 0.5), cy(y as f32 + 0.5)), 5.0, c);
                     }
                 }
-                if idx == self.run.room && (t * 3.0) as i32 % 2 == 0 {
-                    draw_rectangle_lines(cell.x - 1.0, cell.y - 1.0, cell.w + 2.0, cell.h + 2.0, 3.0, YELLOW);
+                if rm.npcs.iter().any(|n| !n.shop.is_empty()) {
+                    draw_text("$", cx(w / 2.0) - 4.0, cy(h / 2.0) + 6.0, 16.0, GOLD);
                 }
-                if can_travel && Some(idx) == sel_room {
-                    draw_rectangle_lines(cell.x - 3.0, cell.y - 3.0, cell.w + 6.0, cell.h + 6.0, 2.0, SKYBLUE);
+                if can_travel && Some(i) == sel_room {
+                    draw_rectangle_lines(cx(0.0) - 2.0, cy(0.0) - 2.0, w * k + 4.0, h * k + 4.0, 2.0, SKYBLUE);
                 }
+            }
+            // you are here
+            if here.is_some_and(|h| h.pos.is_some()) && (t * 3.0) as i32 % 2 == 0 {
+                let [px, py] = here.and_then(|h| h.pos).unwrap_or_default();
+                let p = vec2(ox + px as f32 * k + self.run.x / TILE * k, oy + py as f32 * k + self.run.y / TILE * k);
+                draw_circle(p.x, p.y, 4.0, YELLOW);
+                draw_circle_lines(p.x, p.y, 6.0, 1.5, BLACK);
             }
         }
-        let foot = r.y + r.h - 22.0;
+        if here.is_some_and(|h| h.pos.is_none()) {
+            draw_text("You're somewhere off the map.", area.x, area.y + area.h - 6.0, 18.0, Color::new(0.8, 0.6, 1.0, 1.0));
+        }
+        let foot = r.y + r.h - 18.0;
+        if let Some(h) = here {
+            draw_text(&h.name, r.x + 20.0, foot - 54.0, 20.0, LIGHTGRAY);
+        }
         if can_travel {
             let name = sel_room.and_then(|i| self.data.rooms.get(i)).map_or("", |r| r.name.as_str());
-            draw_text(&format!("Travel to: {name}"), r.x + 20.0, foot - 24.0, 22.0, SKYBLUE);
+            draw_text(&format!("Travel to: {name}"), r.x + 20.0, foot - 28.0, 22.0, SKYBLUE);
             draw_text("Arrows pick a lit lantern   Z travel   M/X close", r.x + 20.0, foot, 18.0, GRAY);
         } else {
             draw_text("Stand next to a lantern to travel.   M/X close", r.x + 20.0, foot, 18.0, GRAY);
         }
-        draw_text(
-            &format!("Rooms seen {}/{}   Lanterns lit {}   Shards {}/9", self.run.visited.len(), n, self.run.lanterns.len(), self.run.shards),
-            r.x + 20.0,
-            foot - 50.0,
-            18.0,
-            LIGHTGRAY,
-        );
+        let seen = format!("Rooms seen {}/{}   Lanterns lit {}   Shards {}/9", self.run.visited.len(), n, self.run.lanterns.len(), self.run.shards);
+        let w = measure_text(&seen, None, 18, 1.0).width;
+        draw_text(&seen, r.x + r.w - 20.0 - w, r.y + 32.0, 18.0, LIGHTGRAY);
     }
 }

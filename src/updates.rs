@@ -159,17 +159,18 @@ fn download_installer(tag: &str) -> Result<std::path::PathBuf, String> {
         return Err("unexpected download address".into());
     }
     let path = std::env::temp_dir().join(asset["name"].as_str().unwrap_or("StarlitHollow-Setup.exe"));
-    let ok = curl()
-        .args(["-L", "-m", "600", "-o"])
-        .arg(&path)
-        .arg(url)
-        .status()
-        .map(|s| s.success())
-        .unwrap_or(false);
+    // output(), not status(): a windowed game has no console for curl to inherit
+    let run = curl().args(["-S", "-L", "-m", "600", "-o"]).arg(&path).arg(url).output();
     let got = std::fs::metadata(&path).map(|m| m.len()).unwrap_or(0);
-    if !ok || got == 0 || (size > 0 && got != size) {
+    let failed = match &run {
+        Err(e) => Some(format!("couldn't run curl ({e})")),
+        Ok(o) if !o.status.success() => Some(format!("curl error {}", o.status.code().unwrap_or(-1))),
+        _ if got == 0 || (size > 0 && got != size) => Some(format!("got {got} of {size} bytes")),
+        _ => None,
+    };
+    if let Some(why) = failed {
         let _ = std::fs::remove_file(&path);
-        return Err("the download didn't finish".into());
+        return Err(format!("the download didn't finish ({why})"));
     }
     Ok(path)
 }

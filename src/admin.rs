@@ -687,6 +687,7 @@ impl AdminApp {
                     secret_to: None,
                     hidden_from: None,
                     underworld: false,
+                    pos: None,
                 });
                 self.room_sel = data.rooms.len() - 1;
             }
@@ -1104,7 +1105,7 @@ fn enemy_preview(ui: &mut egui::Ui, e: &EnemyCfg, height: f32) {
 }
 
 /// Painter tools: a tile character, or 'N' (NPC), 'E' (encounter), 'X' (erase).
-const PAINT_TOOLS: [(char, &str); 12] = [
+const PAINT_TOOLS: [(char, &str); 11] = [
     ('#', "Wall"),
     ('.', "Floor"),
     (',', "Grass"),
@@ -1112,8 +1113,7 @@ const PAINT_TOOLS: [(char, &str); 12] = [
     ('T', "Tree"),
     ('S', "Lantern"),
     ('P', "Spawn"),
-    ('<', "Door back"),
-    ('>', "Door on"),
+    ('G', "Boss gate"),
     ('N', "+ NPC"),
     ('E', "+ Encounter"),
     ('X', "Erase NPC/enemy"),
@@ -1129,6 +1129,7 @@ fn tile_color(ch: char, floor: [f32; 3]) -> Color32 {
         'S' => Color32::from_rgb(230, 190, 80),
         'P' => Color32::from_rgb(80, 200, 220),
         '<' | '>' => Color32::from_rgb(150, 130, 70),
+        'G' => Color32::from_rgb(170, 60, 70),
         _ => f([floor[0] * 1.6 + 0.05, floor[1] * 1.6 + 0.05, floor[2] * 1.6 + 0.05]),
     }
 }

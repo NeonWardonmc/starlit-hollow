@@ -60,6 +60,8 @@ pub enum Scene {
 /// Something that happens after a short screen transition.
 pub enum Pending {
     Room(usize, char),
+    /// through a doorway into a room, arriving at this spot (pixels)
+    Enter(usize, Vec2),
     Travel(usize),
     Battle(usize, Option<(usize, usize)>),
 }
@@ -92,6 +94,9 @@ pub struct Game {
     pub shop: Option<world::ShopUi>,
     pub map_open: bool,
     pub map_sel: usize,
+    /// the map screen's picture of the world (rebuilt when the map opens)
+    /// draw the room at this spot instead of following the player (map export)
+    pub export_origin: Option<Vec2>,
     pub mote_trail: VecDeque<Vec2>,
     pub banner: Option<(String, f32)>,
     /// (elapsed, duration, what happens at the end)
@@ -176,6 +181,7 @@ impl Game {
             shop: None,
             map_open: false,
             map_sel: 0,
+            export_origin: None,
             mote_trail: VecDeque::new(),
             banner: None,
             trans: None,
@@ -245,13 +251,17 @@ impl Game {
                 audio::sfx(audio::Sfx::Door);
                 0.22
             }
+            // a quick blink between rooms, like walking around a corner
+            Pending::Enter(..) => 0.16,
         };
         self.trans = Some((0.0, dur, p));
     }
 
     fn run_pending(&mut self, p: Pending) {
+        let doorway = matches!(p, Pending::Enter(..));
         match p {
             Pending::Room(r, ch) => self.spawn_in_room(r, ch),
+            Pending::Enter(r, p) => self.spawn_at(r, p),
             Pending::Travel(r) => {
                 self.spawn_in_room(r, 'S');
                 audio::sfx(audio::Sfx::Save);
@@ -260,7 +270,7 @@ impl Game {
             Pending::Battle(e, src) if self.data.enemies.get(e).is_some_and(|x| x.abyss) => self.begin_watched_fight(e, src, false),
             Pending::Battle(e, src) => self.start_battle(e, src),
         }
-        self.fade = 1.0;
+        self.fade = if doorway { 0.5 } else { 1.0 };
     }
 
     pub fn load_game(&mut self) -> bool {
@@ -269,6 +279,17 @@ impl Game {
                 self.run = r;
                 if self.run.room >= self.data.rooms.len() {
                     self.spawn_in_room(0, 'P');
+                } else {
+                    // you save beside a lantern; if the room has changed shape
+                    // since (an older save, or an edited world), go back to it
+                    let room = &self.data.rooms[self.run.room];
+                    let (tx, ty) = world::tile_of(vec2(self.run.x, self.run.y));
+                    let by_lantern = [(0, 1), (1, 0), (-1, 0), (0, -1)].iter().any(|(dx, dy)| room.tile(tx + dx, ty + dy) == 'S');
+                    let has_lantern = room.find('S').is_some();
+                    if self.blocked(vec2(self.run.x, self.run.y)) || (has_lantern && !by_lantern) {
+                        self.spawn_in_room(self.run.room, if has_lantern { 'S' } else { 'P' });
+                        self.banner = None;
+                    }
                 }
                 self.scene = Scene::World;
                 self.dialogue = None;
@@ -744,14 +765,14 @@ impl Game {
                         let x = if i % 2 == 0 { 0.0 } else { 800.0 - w };
                         draw_rectangle(x, y, w, 50.0, BLACK);
                     }
-                    let p = vec2(self.run.x + world::OX, self.run.y + world::OY);
+                    let p = vec2(self.run.x, self.run.y) + self.view_origin();
                     draw_spark(p, 8.0 + k * 20.0, Color::new(1.0, 0.95, 0.6, 1.0 - c * 0.5));
                 }
                 Pending::Travel(_) => {
                     draw_rectangle(0.0, 0.0, 800.0, 600.0, Color::new(1.0, 0.95, 0.8, k * 0.3));
                     draw_rectangle(0.0, 0.0, 800.0, 600.0, Color::new(0.0, 0.0, 0.0, k));
                 }
-                Pending::Room(..) => draw_rectangle(0.0, 0.0, 800.0, 600.0, Color::new(0.0, 0.0, 0.0, k)),
+                Pending::Room(..) | Pending::Enter(..) => draw_rectangle(0.0, 0.0, 800.0, 600.0, Color::new(0.0, 0.0, 0.0, k)),
             }
         } else if self.fade > 0.0 {
             draw_rectangle(0.0, 0.0, 800.0, 600.0, Color::new(0.0, 0.0, 0.0, self.fade));
@@ -1822,6 +1843,14 @@ async fn game_main() {
         g.dialogue = None;
         g.scene = Scene::Abyss(0.0, 0);
     }
+    // `--export-map <folder>` renders every room to a PNG (2x) and writes the
+    // built-in world as JSON, then quits (development builds only).
+    #[cfg(debug_assertions)]
+    if let Some(i) = args.iter().position(|a| a == "--export-map") {
+        let dir = args.get(i + 1).cloned().unwrap_or_else(|| "map-export".into());
+        export_map(&mut g, &dir).await;
+        return;
+    }
     // `--autoplay spare|fight [--turbo N]`: the bot plays the whole game.
     let mut bot = args.iter().position(|a| a == "--autoplay").map(|i| {
         let mode = if args.get(i + 1).is_some_and(|m| m == "fight") { bot::Mode::Fight } else { bot::Mode::Spare };
@@ -1941,4 +1970,42 @@ async fn game_main() {
         }
         next_frame().await;
     }
+}
+
+/// Renders every room of the built-in world, without the player, HUD or
+/// banners, at twice the game's resolution. See `--export-map`.
+#[cfg(debug_assertions)]
+async fn export_map(g: &mut Game, dir: &str) {
+    let rooms_dir = format!("{dir}/rooms");
+    let _ = std::fs::create_dir_all(&rooms_dir);
+    g.data = GameData::default();
+    g.new_game();
+    g.dialogue = None;
+    if let Ok(json) = serde_json::to_string_pretty(&g.data) {
+        let _ = std::fs::write(format!("{dir}/world_data.json"), json);
+    }
+    const SCALE: f32 = 2.0;
+    g.export_origin = Some(Vec2::ZERO);
+    for i in 0..g.data.rooms.len() {
+        let (w, h) = (g.data.rooms[i].width() as f32 * world::TILE, g.data.rooms[i].height() as f32 * world::TILE);
+        let rt = render_target((w * SCALE) as u32, (h * SCALE) as u32);
+        rt.texture.set_filter(FilterMode::Linear);
+        let mut cam = Camera2D::from_display_rect(Rect::new(0.0, 0.0, w, h));
+        cam.render_target = Some(rt.clone());
+        g.spawn_in_room(i, 'P');
+        g.banner = None;
+        // the player (and the light and Mote that follow them) off the picture
+        g.run.x = -10_000.0;
+        g.run.y = -10_000.0;
+        g.time = 1.0;
+        set_camera(&cam);
+        clear_background(BLACK);
+        g.draw_world();
+        set_default_camera();
+        clear_background(BLACK);
+        draw_text(&format!("Exporting room {} of {}", i + 1, g.data.rooms.len()), 20.0, 40.0, 30.0, WHITE);
+        next_frame().await;
+        rt.texture.get_texture_data().export_png(&format!("{rooms_dir}/room_{i:03}.png"));
+    }
+    g.export_origin = None;
 }

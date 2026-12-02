@@ -33,7 +33,7 @@ pub const SHAPES: [&str; 7] = ["blob", "block", "wisp", "shell", "skeleton", "de
 
 /// Bump when the built-in world changes; older game.json files then get the
 /// new rooms, enemies, items and story automatically (other settings kept).
-pub const CONTENT_VERSION: u32 = 7;
+pub const CONTENT_VERSION: u32 = 8;
 
 // ---------------------------------------------------------------- config ---
 
@@ -240,9 +240,19 @@ pub struct RoomCfg {
     pub hidden_from: Option<usize>,
     /// Part of the Underworld: lava instead of water, embers, deep shadow.
     pub underworld: bool,
+    /// Where the room's top-left tile sits in the world (in tiles). Rooms
+    /// that touch share doorways: gaps in their outer walls that line up.
+    /// None = a room on its own (hidden rooms), reached some other way.
+    pub pos: Option<[i32; 2]>,
 }
 
 impl RoomCfg {
+    pub fn width(&self) -> i32 {
+        self.map.iter().map(|r| r.chars().count()).max().unwrap_or(0) as i32
+    }
+    pub fn height(&self) -> i32 {
+        self.map.len() as i32
+    }
     pub fn tile(&self, x: i32, y: i32) -> char {
         if x < 0 || y < 0 {
             return '#';
@@ -529,6 +539,7 @@ impl Default for GameData {
                 secret_to: None,
                 hidden_from: None,
                 underworld: false,
+                pos: None,
             },
             RoomCfg {
                 name: "Glasswater Bridge".into(),
@@ -571,6 +582,7 @@ impl Default for GameData {
                 secret_to: None,
                 hidden_from: None,
                 underworld: false,
+                pos: None,
             },
             RoomCfg {
                 name: "The Hollow Throne".into(),
@@ -610,6 +622,7 @@ impl Default for GameData {
                 secret_to: None,
                 hidden_from: None,
                 underworld: false,
+                pos: None,
             },
         ];
 
