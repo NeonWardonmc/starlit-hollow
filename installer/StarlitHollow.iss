@@ -21,6 +21,12 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 ; lets the player choose "just for me" (no admin rights) or everyone
 PrivilegesRequiredOverridesAllowed=dialog
+; a newer version installs straight over the old one: same folder, same
+; "just for me" / "everyone" choice, and a running game is closed first
+UsePreviousAppDir=yes
+UsePreviousPrivileges=yes
+UsePreviousTasks=yes
+CloseApplications=force
 
 [Tasks]
 Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Shortcuts:"
@@ -35,3 +41,5 @@ Name: "{autodesktop}\Starlit Hollow"; Filename: "{app}\starlit-hollow.exe"; Work
 
 [Run]
 Filename: "{app}\starlit-hollow.exe"; Description: "Play Starlit Hollow now"; Flags: nowait postinstall skipifsilent
+; after an in-game update (a silent install) the game starts again by itself
+Filename: "{app}\starlit-hollow.exe"; Flags: nowait runasoriginaluser; Check: WizardSilent

@@ -33,7 +33,7 @@ pub const SHAPES: [&str; 7] = ["blob", "block", "wisp", "shell", "skeleton", "de
 
 /// Bump when the built-in world changes; older game.json files then get the
 /// new rooms, enemies, items and story automatically (other settings kept).
-pub const CONTENT_VERSION: u32 = 6;
+pub const CONTENT_VERSION: u32 = 7;
 
 // ---------------------------------------------------------------- config ---
 

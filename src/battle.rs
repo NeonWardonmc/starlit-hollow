@@ -99,6 +99,8 @@ struct SamielState {
     menu_t: f32,
     menu_hurt: f32,
     hurt_sfx: f32,
+    /// you already cheated back once this fight
+    cheated: bool,
 }
 
 /// Patterns "mixed" cycles through.
@@ -273,7 +275,7 @@ impl Battle {
         let phase = std::mem::replace(&mut self.phase, Phase::Menu);
         self.phase = match phase {
             Phase::Menu => self.menu(run, &e),
-            Phase::Act => self.act_menu(&e),
+            Phase::Act => self.act_menu(&e, data, run),
             Phase::Item => self.item_menu(data, run),
             Phase::Fight { mut x } => {
                 let w = TEXT_BOX.w - 40.0;
@@ -538,7 +540,7 @@ impl Battle {
         }
     }
 
-    fn act_menu(&mut self, e: &EnemyCfg) -> Phase {
+    fn act_menu(&mut self, e: &EnemyCfg, data: &GameData, run: &mut RunState) -> Phase {
         let n = e.acts.len() + 1;
         self.list_nav(n);
         if cancel() {
@@ -556,6 +558,9 @@ impl Battle {
             );
         }
         let a = &e.acts[self.sub - 1];
+        if e.samiel && a.name == "Cheat" {
+            return self.samiel_cheat(&a.text, data, run);
+        }
         let was_ready = self.mercy >= e.mercy_needed;
         self.mercy += a.mercy + self.perks[2];
         let mut text = a.text.replace("{name}", &e.name);
@@ -563,6 +568,31 @@ impl Battle {
             text.push_str(&format!("\n{} seems ready to be spared.", e.name));
         }
         msg(text, After::EnemyTurn)
+    }
+
+    /// Cheating right back at Samiel: it works once.
+    fn samiel_cheat(&mut self, said: &str, data: &GameData, run: &mut RunState) -> Phase {
+        if self.sam.cheated {
+            sfx(Sfx::Back);
+            return msg(
+                format!("{said}
+You reach for the same trick again.
+[Samiel] Heh. Nope. Once was funny."),
+                After::EnemyTurn,
+            );
+        }
+        self.sam.cheated = true;
+        run.hp = run.max_hp(data);
+        self.sam.rot = 0.0;
+        self.extra_shield += 5;
+        sfx(Sfx::Equip);
+        self.burst(self.soul, 24, SKYBLUE);
+        msg(
+            format!("{said}
+You bend the rules right back. HP fully restored, the Rot is gone, and 5 shields surround you.
+[Samiel] ...Huh. Okay. Didn't know you could do that."),
+            After::EnemyTurn,
+        )
     }
 
     fn item_menu(&mut self, data: &GameData, run: &mut RunState) -> Phase {

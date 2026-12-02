@@ -617,7 +617,11 @@ impl Game {
             return;
         }
         if self.updates.newer.is_some() && is_key_pressed(KeyCode::U) {
-            updates::open_download_page();
+            self.updates.update_now();
+        }
+        if self.updates.poll_update() {
+            // the installer takes it from here, and starts the new version
+            std::process::exit(0);
         }
         let opts = self.title_options();
         let n = opts.len();
@@ -817,7 +821,11 @@ impl Game {
             }
         }
         if let Some(v) = &self.updates.newer {
-            center_text(&format!("Update available: {v}   (press U to open the download page)"), 268.0 - 4.0, 18, GREEN);
+            let line = match &self.updates.status {
+                Some(st) => st.clone(),
+                None => format!("Update available: {v}   (press U to update)"),
+            };
+            center_text(&line, 268.0 - 4.0, 18, GREEN);
         }
         let r = &self.records;
         let best = r.best_time.map_or("--".to_string(), fmt_time);

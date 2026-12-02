@@ -730,6 +730,7 @@ pub fn samiel() -> EnemyCfg {
             act("Count", "You try to count the marks on his staff. You lose track somewhere past forty."),
             act("Stare", "You stare at Samiel. Samiel stares back. He is much better at it."),
             act("Joke", "You tell a joke. Samiel snorts. \"...Okay, that one was decent. Still no.\""),
+            act("Cheat", "\"If Samiel's going to cheat, so am I.\""),
         ],
         intro: l(&[
             "[Samiel] Hey. Little star. Hold up a second.",

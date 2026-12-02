@@ -30,7 +30,7 @@ Every battle can be won by fighting, or by talking your way out of it and sparin
 - **Over 3,000 secret codes:** press <kbd>I</kbd> while exploring to enter one. There's an on-screen keyboard for controllers.
 - **36 achievements**, some of them secret.
 - **Settings:** volume, text speed, fullscreen and window size, a CRT scanline effect, screen shake, key remapping, a speedrun timer, and swapping the controller's A and B buttons.
-- **Update checker:** the title screen tells you when a newer version is out (you can turn this off in settings).
+- **Updates:** the title screen tells you when a newer version is out (you can turn this off in settings). On Windows, if you installed with the setup `.exe`, press <kbd>U</kbd> there to update: the game downloads the new installer, installs it over the old version (no need to uninstall, and your saves are kept), and starts again. Elsewhere, <kbd>U</kbd> opens the download page.
 - **Game controller support** for Xbox and most other gamepads.
 - **Discord Rich Presence** shows where you are and what you're fighting.
 - **An admin panel** in its own dark-mode window, behind a password. It lets you change almost anything while the game runs:
@@ -139,6 +139,14 @@ powershell -ExecutionPolicy Bypass -File .\build-installers.ps1
 
 The `.msi` and the setup `.exe` are written to `dist/`.
 
+To build the setup `.exe` and install it straight over the copy already on your PC (no uninstall needed; it keeps the same folder and closes the game if it's running):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\install-local.ps1
+```
+
+Add `-NoBuild` to install the setup `.exe` that's already in `dist/`.
+
 ### Build the Linux and Mac packages
 
 - **Linux:** `bash packaging/package-linux.sh` makes `dist/StarlitHollow-<version>-linux-x86_64.tar.gz`.
@@ -177,7 +185,7 @@ Releases need the repository secret `SECRET_TXT` (Settings → Secrets and varia
 | `src/audio.rs` | Music and sound effects synthesized in code |
 | `src/settings.rs`, `src/menus.rs` | Settings and the settings and achievements screens |
 | `src/achievements.rs` | Achievements |
-| `src/updates.rs` | The update checker |
+| `src/updates.rs` | The update checker and in-place updates |
 | `src/codes.rs` | Secret codes |
 | `src/bot.rs` | The autoplay bot |
 | `src/admin.rs`, `src/link.rs` | The admin panel window and its connection to the game |
